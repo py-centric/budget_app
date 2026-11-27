@@ -5,7 +5,20 @@ schema_version = "1.0.0"
 name = "budget_app"
 version = "0.1.0"
 layer = "layer3_consumer_blueprints"
+kind = "product"
+allow_forking = false
+license = "LicenseRef-PyCentric-Proprietary"
 description = "Sovereign personal and business financial planning and ledger portal"
+tags = [
+  "layer3",
+  "flutter",
+  "dart",
+  "sqlite",
+  "personal-finance",
+  "receipt-analytics",
+  "zar-cents",
+  "wave2-intake",
+]
 
 [toolchain]
 flutter = ">=3.24.0"
@@ -22,3 +35,13 @@ clean = "clean"
 profile = "package-build"
 config = ".cordon.toml"
 tier = "tier0"
+
+[wave2_intake]
+wave = 2
+slug = "expense-receipts-analytics"
+source_zip = "/home/v/Projects/pycentric_platform_docs/tmp/remix_-expense-&-receipts-analytics.zip"
+sha256 = "90b477bacf742f04714adc6754eb0723591e14265d531db5c1574f79ef02cac6"
+duplicate_zip = "/home/v/Projects/pycentric_platform_docs/tmp/remix_-expense-&-receipts-analytics(1).zip"
+duplicate_sha256 = "5b452f27b14b1443c19289754b536f6e953152c3cd34525db4438e93c2ac06d5"
+frozen_path = "prototype/ai_studio/expense-receipts-analytics"
+shared_kits = ["pc_finance_widgets"]

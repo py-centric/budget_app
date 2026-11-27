@@ -1,0 +1,14 @@
+{
+  "source_zip": "/home/v/Projects/pycentric_platform_docs/tmp/remix_-expense-&-receipts-analytics.zip",
+  "sha256": "90b477bacf742f04714adc6754eb0723591e14265d531db5c1574f79ef02cac6",
+  "extracted_at": "2026-11-27T01:12:00Z",
+  "files": 27,
+  "wave": 2,
+  "slug": "expense-receipts-analytics",
+  "policy": "Frozen AI Studio reference. Do not edit; port into the real app dirs.",
+  "duplicate_of_archived_copy": {
+    "source_zip": "/home/v/Projects/pycentric_platform_docs/tmp/remix_-expense-&-receipts-analytics(1).zip",
+    "sha256": "5b452f27b14b1443c19289754b536f6e953152c3cd34525db4438e93c2ac06d5",
+    "verified_inner_files_identical": true
+  }
+}
