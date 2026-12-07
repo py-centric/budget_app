@@ -228,7 +228,7 @@ tasks:
   audit:
     desc: 'Run zero-em-dash and security audit (ADR-L0-DX-07)'
     cmds:
-      - 'python3 -c "import pathlib,sys; exts={''.md'',''.py'',''.rs'',''.ts'',''.tsx'',''.dart'',''.yml'',''.yaml'',''.toml''}; skip={''.git'',''target'',''.venv'',''node_modules'',''.dart_tool'',''build'',''dist'',''_build''}; bad=[str(p) for p in pathlib.Path(''.'').rglob(''*'') if p.is_file() and p.suffix in exts and not any(s in p.parts for s in skip) and ''\u2014'' in p.read_text(encoding=''utf-8'',errors=''ignore'')]; print(len(bad), ''em-dashes''); sys.exit(1 if bad else 0)"'
+      - 'python3 -c "import pathlib,subprocess,sys; exts={''.md'',''.py'',''.rs'',''.ts'',''.tsx'',''.dart'',''.yml'',''.yaml'',''.toml'',''.json'',''.html'',''.css''}; files=subprocess.check_output([''git'',''ls-files'']).decode().splitlines(); bad=[f for f in files if pathlib.Path(f).is_file() and pathlib.Path(f).suffix in exts and (''\u2014'' in pathlib.Path(f).read_text(encoding=''utf-8'',errors=''ignore'') or ''\u2013'' in pathlib.Path(f).read_text(encoding=''utf-8'',errors=''ignore''))]; print(len(bad), ''em/en-dashes''); sys.exit(1 if bad else 0)"'
       - 'echo "audit ready for budget_app"'
 
   tea:
@@ -262,6 +262,7 @@ tasks:
     desc: "Build Linux Flatpak bundle for budget_app"
     cmds:
       - flatpak-builder --force-clean --repo=dist/flatpak-repo dist/flatpak-build packaging/flatpak/za.co.pycentric.BudgetApp.yml
+      - flatpak build-bundle dist/flatpak-repo dist/budget_app-x86_64.flatpak za.co.pycentric.BudgetApp
 
   package:linux:
     desc: "Build Linux release bundle into dist/linux and standalone dist/budget_app-x86_64.AppImage"
