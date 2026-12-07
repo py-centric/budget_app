@@ -1,0 +1,8 @@
+# Verified false positives and historical AI Studio prototype client config fingerprints
+# 1-2: Public Firebase web client config in AI Studio prototype (redacted on HEAD)
+113d62f761b68a874975e0a952e2f6ef4eff4797:prototype/ai_studio/expense-receipts-analytics/firebase-applet-config.json:gcp-api-key:4
+cfd4f7a8afb23631ecdc481562976c8968afd790:prototype/ai_studio/expense-receipts-analytics/firebase-applet-config.json:gcp-api-key:4
+# 3: Dart field name `linkedIncomeId` false positive on linkedin-client-id rule
+f1e90b2625972f880a3537ccc11a9827dbd97755:budget_app/lib/features/budget/domain/entities/budget.dart:linkedin-client-id:64
+# 4: CocoaPods SHA-1 podspec checksum in macos/Podfile.lock
+fa558e4adae0b6176fc57cd46bc24c1fe7aca891:budget_app/macos/Podfile.lock:generic-api-key:54

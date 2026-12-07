@@ -1,6 +1,6 @@
 app-id: za.co.pycentric.BudgetApp
 runtime: org.freedesktop.Platform
-runtime-version: '24.08'
+runtime-version: '23.08'
 sdk: org.freedesktop.Sdk
 command: budget_app
 finish-args:
@@ -13,10 +13,18 @@ modules:
   - name: budget_app
     buildsystem: simple
     build-commands:
-      - install -Dm755 budget_app /app/bin/budget_app
+      - mkdir -p /app/lib/budget_app /app/bin
+      - cp -a linux/. /app/lib/budget_app/
+      - chmod 755 /app/lib/budget_app/budget_app
+      - printf '#!/bin/sh\nexec /app/lib/budget_app/budget_app "$@"\n' > /app/bin/budget_app
+      - chmod 755 /app/bin/budget_app
       - install -Dm644 za.co.pycentric.BudgetApp.desktop /app/share/applications/za.co.pycentric.BudgetApp.desktop
+      - install -Dm644 budget_app.svg /app/share/icons/hicolor/scalable/apps/za.co.pycentric.BudgetApp.svg
     sources:
-      - type: file
-        path: ../../dist/bin/budget_app
+      - type: dir
+        path: ../../dist/linux
+        dest: linux
       - type: file
         path: za.co.pycentric.BudgetApp.desktop
+      - type: file
+        path: ../appimage/budget_app.svg

@@ -125,7 +125,7 @@ export function formatCurrencyAmount(
   currency: string
 ): string {
   if (amount === null || amount === undefined || Number.isNaN(amount)) {
-    return "—";
+    return "-";
   }
   const code = (currency || "USD").toUpperCase();
   const sym = getCurrencySymbol(code);
@@ -138,7 +138,7 @@ export function formatCurrencyAmount(
 }
 
 export function formatDisplayDate(dateStr: string | null): string {
-  if (!dateStr) return "—";
+  if (!dateStr) return "-";
   // Convert YYYY-MM-DD to DD/MM/YYYY as in ad1_results.png (23/09/2026)
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
   if (match) {

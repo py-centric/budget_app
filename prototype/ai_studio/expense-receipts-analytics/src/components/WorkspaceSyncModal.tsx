@@ -48,7 +48,7 @@ function formatBytes(bytes?: number): string {
 }
 
 function formatShortIsoDate(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
   return d.toISOString().slice(0, 10);
@@ -406,7 +406,7 @@ export const WorkspaceSyncModal: React.FC<WorkspaceSyncModalProps> = ({
         name: `Folder ${parsedId.slice(0, 10)}…`,
       });
       setFolderResolveStatus(
-        "Folder ID staged — sign in with Google to auto-verify & scan."
+        "Folder ID staged - sign in with Google to auto-verify & scan."
       );
       return;
     }
@@ -681,7 +681,7 @@ export const WorkspaceSyncModal: React.FC<WorkspaceSyncModalProps> = ({
                     </span>
                   </div>
                   <p className="m-0 mt-1 text-[12.5px] text-[#006EFF]/75 leading-snug">
-                    Optional — pull receipt attachments &amp; HTML billing
+                    Optional - pull receipt attachments &amp; HTML billing
                     emails.
                   </p>
                 </div>

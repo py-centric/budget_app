@@ -311,7 +311,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     .map((b) =>
                       b.startPhotoIndex === b.endPhotoIndex
                         ? `${b.startPhotoIndex}`
-                        : `${b.startPhotoIndex}–${b.endPhotoIndex}`
+                        : `${b.startPhotoIndex}-${b.endPhotoIndex}`
                     )
                     .join(", ")}
                   ,
@@ -442,7 +442,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
       {/* RIGHT COLUMN: cols 8-12 (5 columns wide) */}
       <div className="md:col-span-5 flex flex-col min-h-[500px] md:h-full min-w-0">
-        {/* Top 91%: Right panel (blue-200) — whole panel is the drop target, holds white file card in cols 9-11 */}
+        {/* Top 91%: Right panel (blue-200) - whole panel is the drop target, holds white file card in cols 9-11 */}
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -477,7 +477,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               : "transform 500ms var(--ease-soft), background-color 150ms var(--ease-out)",
           }}
         >
-          {/* White file card (cols 9-11 => ~68% of 5-col right panel, 16px radius — the only rounded element) */}
+          {/* White file card (cols 9-11 => ~68% of 5-col right panel, 16px radius - the only rounded element) */}
           <div className="relative z-10 w-full max-w-[460px] xl:max-w-none xl:w-[68%] h-full min-h-0 flex flex-col justify-center">
             <div
               onClick={() => {

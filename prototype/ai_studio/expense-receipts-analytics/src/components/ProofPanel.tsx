@@ -586,7 +586,7 @@ export const ProofPanel: React.FC<ProofPanelProps> = ({
           >
             <span className="truncate">
               {row.checked && !row.needs_check
-                ? "✓ Checked — review flags resolved"
+                ? "✓ Checked - review flags resolved"
                 : `To check: ${row.all_flags.map((f) => f.note).join(" · ")}`}
             </span>
 
@@ -853,7 +853,7 @@ export const ProofPanel: React.FC<ProofPanelProps> = ({
                   type="number"
                   step="0.01"
                   value={row.handwritten_tip ?? ""}
-                  placeholder="—"
+                  placeholder="-"
                   onChange={(e) => {
                     const val =
                       e.target.value === "" ? null : parseFloat(e.target.value);
@@ -930,7 +930,7 @@ export const ProofPanel: React.FC<ProofPanelProps> = ({
                 type="number"
                 step="0.01"
                 value={row.tax ?? ""}
-                placeholder="—"
+                placeholder="-"
                 onChange={(e) => {
                   const val =
                     e.target.value === "" ? null : parseFloat(e.target.value);
@@ -951,7 +951,7 @@ export const ProofPanel: React.FC<ProofPanelProps> = ({
                 <input
                   type="number"
                   value={row.item_count ?? ""}
-                  placeholder="—"
+                  placeholder="-"
                   onChange={(e) => {
                     const val =
                       e.target.value === ""
@@ -967,7 +967,7 @@ export const ProofPanel: React.FC<ProofPanelProps> = ({
                 <input
                   type="text"
                   value={row.time ?? ""}
-                  placeholder="—"
+                  placeholder="-"
                   onChange={(e) =>
                     onUpdateRow(row.row, (prev) => ({
                       ...prev,

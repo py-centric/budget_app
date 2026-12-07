@@ -175,6 +175,7 @@ void main() {
                       initialDate: DateTime(2026, 11, 2),
                       firstDate: DateTime(2020),
                       lastDate: DateTime(2030),
+                      currentDate: DateTime(2026, 11, 2),
                     );
                   },
                   child: const Text('Pick date'),
