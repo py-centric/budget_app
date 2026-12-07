@@ -5,7 +5,7 @@ import 'projection_event.dart';
 import 'projection_state.dart';
 import '../../domain/usecases/calculate_projection.dart';
 import '../../domain/usecases/apply_recurring_override.dart';
-import '../../data/models/user_settings.dart';
+import '../../domain/entities/user_settings.dart';
 
 class ProjectionBloc extends Bloc<ProjectionEvent, ProjectionState> {
   final CalculateProjection calculateProjection;

@@ -18,9 +18,13 @@ import 'package:budget_app/core/feature_flags/models/release_edition.dart';
 import 'package:budget_app/core/feature_flags/presentation/bloc/feature_flags_bloc.dart';
 
 class MockNavigationBloc extends Mock implements NavigationBloc {}
+
 class MockReminderBloc extends Mock implements ReminderBloc {}
+
 class MockBudgetBloc extends Mock implements BudgetBloc {}
+
 class FakeBudgetEvent extends Fake implements BudgetEvent {}
+
 class MockStorage extends Mock implements Storage {}
 
 void main() {
@@ -66,9 +70,9 @@ void main() {
       () => mockNavigationBloc.stream,
     ).thenAnswer((_) => const Stream.empty());
 
-    when(() => mockReminderBloc.state).thenReturn(
-      const ReminderLoaded(reminders: [], unreadCount: 0),
-    );
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
     when(() => mockReminderBloc.stream).thenAnswer((_) => const Stream.empty());
   });
 
@@ -86,7 +90,9 @@ void main() {
 
   Widget buildApp({GlobalKey<ScaffoldState>? scaffoldKey}) {
     final key = scaffoldKey ?? GlobalKey<ScaffoldState>();
-    final featureFlagsBloc = FeatureFlagsBloc(initialDefaultEdition: ReleaseEdition.combined);
+    final featureFlagsBloc = FeatureFlagsBloc(
+      initialDefaultEdition: ReleaseEdition.combined,
+    );
     return MaterialApp(
       home: MultiBlocProvider(
         providers: [
@@ -135,7 +141,9 @@ void main() {
       expect(find.text('Create Disposable Budget'), findsOneWidget);
     });
 
-    testWidgets('shows View History link when DisposableBudgetsLoaded', (tester) async {
+    testWidgets('shows View History link when DisposableBudgetsLoaded', (
+      tester,
+    ) async {
       stubBudgetBloc(const DisposableBudgetsLoaded(active: [], history: []));
       setLargeViewport(tester);
       final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -149,12 +157,16 @@ void main() {
       expect(find.text('View Disposable History'), findsOneWidget);
     });
 
-    testWidgets('shows active disposable budgets with remaining balance', (tester) async {
-      stubBudgetBloc(const DisposableBudgetsLoaded(
-        active: [disposableBudget],
-        history: [],
-        budgetExpenseTotals: {'disp-1': 1200.0},
-      ));
+    testWidgets('shows active disposable budgets with remaining balance', (
+      tester,
+    ) async {
+      stubBudgetBloc(
+        const DisposableBudgetsLoaded(
+          active: [disposableBudget],
+          history: [],
+          budgetExpenseTotals: {'disp-1': 1200.0},
+        ),
+      );
       setLargeViewport(tester);
       final scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -169,7 +181,9 @@ void main() {
       expect(find.textContaining('3800.00'), findsOneWidget);
     });
 
-    testWidgets('shows ended label for past-period disposable budgets', (tester) async {
+    testWidgets('shows ended label for past-period disposable budgets', (
+      tester,
+    ) async {
       const endedBudget = Budget(
         id: 'ended-1',
         name: 'Ended Fund',
@@ -179,11 +193,13 @@ void main() {
         targetIncome: 1000.0,
       );
 
-      stubBudgetBloc(const DisposableBudgetsLoaded(
-        active: [endedBudget],
-        history: [],
-        endedBudgetIds: {'ended-1'},
-      ));
+      stubBudgetBloc(
+        const DisposableBudgetsLoaded(
+          active: [endedBudget],
+          history: [],
+          endedBudgetIds: {'ended-1'},
+        ),
+      );
       setLargeViewport(tester);
       final scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -197,12 +213,16 @@ void main() {
       expect(find.byIcon(Icons.warning_amber), findsOneWidget);
     });
 
-    testWidgets('shows View History link even with active budgets', (tester) async {
-      stubBudgetBloc(const DisposableBudgetsLoaded(
-        active: [disposableBudget],
-        history: [],
-        budgetExpenseTotals: {'disp-1': 0.0},
-      ));
+    testWidgets('shows View History link even with active budgets', (
+      tester,
+    ) async {
+      stubBudgetBloc(
+        const DisposableBudgetsLoaded(
+          active: [disposableBudget],
+          history: [],
+          budgetExpenseTotals: {'disp-1': 0.0},
+        ),
+      );
       setLargeViewport(tester);
       final scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -215,12 +235,16 @@ void main() {
       expect(find.text('View History'), findsOneWidget);
     });
 
-    testWidgets('shows popup menu with Dispose and Persist options', (tester) async {
-      stubBudgetBloc(const DisposableBudgetsLoaded(
-        active: [disposableBudget],
-        history: [],
-        budgetExpenseTotals: {'disp-1': 0.0},
-      ));
+    testWidgets('shows popup menu with Dispose and Persist options', (
+      tester,
+    ) async {
+      stubBudgetBloc(
+        const DisposableBudgetsLoaded(
+          active: [disposableBudget],
+          history: [],
+          budgetExpenseTotals: {'disp-1': 0.0},
+        ),
+      );
       setLargeViewport(tester);
       final scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -235,6 +259,46 @@ void main() {
 
       expect(find.text('Dispose'), findsOneWidget);
       expect(find.text('Persist'), findsOneWidget);
+    });
+
+    testWidgets('renders collapse button when onToggleCollapse is provided', (
+      tester,
+    ) async {
+      stubBudgetBloc(const BudgetInitial());
+      setLargeViewport(tester);
+      var collapsedTapped = false;
+      final featureFlagsBloc = FeatureFlagsBloc(
+        initialDefaultEdition: ReleaseEdition.combined,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<NavigationBloc>.value(value: mockNavigationBloc),
+              BlocProvider<BudgetBloc>.value(value: mockBudgetBloc),
+              BlocProvider<ReminderBloc>.value(value: mockReminderBloc),
+              BlocProvider<FeatureFlagsBloc>.value(value: featureFlagsBloc),
+            ],
+            child: Scaffold(
+              body: SizedBox(
+                width: 296,
+                child: NavigationDrawerWidget(
+                  onToggleCollapse: () => collapsedTapped = true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final collapseBtn = find.byKey(const ValueKey('sidebar_collapse_button'));
+      expect(collapseBtn, findsOneWidget);
+      await tester.tap(collapseBtn);
+      await tester.pumpAndSettle();
+
+      expect(collapsedTapped, isTrue);
     });
   });
 }

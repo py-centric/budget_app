@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:budget_app/core/widgets/adaptive_date_picker.dart';
 import 'package:intl/intl.dart';
 import '../../domain/entities/income_entry.dart';
 import '../../domain/entities/expense_entry.dart';
@@ -67,7 +68,7 @@ class _TransactionEditDialogState extends State<TransactionEditDialog> {
   }
 
   Future<void> _selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showAdaptiveDatePicker(
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(2000),
@@ -108,7 +109,9 @@ class _TransactionEditDialogState extends State<TransactionEditDialog> {
               ),
               CategoryDropdown(
                 categories: widget.categories,
-                filterType: isIncome ? CategoryType.income : CategoryType.expense,
+                filterType: isIncome
+                    ? CategoryType.income
+                    : CategoryType.expense,
                 initialValue: _selectedCategoryId,
                 labelText: 'Category',
                 onChanged: (value) {
@@ -131,13 +134,21 @@ class _TransactionEditDialogState extends State<TransactionEditDialog> {
               SwitchListTile.adaptive(
                 title: Text(
                   isIncome
-                      ? (_isPotential ? 'Pending / Expected Income' : 'Received / Guaranteed Income')
-                      : (_isPotential ? 'Unpaid / Pending Expense' : 'Paid / Settled Expense'),
+                      ? (_isPotential
+                            ? 'Pending / Expected Income'
+                            : 'Received / Guaranteed Income')
+                      : (_isPotential
+                            ? 'Unpaid / Pending Expense'
+                            : 'Paid / Settled Expense'),
                 ),
                 subtitle: Text(
                   isIncome
-                      ? (_isPotential ? 'Marked as expected (not yet received)' : 'Income has been received')
-                      : (_isPotential ? 'Marked as planned (not yet paid)' : 'Expense has been paid'),
+                      ? (_isPotential
+                            ? 'Marked as expected (not yet received)'
+                            : 'Income has been received')
+                      : (_isPotential
+                            ? 'Marked as planned (not yet paid)'
+                            : 'Expense has been paid'),
                 ),
                 value: _isPotential,
                 onChanged: (value) {

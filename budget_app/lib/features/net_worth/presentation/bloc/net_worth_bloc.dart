@@ -10,19 +10,25 @@ class NetWorthBloc extends Bloc<NetWorthEvent, NetWorthState> {
   final _uuid = const Uuid();
 
   NetWorthBloc({required NetWorthRepository repository})
-      : _repository = repository,
-        super(const NetWorthInitial()) {
+    : _repository = repository,
+      super(const NetWorthInitial()) {
     on<LoadNetWorthSnapshots>(_onLoadSnapshots);
     on<AddNetWorthSnapshotEvent>(_onAddSnapshot);
   }
 
-  Future<void> _onLoadSnapshots(LoadNetWorthSnapshots event, Emitter<NetWorthState> emit) async {
+  Future<void> _onLoadSnapshots(
+    LoadNetWorthSnapshots event,
+    Emitter<NetWorthState> emit,
+  ) async {
     final snapshots = await _repository.getSnapshots(limit: 24);
     final current = snapshots.isNotEmpty ? snapshots.first.netWorth : 0.0;
     emit(NetWorthLoaded(snapshots: snapshots, currentNetWorth: current));
   }
 
-  Future<void> _onAddSnapshot(AddNetWorthSnapshotEvent event, Emitter<NetWorthState> emit) async {
+  Future<void> _onAddSnapshot(
+    AddNetWorthSnapshotEvent event,
+    Emitter<NetWorthState> emit,
+  ) async {
     final snapshot = NetWorthSnapshot(
       id: _uuid.v4(),
       date: DateTime.now(),

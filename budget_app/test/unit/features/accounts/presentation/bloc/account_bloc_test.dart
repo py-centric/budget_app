@@ -40,7 +40,9 @@ void main() {
     mockRepository = MockAccountRepository();
     when(() => mockRepository.getLoanAccounts()).thenAnswer((_) async => []);
     when(() => mockRepository.getSavingsAccounts()).thenAnswer((_) async => []);
-    when(() => mockRepository.getInvestmentPortfolios()).thenAnswer((_) async => []);
+    when(
+      () => mockRepository.getInvestmentPortfolios(),
+    ).thenAnswer((_) async => []);
     accountBloc = AccountBloc(mockRepository);
   });
 

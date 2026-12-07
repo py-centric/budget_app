@@ -24,7 +24,9 @@ class Achievement extends Equatable {
       description: map['description'] as String,
       icon: map['icon'] as String,
       isUnlocked: map['is_unlocked'] as bool? ?? false,
-      unlockedAt: map['unlocked_at'] != null ? DateTime.parse(map['unlocked_at'] as String) : null,
+      unlockedAt: map['unlocked_at'] != null
+          ? DateTime.parse(map['unlocked_at'] as String)
+          : null,
     );
   }
 
@@ -58,5 +60,12 @@ class Achievement extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, description, icon, isUnlocked, unlockedAt];
+  List<Object?> get props => [
+    id,
+    name,
+    description,
+    icon,
+    isUnlocked,
+    unlockedAt,
+  ];
 }

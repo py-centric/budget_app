@@ -42,3 +42,6 @@ config/secrets.env
 .env.*
 *.pem
 *.key
+
+# Build and packaging artifacts (added by readiness hygiene)
+dist-afrihost/

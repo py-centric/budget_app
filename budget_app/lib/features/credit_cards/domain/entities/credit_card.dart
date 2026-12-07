@@ -26,7 +26,8 @@ class CreditCard extends Equatable {
   });
 
   double get availableCredit => creditLimit - currentBalance;
-  double get utilizationPercent => creditLimit > 0 ? (currentBalance / creditLimit * 100) : 0;
+  double get utilizationPercent =>
+      creditLimit > 0 ? (currentBalance / creditLimit * 100) : 0;
   double get minimumPayment => currentBalance * minimumPaymentPercent / 100;
 
   factory CreditCard.fromMap(Map<String, dynamic> map) {
@@ -39,8 +40,11 @@ class CreditCard extends Equatable {
       apr: (map['apr'] as num? ?? 0).toDouble(),
       billingDay: map['billing_day'] as int?,
       paymentDueDay: map['payment_due_day'] as int?,
-      minimumPaymentPercent: (map['minimum_payment_percent'] as num? ?? 2).toDouble(),
-      lastUpdated: map['last_updated'] != null ? DateTime.parse(map['last_updated'] as String) : null,
+      minimumPaymentPercent: (map['minimum_payment_percent'] as num? ?? 2)
+          .toDouble(),
+      lastUpdated: map['last_updated'] != null
+          ? DateTime.parse(map['last_updated'] as String)
+          : null,
     );
   }
 
@@ -80,11 +84,21 @@ class CreditCard extends Equatable {
       apr: apr ?? this.apr,
       billingDay: billingDay ?? this.billingDay,
       paymentDueDay: paymentDueDay ?? this.paymentDueDay,
-      minimumPaymentPercent: minimumPaymentPercent ?? this.minimumPaymentPercent,
+      minimumPaymentPercent:
+          minimumPaymentPercent ?? this.minimumPaymentPercent,
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
   }
 
   @override
-  List<Object?> get props => [id, name, lastFour, creditLimit, currentBalance, apr, billingDay, paymentDueDay];
+  List<Object?> get props => [
+    id,
+    name,
+    lastFour,
+    creditLimit,
+    currentBalance,
+    apr,
+    billingDay,
+    paymentDueDay,
+  ];
 }

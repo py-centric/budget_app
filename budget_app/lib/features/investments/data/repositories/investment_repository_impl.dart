@@ -17,7 +17,11 @@ class InvestmentRepositoryImpl implements InvestmentRepository {
   @override
   Future<Investment?> getInvestmentById(String id) async {
     final db = await _localDatabase.database;
-    final maps = await db.query('investments', where: 'id = ?', whereArgs: [id]);
+    final maps = await db.query(
+      'investments',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (maps.isEmpty) return null;
     return Investment.fromMap(maps.first);
   }
@@ -32,7 +36,12 @@ class InvestmentRepositoryImpl implements InvestmentRepository {
   @override
   Future<void> updateInvestment(Investment investment) async {
     final db = await _localDatabase.database;
-    await db.update('investments', investment.toMap(), where: 'id = ?', whereArgs: [investment.id]);
+    await db.update(
+      'investments',
+      investment.toMap(),
+      where: 'id = ?',
+      whereArgs: [investment.id],
+    );
   }
 
   @override

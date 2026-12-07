@@ -40,7 +40,9 @@ void main() {
 
     testWidgets('entering digits fills dots', (tester) async {
       String? completedPin;
-      await tester.pumpWidget(buildWidget(onPinComplete: (pin) => completedPin = pin));
+      await tester.pumpWidget(
+        buildWidget(onPinComplete: (pin) => completedPin = pin),
+      );
 
       await tester.tap(find.text('1'));
       await tester.pump();
@@ -56,10 +58,9 @@ void main() {
 
     testWidgets('onPinChanged fires on each key press', (tester) async {
       int changeCount = 0;
-      await tester.pumpWidget(buildWidget(
-        onPinComplete: (_) {},
-        onPinChanged: () => changeCount++,
-      ));
+      await tester.pumpWidget(
+        buildWidget(onPinComplete: (_) {}, onPinChanged: () => changeCount++),
+      );
 
       await tester.tap(find.text('1'));
       await tester.pump();
@@ -71,10 +72,9 @@ void main() {
 
     testWidgets('backspace removes last digit', (tester) async {
       String? completedPin;
-      await tester.pumpWidget(buildWidget(
-        pinLength: 2,
-        onPinComplete: (pin) => completedPin = pin,
-      ));
+      await tester.pumpWidget(
+        buildWidget(pinLength: 2, onPinComplete: (pin) => completedPin = pin),
+      );
 
       await tester.tap(find.text('1'));
       await tester.pump();
@@ -90,10 +90,9 @@ void main() {
 
     testWidgets('backspace on empty pin does nothing', (tester) async {
       int changeCount = 0;
-      await tester.pumpWidget(buildWidget(
-        onPinComplete: (_) {},
-        onPinChanged: () => changeCount++,
-      ));
+      await tester.pumpWidget(
+        buildWidget(onPinComplete: (_) {}, onPinChanged: () => changeCount++),
+      );
 
       await tester.tap(find.byIcon(Icons.backspace_outlined));
       await tester.pump();
@@ -103,10 +102,9 @@ void main() {
 
     testWidgets('digits beyond pinLength are ignored', (tester) async {
       final List<String> completedPins = [];
-      await tester.pumpWidget(buildWidget(
-        pinLength: 2,
-        onPinComplete: completedPins.add,
-      ));
+      await tester.pumpWidget(
+        buildWidget(pinLength: 2, onPinComplete: completedPins.add),
+      );
 
       await tester.tap(find.text('1'));
       await tester.pump();
@@ -121,10 +119,9 @@ void main() {
 
     testWidgets('custom pinLength works', (tester) async {
       String? completedPin;
-      await tester.pumpWidget(buildWidget(
-        pinLength: 6,
-        onPinComplete: (pin) => completedPin = pin,
-      ));
+      await tester.pumpWidget(
+        buildWidget(pinLength: 6, onPinComplete: (pin) => completedPin = pin),
+      );
 
       for (var i = 1; i <= 6; i++) {
         await tester.tap(find.text('$i'));

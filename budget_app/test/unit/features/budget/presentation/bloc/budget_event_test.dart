@@ -188,7 +188,10 @@ void main() {
       });
 
       test('equal events', () {
-        expect(UpdateIncomeEvent(testIncome), equals(UpdateIncomeEvent(testIncome)));
+        expect(
+          UpdateIncomeEvent(testIncome),
+          equals(UpdateIncomeEvent(testIncome)),
+        );
       });
     });
 

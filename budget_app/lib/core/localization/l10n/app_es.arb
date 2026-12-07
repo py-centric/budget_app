@@ -1,0 +1,21 @@
+{
+  "@@locale": "es",
+  "app_title": "Budget App",
+  "home": "Inicio",
+  "transactions": "Transacciones",
+  "budgets": "Presupuestos",
+  "reports": "Informes",
+  "settings": "Configuracion",
+  "cash_flow_forecast": "Pronostico de Flujo de Caja",
+  "budget_alerts": "Alertas de Presupuesto",
+  "milestones": "Hitos de Presupuesto",
+  "recurring_bills": "Facturas Recurrentes",
+  "category_learning": "Aprendizaje de Categorias",
+  "physical_assets": "Activos Fisicos",
+  "dividends": "Dividendos",
+  "portfolio_rebalancer": "Rebalanceo de Cartera",
+  "payroll": "Nomina",
+  "inventory_catalog": "Catalogo de Inventario",
+  "invoice_pipeline": "Flujo de Facturas",
+  "language": "Idioma"
+}

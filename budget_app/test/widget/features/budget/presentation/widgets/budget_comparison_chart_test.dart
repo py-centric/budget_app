@@ -7,12 +7,20 @@ import 'package:budget_app/features/budget/domain/entities/budget_comparison.dar
 void main() {
   final comparisons = [
     const BudgetComparison(
-      categoryId: 'food', categoryName: 'Food',
-      plannedAmount: 500, actualAmount: 450, year: 2024, month: 6,
+      categoryId: 'food',
+      categoryName: 'Food',
+      plannedAmount: 500,
+      actualAmount: 450,
+      year: 2024,
+      month: 6,
     ),
     const BudgetComparison(
-      categoryId: 'transport', categoryName: 'Transport',
-      plannedAmount: 200, actualAmount: 250, year: 2024, month: 6,
+      categoryId: 'transport',
+      categoryName: 'Transport',
+      plannedAmount: 200,
+      actualAmount: 250,
+      year: 2024,
+      month: 6,
     ),
   ];
 
@@ -44,27 +52,38 @@ void main() {
     });
 
     testWidgets('renders legend', (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Column(
-            children: [
-              SizedBox(height: 300, child: BudgetComparisonChart(comparisons: comparisons)),
-              const BudgetComparisonLegend(),
-            ],
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                SizedBox(
+                  height: 300,
+                  child: BudgetComparisonChart(comparisons: comparisons),
+                ),
+                const BudgetComparisonLegend(),
+              ],
+            ),
           ),
         ),
-      ));
+      );
       expect(find.text('Planned'), findsOneWidget);
       expect(find.text('Under Budget'), findsOneWidget);
       expect(find.text('Over Budget'), findsOneWidget);
     });
 
     testWidgets('limits to 6 comparisons', (tester) async {
-      final many = List.generate(10, (i) => BudgetComparison(
-        categoryId: 'cat-$i', categoryName: 'Category $i',
-        plannedAmount: 100 + i * 10, actualAmount: 90 + i * 10,
-        year: 2024, month: 6,
-      ));
+      final many = List.generate(
+        10,
+        (i) => BudgetComparison(
+          categoryId: 'cat-$i',
+          categoryName: 'Category $i',
+          plannedAmount: 100 + i * 10,
+          actualAmount: 90 + i * 10,
+          year: 2024,
+          month: 6,
+        ),
+      );
       await tester.pumpWidget(buildChart(comps: many));
       expect(find.byType(BarChart), findsOneWidget);
     });
@@ -72,9 +91,9 @@ void main() {
 
   group('BudgetComparisonLegend', () {
     testWidgets('renders all legend items', (tester) async {
-      await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: BudgetComparisonLegend()),
-      ));
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: BudgetComparisonLegend())),
+      );
       expect(find.text('Planned'), findsOneWidget);
       expect(find.text('Under Budget'), findsOneWidget);
       expect(find.text('Over Budget'), findsOneWidget);

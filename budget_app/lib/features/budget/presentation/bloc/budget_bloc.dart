@@ -5,6 +5,7 @@ import '../../domain/entities/income_entry.dart';
 import '../../domain/entities/expense_entry.dart';
 import '../../domain/entities/budget_period.dart';
 import '../../domain/entities/budget.dart';
+import '../../domain/entities/category.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../../domain/usecases/add_income.dart';
 import '../../domain/usecases/add_expense.dart';
@@ -17,9 +18,13 @@ import '../../domain/usecases/confirm_potential_transaction.dart';
 import 'budget_event.dart';
 import 'budget_state.dart';
 
+part 'budget_bloc_disposable.dart';
+
 /// Business-logic controller for the budget feature.
 /// Dispatches use cases for income/expense CRUD, summary calculations,
-/// budget duplication, and currency conversion. Emits state changes to the UI.
+/// budget duplication, and currency conversion. Emits state changes to the UI
+/// while maintaining non-destructive caches so orthogonal state slices
+/// (summary, categories, disposable budgets) do not clobber each other.
 class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   final BudgetRepository repository;
   final AddIncome addIncomeUseCase;
@@ -31,6 +36,22 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   final DuplicateBudget duplicateBudgetUseCase;
   final ConfirmPotentialTransaction confirmPotentialTransactionUseCase;
   final Uuid _uuid = const Uuid();
+
+  BudgetSummary? _cachedSummary;
+  List<Category> _cachedCategories = const [];
+  List<Budget> _cachedActiveDisposableBudgets = const [];
+  List<Budget> _cachedDisposableHistory = const [];
+  Map<String, double> _cachedBudgetExpenseTotals = const {};
+  Set<String> _cachedEndedBudgetIds = const {};
+
+  BudgetSummary? get cachedSummary => _cachedSummary;
+  List<Category> get cachedCategories => _cachedCategories;
+  List<Budget> get cachedActiveDisposableBudgets =>
+      _cachedActiveDisposableBudgets;
+  List<Budget> get cachedDisposableHistory => _cachedDisposableHistory;
+  Map<String, double> get cachedBudgetExpenseTotals =>
+      _cachedBudgetExpenseTotals;
+  Set<String> get cachedEndedBudgetIds => _cachedEndedBudgetIds;
 
   BudgetBloc({
     required this.repository,
@@ -78,7 +99,6 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
         expenseId: event.expenseId,
       );
       emit(const OperationSuccess(message: 'Transaction confirmed'));
-      // Refresh summary
     } catch (e) {
       emit(BudgetError(e.toString()));
     }
@@ -96,9 +116,6 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
         newName: event.newName,
         includeTransactions: event.includeTransactions,
       );
-      // Once duplicated, we might want to reload available periods,
-      // but that is handled by NavigationBloc. Here we just emit a success state.
-      // Alternatively, we can just load the summary for the new period.
       add(LoadSummaryEvent(period: event.targetPeriod));
     } catch (e) {
       emit(BudgetError(e.toString()));
@@ -111,7 +128,6 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   ) async {
     try {
       await saveRecurringTransactionUseCase(event.recurring);
-      // Optional: emit a specific state if needed, or just reload summary
       add(
         LoadSummaryEvent(
           period: BudgetPeriod.fromDate(event.recurring.startDate),
@@ -188,6 +204,7 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
         period: event.period,
         budgetId: event.budgetId,
       );
+      _cachedSummary = summary;
       emit(SummaryLoaded(summary));
     } catch (e) {
       emit(BudgetError(e.toString()));
@@ -200,6 +217,7 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   ) async {
     try {
       final categories = await repository.getCategories();
+      _cachedCategories = categories;
       emit(CategoriesLoaded(categories));
     } catch (e) {
       emit(BudgetError(e.toString()));
@@ -265,6 +283,12 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   ) async {
     try {
       await repository.deleteBudget(event.budgetId);
+      _cachedActiveDisposableBudgets = _cachedActiveDisposableBudgets
+          .where((b) => b.id != event.budgetId)
+          .toList();
+      _cachedDisposableHistory = _cachedDisposableHistory
+          .where((b) => b.id != event.budgetId)
+          .toList();
       emit(const OperationSuccess(message: 'Budget deleted'));
     } catch (e) {
       emit(BudgetError(e.toString()));
@@ -277,6 +301,9 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   ) async {
     try {
       await repository.clearAllBudgets();
+      _cachedSummary = null;
+      _cachedActiveDisposableBudgets = const [];
+      _cachedDisposableHistory = const [];
       emit(const OperationSuccess(message: 'All budgets cleared'));
     } catch (e) {
       emit(BudgetError(e.toString()));
@@ -289,278 +316,11 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   ) async {
     try {
       await repository.factoryReset();
+      _cachedSummary = null;
+      _cachedCategories = const [];
+      _cachedActiveDisposableBudgets = const [];
+      _cachedDisposableHistory = const [];
       emit(const OperationSuccess(message: 'Factory reset complete'));
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onConvertBudget(
-    ConvertBudgetEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      if (event.exchangeRate <= 0) {
-        emit(const BudgetError('Exchange rate must be greater than zero'));
-        return;
-      }
-
-      final budget = await repository.getBudget(event.budgetId);
-      if (budget == null) {
-        emit(const BudgetError('Budget not found'));
-        return;
-      }
-
-      final updatedBudget = budget.copyWith(
-        targetCurrencyCode: event.targetCurrencyCode,
-        exchangeRate: event.exchangeRate,
-        convertedAmount: null,
-      );
-
-      await repository.updateBudget(updatedBudget);
-
-      emit(
-        BudgetConverted(
-          budgetId: event.budgetId,
-          targetCurrencyCode: event.targetCurrencyCode,
-          exchangeRate: event.exchangeRate,
-          convertedAmount: 0,
-        ),
-      );
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onUpdateExchangeRate(
-    UpdateExchangeRateEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      if (event.exchangeRate <= 0) {
-        emit(const BudgetError('Exchange rate must be greater than zero'));
-        return;
-      }
-
-      final budget = await repository.getBudget(event.budgetId);
-      if (budget == null) {
-        emit(const BudgetError('Budget not found'));
-        return;
-      }
-
-      final convertedAmount =
-          budget.convertedAmount != null && budget.exchangeRate != null
-          ? budget.convertedAmount! * event.exchangeRate / budget.exchangeRate!
-          : null;
-
-      final updatedBudget = budget.copyWith(
-        exchangeRate: event.exchangeRate,
-        convertedAmount: convertedAmount,
-      );
-
-      await repository.updateBudget(updatedBudget);
-
-      emit(
-        BudgetConverted(
-          budgetId: event.budgetId,
-          targetCurrencyCode: budget.targetCurrencyCode ?? '',
-          exchangeRate: event.exchangeRate,
-          convertedAmount: convertedAmount ?? 0,
-        ),
-      );
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onCreateDisposableBudget(
-    CreateDisposableBudgetEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      if (event.targetIncome <= 0) {
-        emit(const BudgetError('Target income must be positive'));
-        return;
-      }
-      if (event.sourceDescription.length > 200) {
-        emit(const BudgetError('Source description too long'));
-        return;
-      }
-
-      final budget = Budget(
-        id: _uuid.v4(),
-        name: event.name,
-        periodMonth: event.periodMonth,
-        periodYear: event.periodYear,
-        isActive: true,
-        type: BudgetType.disposable,
-        targetIncome: event.targetIncome,
-        sourceDescription: event.sourceDescription,
-        linkedIncomeId: event.linkedIncomeId,
-      );
-
-      await repository.addBudget(budget);
-      emit(DisposableBudgetCreated(budget));
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onUpdateDisposableBudget(
-    UpdateDisposableBudgetEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      final budget = await repository.getBudget(event.budgetId);
-      if (budget == null) {
-        emit(const BudgetError('Budget not found'));
-        return;
-      }
-      if (budget.type != BudgetType.disposable) {
-        emit(const BudgetError('Invalid budget type'));
-        return;
-      }
-
-      final updated = budget.copyWith(
-        targetIncome: event.targetIncome ?? budget.targetIncome,
-        sourceDescription: event.sourceDescription ?? budget.sourceDescription,
-      );
-
-      await repository.updateBudget(updated);
-      emit(const OperationSuccess(message: 'Disposable budget updated'));
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onDisposeBudget(
-    DisposeBudgetEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      final budget = await repository.getBudget(event.budgetId);
-      if (budget == null) {
-        emit(const BudgetError('Budget not found'));
-        return;
-      }
-      if (budget.type != BudgetType.disposable) {
-        emit(const BudgetError('Invalid budget type'));
-        return;
-      }
-
-      final updated = budget.copyWith(type: BudgetType.disposed);
-      await repository.updateBudget(updated);
-      emit(BudgetDisposed(event.budgetId));
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onPersistBudget(
-    PersistBudgetEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      final budget = await repository.getBudget(event.budgetId);
-      if (budget == null) {
-        emit(const BudgetError('Budget not found'));
-        return;
-      }
-      if (budget.type != BudgetType.disposable) {
-        emit(const BudgetError('Invalid budget type'));
-        return;
-      }
-
-      final updated = budget.copyWith(type: BudgetType.regular);
-      await repository.updateBudget(updated);
-      emit(BudgetPersisted(event.budgetId));
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onLoadDisposableHistory(
-    LoadDisposableHistoryEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      final active = await repository.getActiveDisposableBudgets();
-      final history = await repository.getDisposableHistory();
-
-      final expenseTotals = <String, double>{};
-      final now = DateTime.now();
-      final endedIds = <String>{};
-
-      for (final budget in active) {
-        final expenses = await repository.getExpensesForBudget(budget.id);
-        expenseTotals[budget.id] =
-            expenses.fold<double>(0, (sum, e) => sum + e.amount);
-
-        if (budget.periodYear < now.year ||
-            (budget.periodYear == now.year && budget.periodMonth < now.month)) {
-          endedIds.add(budget.id);
-        }
-      }
-
-      emit(DisposableBudgetsLoaded(
-        active: active,
-        history: history,
-        budgetExpenseTotals: expenseTotals,
-        endedBudgetIds: endedIds,
-      ));
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onLinkIncomeToBudget(
-    LinkIncomeToBudgetEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      final budget = await repository.getBudget(event.budgetId);
-      if (budget == null) {
-        emit(const BudgetError('Budget not found'));
-        return;
-      }
-      final updated = budget.copyWith(
-        linkedIncomeId: event.incomeTransactionId,
-      );
-      await repository.updateBudget(updated);
-      emit(IncomeLinked(
-        budgetId: event.budgetId,
-        transactionId: event.incomeTransactionId,
-      ));
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onUnlinkIncomeFromBudget(
-    UnlinkIncomeFromBudgetEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      final budget = await repository.getBudget(event.budgetId);
-      if (budget == null) {
-        emit(const BudgetError('Budget not found'));
-        return;
-      }
-      final updated = budget.copyWith(linkedIncomeId: null);
-      await repository.updateBudget(updated);
-      emit(IncomeUnlinked(event.budgetId));
-    } catch (e) {
-      emit(BudgetError(e.toString()));
-    }
-  }
-
-  Future<void> _onLoadIncomeList(
-    LoadIncomeListEvent event,
-    Emitter<BudgetState> emit,
-  ) async {
-    try {
-      final incomes = await repository.getAllIncome();
-      emit(IncomeListLoaded(incomes));
     } catch (e) {
       emit(BudgetError(e.toString()));
     }

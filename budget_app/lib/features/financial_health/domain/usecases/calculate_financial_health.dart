@@ -15,7 +15,9 @@ class CalculateFinancialHealth {
 
     final debtToIncome = monthlyIncome > 0
         ? (totalDebt / monthlyIncome * 100)
-        : totalDebt > 0 ? 100.0 : 0.0;
+        : totalDebt > 0
+        ? 100.0
+        : 0.0;
 
     final emergencyFundMonths = monthlyExpenses > 0
         ? totalSavings / monthlyExpenses
@@ -25,7 +27,11 @@ class CalculateFinancialHealth {
     final debtGrade = _gradeDebtToIncome(debtToIncome);
     final emergencyGrade = _gradeEmergencyFund(emergencyFundMonths);
 
-    final score = _calculateOverallScore(savingsRate, debtToIncome, emergencyFundMonths);
+    final score = _calculateOverallScore(
+      savingsRate,
+      debtToIncome,
+      emergencyFundMonths,
+    );
     final overallGrade = _gradeOverall(score);
 
     return FinancialHealthScore(
@@ -65,7 +71,11 @@ class CalculateFinancialHealth {
     return HealthMetricType.poor;
   }
 
-  int _calculateOverallScore(double savingsRate, double debtToIncome, double emergencyMonths) {
+  int _calculateOverallScore(
+    double savingsRate,
+    double debtToIncome,
+    double emergencyMonths,
+  ) {
     int score = 50;
     if (savingsRate >= 20) {
       score += 20;

@@ -1,0 +1,21 @@
+{
+  "name": "@pycentric/budget-stokvel-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Offline-first personal budget and stokvel ledger with bigint ZAR cents, tri-theme UI and zero-CDN Afrihost packaging.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5234",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5234",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist-afrihost"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^5.8.3",
+    "vite": "^7.3.8"
+  }
+}

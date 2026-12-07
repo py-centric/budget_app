@@ -10,7 +10,7 @@ class AccountLocalDataSource {
   final LocalDatabase _localDb;
 
   AccountLocalDataSource({LocalDatabase? localDb})
-      : _localDb = localDb ?? LocalDatabase.instance;
+    : _localDb = localDb ?? LocalDatabase.instance;
 
   Future<Database> get _db => _localDb.database;
 
@@ -23,8 +23,11 @@ class AccountLocalDataSource {
 
   Future<void> insertAccount(AccountModel account) async {
     final db = await _db;
-    await db.insert('accounts', account.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'accounts',
+      account.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> updateAccount(AccountModel account) async {
@@ -66,8 +69,11 @@ class AccountLocalDataSource {
   Future<void> saveLoanAccount(LoanAccountModel model) async {
     final db = await _db;
     await insertAccount(AccountModel.fromEntity(model.account));
-    await db.insert('loan_accounts', model.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'loan_accounts',
+      model.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> updateLoanAccount(LoanAccountModel model) async {
@@ -105,8 +111,11 @@ class AccountLocalDataSource {
   Future<void> saveSavingsAccount(SavingsAccountModel model) async {
     final db = await _db;
     await insertAccount(AccountModel.fromEntity(model.account));
-    await db.insert('savings_accounts', model.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'savings_accounts',
+      model.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> updateSavingsAccount(SavingsAccountModel model) async {
@@ -144,8 +153,11 @@ class AccountLocalDataSource {
   Future<void> saveInvestmentPortfolio(InvestmentPortfolioModel model) async {
     final db = await _db;
     await insertAccount(AccountModel.fromEntity(model.account));
-    await db.insert('investment_portfolios', model.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'investment_portfolios',
+      model.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> updateInvestmentPortfolio(InvestmentPortfolioModel model) async {
@@ -160,7 +172,9 @@ class AccountLocalDataSource {
   }
 
   // Transactions
-  Future<List<AccountTransactionModel>> getTransactionsForAccount(String accountId) async {
+  Future<List<AccountTransactionModel>> getTransactionsForAccount(
+    String accountId,
+  ) async {
     final db = await _db;
     final maps = await db.query(
       'account_transactions',
@@ -173,7 +187,10 @@ class AccountLocalDataSource {
 
   Future<void> insertTransaction(AccountTransactionModel tx) async {
     final db = await _db;
-    await db.insert('account_transactions', tx.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'account_transactions',
+      tx.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 }

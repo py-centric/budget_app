@@ -48,5 +48,14 @@ class Attachment extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, transactionId, transactionType, filePath, fileName, fileSize, mimeType, createdAt];
+  List<Object?> get props => [
+    id,
+    transactionId,
+    transactionType,
+    filePath,
+    fileName,
+    fileSize,
+    mimeType,
+    createdAt,
+  ];
 }

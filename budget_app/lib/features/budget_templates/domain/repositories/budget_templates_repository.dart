@@ -7,5 +7,8 @@ abstract class BudgetTemplatesRepository {
   Future<void> updateTemplate(BudgetTemplate template);
   Future<void> deleteTemplate(String id);
   Future<List<TemplateAllocation>> getAllocationsForTemplate(String templateId);
-  Future<void> saveAllocations(String templateId, List<TemplateAllocation> allocations);
+  Future<void> saveAllocations(
+    String templateId,
+    List<TemplateAllocation> allocations,
+  );
 }

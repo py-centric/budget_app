@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:equatable/equatable.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:budget_app/features/settings/data/models/user_settings.dart';
+import 'package:budget_app/features/settings/domain/entities/user_settings.dart';
 
 // Events
 /// Base event for settings changes.

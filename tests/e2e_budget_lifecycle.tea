@@ -1,0 +1,23 @@
+# Tea E2E Test Suite: Budget App Production Readiness & Edition Lifecycle
+# Validates static analysis, SQLite database backup/restore atomicity,
+# PBKDF2-HMAC-SHA256 PIN authentication, and multi-edition feature gating.
+
+# Step 1: Verify zero static analysis issues across all modules
+Run command "flutter analyze --fatal-infos" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 2: Verify SQLite backup and restore transaction atomicity
+Run command "flutter test test/unit/features/backup/backup_service_impl_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 3: Verify App Lock PBKDF2-HMAC-SHA256 PIN verification and legacy migration
+Run command "flutter test test/unit/features/app_lock/app_lock_bloc_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 4: Verify Edition Feature Flagging (Personal, Business, Combined)
+Run command "flutter test test/core/feature_flags/models/release_edition_test.dart test/integration/cross_edition_database_safety_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 5: Verify Navigation Drawer and Adaptive Workspace UI Modernization
+Run command "flutter test test/widget/budget/navigation_drawer_widget_test.dart test/widget/shared/pycentric_footer_widget_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0

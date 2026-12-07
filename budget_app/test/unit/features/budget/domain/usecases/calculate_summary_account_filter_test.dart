@@ -76,10 +76,12 @@ void main() {
     mockRepository = MockBudgetRepository();
     calculateSummary = CalculateSummary(mockRepository);
 
-    when(() => mockRepository.getIncomeForPeriod(period))
-        .thenAnswer((_) async => List.from(testIncomes));
-    when(() => mockRepository.getExpensesForPeriod(period))
-        .thenAnswer((_) async => List.from(testExpenses));
+    when(
+      () => mockRepository.getIncomeForPeriod(period),
+    ).thenAnswer((_) async => List.from(testIncomes));
+    when(
+      () => mockRepository.getExpensesForPeriod(period),
+    ).thenAnswer((_) async => List.from(testExpenses));
   });
 
   group('CalculateSummary Account Filtering Tests', () {
@@ -107,21 +109,24 @@ void main() {
       expect(summary.expenseEntries.length, equals(1));
     });
 
-    test('calculates filtered summary including unassigned transactions', () async {
-      const filter = AccountFilter(
-        selectedAccountIds: {'acc_savings'},
-        includeUnassigned: true,
-      );
-      final summary = await calculateSummary(
-        period: period,
-        accountFilter: filter,
-      );
+    test(
+      'calculates filtered summary including unassigned transactions',
+      () async {
+        const filter = AccountFilter(
+          selectedAccountIds: {'acc_savings'},
+          includeUnassigned: true,
+        );
+        final summary = await calculateSummary(
+          period: period,
+          accountFilter: filter,
+        );
 
-      expect(summary.totalIncome, equals(700.0)); // 500 + 200
-      expect(summary.totalExpenses, equals(150.0)); // 100 + 50
-      expect(summary.balance, equals(550.0));
-      expect(summary.incomeEntries.length, equals(2));
-      expect(summary.expenseEntries.length, equals(2));
-    });
+        expect(summary.totalIncome, equals(700.0)); // 500 + 200
+        expect(summary.totalExpenses, equals(150.0)); // 100 + 50
+        expect(summary.balance, equals(550.0));
+        expect(summary.incomeEntries.length, equals(2));
+        expect(summary.expenseEntries.length, equals(2));
+      },
+    );
   });
 }

@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../domain/entities/client.dart';
 import '../bloc/business_bloc.dart';
 import '../bloc/business_event.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class ClientEditPage extends StatefulWidget {
@@ -58,7 +59,8 @@ class _ClientEditPageState extends State<ClientEditPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(
         title: Text(widget.client == null ? 'Add Client' : 'Edit Client'),
         actions: [

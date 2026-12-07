@@ -89,6 +89,8 @@ void main() {
         'credit_cards',
         'investments',
         'loan_accounts',
+        'loans',
+        'loan_payments',
         'savings_accounts',
         'investment_portfolios',
         'account_transactions',
@@ -136,7 +138,11 @@ void main() {
               )
             ''');
 
-            await db.insert('categories', {'id': 'cat_food', 'name': 'Food', 'icon': 'restaurant'});
+            await db.insert('categories', {
+              'id': 'cat_food',
+              'name': 'Food',
+              'icon': 'restaurant',
+            });
             await db.insert('expense_entries', {
               'id': 'exp_1',
               'amount': 45.50,
@@ -151,7 +157,11 @@ void main() {
       await DatabaseMigrations.onUpgrade(db, 1, AppConstants.databaseVersion);
 
       // Verify expense entry survived migration and received budget_id and period columns
-      final expenses = await db.query('expense_entries', where: 'id = ?', whereArgs: ['exp_1']);
+      final expenses = await db.query(
+        'expense_entries',
+        where: 'id = ?',
+        whereArgs: ['exp_1'],
+      );
       expect(expenses.length, equals(1));
       expect(expenses.first['amount'], equals(45.50));
       expect(expenses.first['description'], equals('Groceries'));
@@ -161,8 +171,12 @@ void main() {
       expect(expenses.first['account_id'], isNull);
 
       // Verify income entries also have account_id column
-      final incomeTableInfo = await db.rawQuery("PRAGMA table_info('income_entries')");
-      final incomeColumns = incomeTableInfo.map((c) => c['name'] as String).toList();
+      final incomeTableInfo = await db.rawQuery(
+        "PRAGMA table_info('income_entries')",
+      );
+      final incomeColumns = incomeTableInfo
+          .map((c) => c['name'] as String)
+          .toList();
       expect(incomeColumns, contains('account_id'));
 
       await db.close();
@@ -206,11 +220,15 @@ void main() {
 
       await DatabaseMigrations.onUpgrade(db, 28, 29);
 
-      final incomeInfo = await db.rawQuery("PRAGMA table_info('income_entries')");
+      final incomeInfo = await db.rawQuery(
+        "PRAGMA table_info('income_entries')",
+      );
       final incomeCols = incomeInfo.map((c) => c['name'] as String).toList();
       expect(incomeCols, contains('account_id'));
 
-      final expenseInfo = await db.rawQuery("PRAGMA table_info('expense_entries')");
+      final expenseInfo = await db.rawQuery(
+        "PRAGMA table_info('expense_entries')",
+      );
       final expenseCols = expenseInfo.map((c) => c['name'] as String).toList();
       expect(expenseCols, contains('account_id'));
 

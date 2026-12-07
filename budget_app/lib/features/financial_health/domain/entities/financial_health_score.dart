@@ -33,10 +33,17 @@ class FinancialHealthScore extends Equatable {
 
   @override
   List<Object?> get props => [
-        savingsRate, savingsRateGrade,
-        debtToIncomeRatio, debtToIncomeGrade,
-        emergencyFundMonths, emergencyFundGrade,
-        overallScore, overallGrade,
-        totalIncome, totalExpenses, totalDebt, totalSavings,
-      ];
+    savingsRate,
+    savingsRateGrade,
+    debtToIncomeRatio,
+    debtToIncomeGrade,
+    emergencyFundMonths,
+    emergencyFundGrade,
+    overallScore,
+    overallGrade,
+    totalIncome,
+    totalExpenses,
+    totalDebt,
+    totalSavings,
+  ];
 }

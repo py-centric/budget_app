@@ -88,6 +88,10 @@ class CategoryDao extends BaseDao {
 
   Future<List<Map<String, dynamic>>> getCategoriesByType(String type) async {
     final database = await db;
-    return await database.query('categories', where: 'type = ?', whereArgs: [type]);
+    return await database.query(
+      'categories',
+      where: 'type = ?',
+      whereArgs: [type],
+    );
   }
 }

@@ -25,7 +25,11 @@ class BudgetDao extends BaseDao {
 
   Future<Map<String, dynamic>?> getBudget(String id) async {
     final database = await db;
-    final maps = await database.query('budgets', where: 'id = ?', whereArgs: [id]);
+    final maps = await database.query(
+      'budgets',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (maps.isEmpty) return null;
     return maps.first;
   }
@@ -47,16 +51,28 @@ class BudgetDao extends BaseDao {
 
   Future<void> deleteBudget(String id) async {
     final database = await db;
-    await database.delete('income_entries', where: 'budget_id = ?', whereArgs: [id]);
-    await database.delete('expense_entries', where: 'budget_id = ?', whereArgs: [id]);
-    await database.delete('budgets', where: 'id = ?', whereArgs: [id]);
+    await database.transaction((txn) async {
+      await txn.delete(
+        'income_entries',
+        where: 'budget_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'expense_entries',
+        where: 'budget_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete('budgets', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<void> clearAllBudgets() async {
     final database = await db;
-    await database.delete('income_entries');
-    await database.delete('expense_entries');
-    await database.delete('budgets');
+    await database.transaction((txn) async {
+      await txn.delete('income_entries');
+      await txn.delete('expense_entries');
+      await txn.delete('budgets');
+    });
   }
 
   Future<List<Map<String, dynamic>>> getDisposableHistory() async {
@@ -123,6 +139,8 @@ class BudgetDao extends BaseDao {
         await txn.delete('tags');
         await txn.delete('budget_templates');
         await txn.delete('net_worth_snapshots');
+        await txn.delete('loan_payments');
+        await txn.delete('loans');
         await txn.delete('credit_cards');
         await txn.delete('investments');
       } finally {
@@ -180,7 +198,11 @@ class BudgetDao extends BaseDao {
 
   Future<void> deleteLimit(String limitId) async {
     final database = await db;
-    await database.delete('category_limits', where: 'id = ?', whereArgs: [limitId]);
+    await database.delete(
+      'category_limits',
+      where: 'id = ?',
+      whereArgs: [limitId],
+    );
   }
 
   Future<double> getSpentAmountForCategory(

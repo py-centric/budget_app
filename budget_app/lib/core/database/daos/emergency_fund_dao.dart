@@ -30,7 +30,10 @@ class EmergencyFundDao extends BaseDao {
 
   Future<List<Map<String, dynamic>>> getEmergencyExpenses() async {
     final database = await db;
-    return await database.query('emergency_expenses', orderBy: 'sort_order ASC');
+    return await database.query(
+      'emergency_expenses',
+      orderBy: 'sort_order ASC',
+    );
   }
 
   Future<double> getAverageSpendingForLastMonths(int count) async {

@@ -297,40 +297,48 @@ void main() {
 
     group('getActiveDisposableBudgets', () {
       test('returns only disposable budgets', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Regular',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.regular,
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'Disposable 1',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 5000.0,
-          sourceDescription: 'Fund 1',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd2',
-          name: 'Disposed',
-          periodMonth: 2,
-          periodYear: 2024,
-          type: BudgetType.disposed,
-          targetIncome: 3000.0,
-          sourceDescription: 'Old fund',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd3',
-          name: 'Persisted',
-          periodMonth: 3,
-          periodYear: 2024,
-          type: BudgetType.persisted,
-          targetIncome: 2000.0,
-          sourceDescription: 'Converted fund',
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Regular',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.regular,
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'd1',
+            name: 'Disposable 1',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.disposable,
+            targetIncome: 5000.0,
+            sourceDescription: 'Fund 1',
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'd2',
+            name: 'Disposed',
+            periodMonth: 2,
+            periodYear: 2024,
+            type: BudgetType.disposed,
+            targetIncome: 3000.0,
+            sourceDescription: 'Old fund',
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'd3',
+            name: 'Persisted',
+            periodMonth: 3,
+            periodYear: 2024,
+            type: BudgetType.persisted,
+            targetIncome: 2000.0,
+            sourceDescription: 'Converted fund',
+          ),
+        );
 
         final result = await repository.getActiveDisposableBudgets();
         expect(result.length, 1);
@@ -339,90 +347,109 @@ void main() {
       });
 
       test('returns empty list when no disposable budgets', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Regular',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Regular',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
         final result = await repository.getActiveDisposableBudgets();
         expect(result, isEmpty);
       });
 
-      test('returns multiple disposable budgets ordered by period desc', () async {
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'January Fund',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 5000.0,
-          sourceDescription: 'Jan',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd2',
-          name: 'March Fund',
-          periodMonth: 3,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 3000.0,
-          sourceDescription: 'Mar',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd3',
-          name: 'December Fund',
-          periodMonth: 12,
-          periodYear: 2023,
-          type: BudgetType.disposable,
-          targetIncome: 1000.0,
-          sourceDescription: 'Dec',
-        ));
+      test(
+        'returns multiple disposable budgets ordered by period desc',
+        () async {
+          await repository.addBudget(
+            const Budget(
+              id: 'd1',
+              name: 'January Fund',
+              periodMonth: 1,
+              periodYear: 2024,
+              type: BudgetType.disposable,
+              targetIncome: 5000.0,
+              sourceDescription: 'Jan',
+            ),
+          );
+          await repository.addBudget(
+            const Budget(
+              id: 'd2',
+              name: 'March Fund',
+              periodMonth: 3,
+              periodYear: 2024,
+              type: BudgetType.disposable,
+              targetIncome: 3000.0,
+              sourceDescription: 'Mar',
+            ),
+          );
+          await repository.addBudget(
+            const Budget(
+              id: 'd3',
+              name: 'December Fund',
+              periodMonth: 12,
+              periodYear: 2023,
+              type: BudgetType.disposable,
+              targetIncome: 1000.0,
+              sourceDescription: 'Dec',
+            ),
+          );
 
-        final result = await repository.getActiveDisposableBudgets();
-        expect(result.length, 3);
-        expect(result[0].id, 'd2');
-        expect(result[1].id, 'd1');
-        expect(result[2].id, 'd3');
-      });
+          final result = await repository.getActiveDisposableBudgets();
+          expect(result.length, 3);
+          expect(result[0].id, 'd2');
+          expect(result[1].id, 'd1');
+          expect(result[2].id, 'd3');
+        },
+      );
     });
 
     group('getDisposableHistory', () {
       test('returns disposed and persisted budgets', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Regular',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.regular,
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'Active Disposable',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 5000.0,
-          sourceDescription: 'Active',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd2',
-          name: 'Disposed Fund',
-          periodMonth: 2,
-          periodYear: 2024,
-          type: BudgetType.disposed,
-          targetIncome: 3000.0,
-          sourceDescription: 'Disposed',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd3',
-          name: 'Persisted Fund',
-          periodMonth: 3,
-          periodYear: 2024,
-          type: BudgetType.persisted,
-          targetIncome: 2000.0,
-          sourceDescription: 'Persisted',
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Regular',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.regular,
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'd1',
+            name: 'Active Disposable',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.disposable,
+            targetIncome: 5000.0,
+            sourceDescription: 'Active',
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'd2',
+            name: 'Disposed Fund',
+            periodMonth: 2,
+            periodYear: 2024,
+            type: BudgetType.disposed,
+            targetIncome: 3000.0,
+            sourceDescription: 'Disposed',
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'd3',
+            name: 'Persisted Fund',
+            periodMonth: 3,
+            periodYear: 2024,
+            type: BudgetType.persisted,
+            targetIncome: 2000.0,
+            sourceDescription: 'Persisted',
+          ),
+        );
 
         final result = await repository.getDisposableHistory();
         expect(result.length, 2);
@@ -433,45 +460,53 @@ void main() {
       });
 
       test('returns empty list when no history', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Regular',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Regular',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
         final result = await repository.getDisposableHistory();
         expect(result, isEmpty);
       });
 
       test('returns history ordered by period desc', () async {
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'January',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposed,
-          targetIncome: 5000.0,
-          sourceDescription: 'Jan',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd2',
-          name: 'March',
-          periodMonth: 3,
-          periodYear: 2024,
-          type: BudgetType.persisted,
-          targetIncome: 3000.0,
-          sourceDescription: 'Mar',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'd3',
-          name: 'December 2023',
-          periodMonth: 12,
-          periodYear: 2023,
-          type: BudgetType.disposed,
-          targetIncome: 1000.0,
-          sourceDescription: 'Dec',
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'd1',
+            name: 'January',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.disposed,
+            targetIncome: 5000.0,
+            sourceDescription: 'Jan',
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'd2',
+            name: 'March',
+            periodMonth: 3,
+            periodYear: 2024,
+            type: BudgetType.persisted,
+            targetIncome: 3000.0,
+            sourceDescription: 'Mar',
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'd3',
+            name: 'December 2023',
+            periodMonth: 12,
+            periodYear: 2023,
+            type: BudgetType.disposed,
+            targetIncome: 1000.0,
+            sourceDescription: 'Dec',
+          ),
+        );
 
         final result = await repository.getDisposableHistory();
         expect(result.length, 3);
@@ -483,31 +518,37 @@ void main() {
 
     group('deleteBudget', () {
       test('deletes budget and associated entries', () async {
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'Fund',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 5000.0,
-          sourceDescription: 'Fund',
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'd1',
+            name: 'Fund',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.disposable,
+            targetIncome: 5000.0,
+            sourceDescription: 'Fund',
+          ),
+        );
 
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-1',
-          budgetId: 'd1',
-          amount: 5000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 1),
-        ));
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-1',
+            budgetId: 'd1',
+            amount: 5000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 1),
+          ),
+        );
 
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-1',
-          budgetId: 'd1',
-          amount: 1200,
-          categoryId: 'cat-2',
-          date: DateTime(2024, 1, 10),
-        ));
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-1',
+            budgetId: 'd1',
+            amount: 1200,
+            categoryId: 'cat-2',
+            date: DateTime(2024, 1, 10),
+          ),
+        );
 
         await repository.deleteBudget('d1');
 
@@ -524,43 +565,53 @@ void main() {
 
     group('getExpensesForBudget', () {
       test('returns expenses for specific budget', () async {
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'Fund',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 5000.0,
-          sourceDescription: 'Fund',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Regular',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'd1',
+            name: 'Fund',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.disposable,
+            targetIncome: 5000.0,
+            sourceDescription: 'Fund',
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Regular',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-1',
-          budgetId: 'd1',
-          amount: 1200,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 10),
-        ));
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-2',
-          budgetId: 'd1',
-          amount: 800,
-          categoryId: 'cat-2',
-          date: DateTime(2024, 1, 15),
-        ));
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-3',
-          budgetId: 'b1',
-          amount: 500,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 5),
-        ));
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-1',
+            budgetId: 'd1',
+            amount: 1200,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 10),
+          ),
+        );
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-2',
+            budgetId: 'd1',
+            amount: 800,
+            categoryId: 'cat-2',
+            date: DateTime(2024, 1, 15),
+          ),
+        );
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-3',
+            budgetId: 'b1',
+            amount: 500,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 5),
+          ),
+        );
 
         final expenses = await repository.getExpensesForBudget('d1');
         expect(expenses.length, 2);
@@ -568,15 +619,17 @@ void main() {
       });
 
       test('returns empty list when no expenses', () async {
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'Fund',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 5000.0,
-          sourceDescription: 'Fund',
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'd1',
+            name: 'Fund',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.disposable,
+            targetIncome: 5000.0,
+            sourceDescription: 'Fund',
+          ),
+        );
 
         final expenses = await repository.getExpensesForBudget('d1');
         expect(expenses, isEmpty);
@@ -585,30 +638,36 @@ void main() {
 
     group('getIncomeForBudget', () {
       test('returns incomes for specific budget', () async {
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'Fund',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 5000.0,
-          sourceDescription: 'Fund',
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'd1',
+            name: 'Fund',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.disposable,
+            targetIncome: 5000.0,
+            sourceDescription: 'Fund',
+          ),
+        );
 
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-1',
-          budgetId: 'd1',
-          amount: 5000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 1),
-        ));
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-2',
-          budgetId: 'd1',
-          amount: 2000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 15),
-        ));
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-1',
+            budgetId: 'd1',
+            amount: 5000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 1),
+          ),
+        );
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-2',
+            budgetId: 'd1',
+            amount: 2000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 15),
+          ),
+        );
 
         final incomes = await repository.getIncomeForBudget('d1');
         expect(incomes.length, 2);
@@ -617,29 +676,35 @@ void main() {
 
     group('clearAllBudgets', () {
       test('clears all budgets and entries', () async {
-        await repository.addBudget(const Budget(
-          id: 'd1',
-          name: 'Disposable',
-          periodMonth: 1,
-          periodYear: 2024,
-          type: BudgetType.disposable,
-          targetIncome: 5000.0,
-          sourceDescription: 'Fund',
-        ));
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Regular',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'd1',
+            name: 'Disposable',
+            periodMonth: 1,
+            periodYear: 2024,
+            type: BudgetType.disposable,
+            targetIncome: 5000.0,
+            sourceDescription: 'Fund',
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Regular',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-1',
-          budgetId: 'd1',
-          amount: 5000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 1),
-        ));
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-1',
+            budgetId: 'd1',
+            amount: 5000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 1),
+          ),
+        );
 
         await repository.clearAllBudgets();
 
@@ -654,15 +719,17 @@ void main() {
     group('BudgetModel serialization', () {
       test('BudgetModel.fromMap handles all BudgetType values', () async {
         for (final type in BudgetType.values) {
-          await repository.addBudget(Budget(
-            id: 'test-${type.name}',
-            name: 'Test ${type.name}',
-            periodMonth: 1,
-            periodYear: 2024,
-            type: type,
-            targetIncome: type == BudgetType.regular ? null : 5000.0,
-            sourceDescription: type == BudgetType.regular ? null : 'Test',
-          ));
+          await repository.addBudget(
+            Budget(
+              id: 'test-${type.name}',
+              name: 'Test ${type.name}',
+              periodMonth: 1,
+              periodYear: 2024,
+              type: type,
+              targetIncome: type == BudgetType.regular ? null : 5000.0,
+              sourceDescription: type == BudgetType.regular ? null : 'Test',
+            ),
+          );
 
           final result = await repository.getBudget('test-${type.name}');
           expect(result, isNotNull);
@@ -691,12 +758,14 @@ void main() {
 
     group('updateIncome', () {
       test('updates an existing income entry', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
         final income = IncomeEntry(
           id: 'inc-1',
@@ -727,27 +796,33 @@ void main() {
 
     group('deleteIncome', () {
       test('deletes an income entry', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-1',
-          budgetId: 'b1',
-          amount: 5000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 1),
-        ));
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-2',
-          budgetId: 'b1',
-          amount: 3000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 15),
-        ));
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-1',
+            budgetId: 'b1',
+            amount: 5000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 1),
+          ),
+        );
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-2',
+            budgetId: 'b1',
+            amount: 3000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 15),
+          ),
+        );
 
         await repository.deleteIncome('inc-1');
 
@@ -759,12 +834,14 @@ void main() {
 
     group('updateExpense', () {
       test('updates an existing expense entry', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
         final expense = ExpenseEntry(
           id: 'exp-1',
@@ -795,27 +872,33 @@ void main() {
 
     group('deleteExpense', () {
       test('deletes an expense entry', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-1',
-          budgetId: 'b1',
-          amount: 100,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 1),
-        ));
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-2',
-          budgetId: 'b1',
-          amount: 200,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 15),
-        ));
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-1',
+            budgetId: 'b1',
+            amount: 100,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 1),
+          ),
+        );
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-2',
+            budgetId: 'b1',
+            amount: 200,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 15),
+          ),
+        );
 
         await repository.deleteExpense('exp-1');
 
@@ -827,33 +910,41 @@ void main() {
 
     group('getAllExpenses', () {
       test('returns all expenses across budgets', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget 1',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
-        await repository.addBudget(const Budget(
-          id: 'b2',
-          name: 'Budget 2',
-          periodMonth: 2,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget 1',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'b2',
+            name: 'Budget 2',
+            periodMonth: 2,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-1',
-          budgetId: 'b1',
-          amount: 100,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 1),
-        ));
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-2',
-          budgetId: 'b2',
-          amount: 200,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 2, 1),
-        ));
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-1',
+            budgetId: 'b1',
+            amount: 100,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 1),
+          ),
+        );
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-2',
+            budgetId: 'b2',
+            amount: 200,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 2, 1),
+          ),
+        );
 
         final expenses = await repository.getAllExpenses();
         expect(expenses.length, 2);
@@ -862,31 +953,37 @@ void main() {
 
     group('getIncomeForPeriod', () {
       test('returns income for specific period', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-1',
-          budgetId: 'b1',
-          amount: 5000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 15),
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-2',
-          budgetId: 'b1',
-          amount: 3000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 2, 15),
-          periodMonth: 2,
-          periodYear: 2024,
-        ));
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-1',
+            budgetId: 'b1',
+            amount: 5000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 15),
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-2',
+            budgetId: 'b1',
+            amount: 3000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 2, 15),
+            periodMonth: 2,
+            periodYear: 2024,
+          ),
+        );
 
         final incomes = await repository.getIncomeForPeriod(
           const BudgetPeriod(year: 2024, month: 1),
@@ -898,31 +995,37 @@ void main() {
 
     group('getExpensesForPeriod', () {
       test('returns expenses for specific period', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-1',
-          budgetId: 'b1',
-          amount: 100,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 10),
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-2',
-          budgetId: 'b1',
-          amount: 200,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 2, 10),
-          periodMonth: 2,
-          periodYear: 2024,
-        ));
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-1',
+            budgetId: 'b1',
+            amount: 100,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 10),
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-2',
+            budgetId: 'b1',
+            amount: 200,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 2, 10),
+            periodMonth: 2,
+            periodYear: 2024,
+          ),
+        );
 
         final expenses = await repository.getExpensesForPeriod(
           const BudgetPeriod(year: 2024, month: 1),
@@ -934,27 +1037,33 @@ void main() {
 
     group('getIncomeForDateRange', () {
       test('returns income within date range', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-1',
-          budgetId: 'b1',
-          amount: 5000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 10),
-        ));
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-2',
-          budgetId: 'b1',
-          amount: 3000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 3, 10),
-        ));
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-1',
+            budgetId: 'b1',
+            amount: 5000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 10),
+          ),
+        );
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-2',
+            budgetId: 'b1',
+            amount: 3000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 3, 10),
+          ),
+        );
 
         final incomes = await repository.getIncomeForDateRange(
           DateTime(2024, 1, 1),
@@ -967,27 +1076,33 @@ void main() {
 
     group('getExpensesForDateRange', () {
       test('returns expenses within date range', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-1',
-          budgetId: 'b1',
-          amount: 100,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 10),
-        ));
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-2',
-          budgetId: 'b1',
-          amount: 200,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 3, 10),
-        ));
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-1',
+            budgetId: 'b1',
+            amount: 100,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 10),
+          ),
+        );
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-2',
+            budgetId: 'b1',
+            amount: 200,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 3, 10),
+          ),
+        );
 
         final expenses = await repository.getExpensesForDateRange(
           DateTime(2024, 1, 1),
@@ -1000,27 +1115,33 @@ void main() {
 
     group('getIncomeBefore', () {
       test('returns income before a date', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-1',
-          budgetId: 'b1',
-          amount: 5000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 10),
-        ));
-        await repository.addIncome(IncomeEntry(
-          id: 'inc-2',
-          budgetId: 'b1',
-          amount: 3000,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 6, 10),
-        ));
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-1',
+            budgetId: 'b1',
+            amount: 5000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 10),
+          ),
+        );
+        await repository.addIncome(
+          IncomeEntry(
+            id: 'inc-2',
+            budgetId: 'b1',
+            amount: 3000,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 6, 10),
+          ),
+        );
 
         final incomes = await repository.getIncomeBefore(DateTime(2024, 3, 1));
         expect(incomes.length, 1);
@@ -1030,29 +1151,37 @@ void main() {
 
     group('getExpensesBefore', () {
       test('returns expenses before a date', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-1',
-          budgetId: 'b1',
-          amount: 100,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 1, 10),
-        ));
-        await repository.addExpense(ExpenseEntry(
-          id: 'exp-2',
-          budgetId: 'b1',
-          amount: 200,
-          categoryId: 'cat-1',
-          date: DateTime(2024, 6, 10),
-        ));
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-1',
+            budgetId: 'b1',
+            amount: 100,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 1, 10),
+          ),
+        );
+        await repository.addExpense(
+          ExpenseEntry(
+            id: 'exp-2',
+            budgetId: 'b1',
+            amount: 200,
+            categoryId: 'cat-1',
+            date: DateTime(2024, 6, 10),
+          ),
+        );
 
-        final expenses = await repository.getExpensesBefore(DateTime(2024, 3, 1));
+        final expenses = await repository.getExpensesBefore(
+          DateTime(2024, 3, 1),
+        );
         expect(expenses.length, 1);
         expect(expenses.first.id, 'exp-1');
       });
@@ -1060,18 +1189,22 @@ void main() {
 
     group('getBudgetsForPeriod', () {
       test('returns budgets for specific period', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'January Budget',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
-        await repository.addBudget(const Budget(
-          id: 'b2',
-          name: 'February Budget',
-          periodMonth: 2,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'January Budget',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'b2',
+            name: 'February Budget',
+            periodMonth: 2,
+            periodYear: 2024,
+          ),
+        );
 
         final budgets = await repository.getBudgetsForPeriod(
           const BudgetPeriod(year: 2024, month: 1),
@@ -1182,35 +1315,35 @@ void main() {
 
     group('getAvailablePeriods', () {
       test('returns unique periods from budgets', () async {
-        await repository.addBudget(const Budget(
-          id: 'b1',
-          name: 'Jan 2024',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
-        await repository.addBudget(const Budget(
-          id: 'b2',
-          name: 'Feb 2024',
-          periodMonth: 2,
-          periodYear: 2024,
-        ));
-        await repository.addBudget(const Budget(
-          id: 'b3',
-          name: 'Jan 2024 Again',
-          periodMonth: 1,
-          periodYear: 2024,
-        ));
+        await repository.addBudget(
+          const Budget(
+            id: 'b1',
+            name: 'Jan 2024',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'b2',
+            name: 'Feb 2024',
+            periodMonth: 2,
+            periodYear: 2024,
+          ),
+        );
+        await repository.addBudget(
+          const Budget(
+            id: 'b3',
+            name: 'Jan 2024 Again',
+            periodMonth: 1,
+            periodYear: 2024,
+          ),
+        );
 
         final periods = await repository.getAvailablePeriods();
         expect(periods.length, greaterThanOrEqualTo(2));
-        expect(
-          periods.any((p) => p.year == 2024 && p.month == 1),
-          isTrue,
-        );
-        expect(
-          periods.any((p) => p.year == 2024 && p.month == 2),
-          isTrue,
-        );
+        expect(periods.any((p) => p.year == 2024 && p.month == 1), isTrue);
+        expect(periods.any((p) => p.year == 2024 && p.month == 2), isTrue);
       });
     });
   });

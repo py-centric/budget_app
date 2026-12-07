@@ -10,7 +10,11 @@ class NetWorthRepositoryImpl implements NetWorthRepository {
   @override
   Future<List<NetWorthSnapshot>> getSnapshots({int limit = 12}) async {
     final db = await _localDatabase.database;
-    final maps = await db.query('net_worth_snapshots', orderBy: 'date DESC', limit: limit);
+    final maps = await db.query(
+      'net_worth_snapshots',
+      orderBy: 'date DESC',
+      limit: limit,
+    );
     return maps.map(NetWorthSnapshot.fromMap).toList();
   }
 

@@ -18,7 +18,7 @@ class MockSettingsBloc extends Cubit<SettingsState> implements SettingsBloc {
 
 class MockAccountBloc extends Cubit<AccountState> implements AccountBloc {
   MockAccountBloc(List<Account> accounts)
-      : super(AccountLoaded(accounts: accounts, totalBalance: 6000.0));
+    : super(AccountLoaded(accounts: accounts, totalBalance: 6000.0));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -110,16 +110,38 @@ void main() {
               onDeleteIncome: (_) {},
               onEditExpense: (_) {},
               onDeleteExpense: (_) {},
-              incomeListBuilder: (entries, onEdit, onDelete, onConfirm, sortField, sortOrder, groupMode) {
-                return Column(
-                  children: entries.map((e) => Text('Income: ${e.description}')).toList(),
-                );
-              },
-              expenseListBuilder: (entries, onEdit, onDelete, onConfirm, sortField, sortOrder, groupMode) {
-                return Column(
-                  children: entries.map((e) => Text('Expense: ${e.description}')).toList(),
-                );
-              },
+              incomeListBuilder:
+                  (
+                    entries,
+                    onEdit,
+                    onDelete,
+                    onConfirm,
+                    sortField,
+                    sortOrder,
+                    groupMode,
+                  ) {
+                    return Column(
+                      children: entries
+                          .map((e) => Text('Income: ${e.description}'))
+                          .toList(),
+                    );
+                  },
+              expenseListBuilder:
+                  (
+                    entries,
+                    onEdit,
+                    onDelete,
+                    onConfirm,
+                    sortField,
+                    sortOrder,
+                    groupMode,
+                  ) {
+                    return Column(
+                      children: entries
+                          .map((e) => Text('Expense: ${e.description}'))
+                          .toList(),
+                    );
+                  },
             ),
           ),
         ),
@@ -134,49 +156,50 @@ void main() {
       expect(find.text('Account'), findsOneWidget);
     });
 
-    testWidgets('opens AccountFilterSheet and filters transactions by selected account', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createWidgetUnderTest());
+    testWidgets(
+      'opens AccountFilterSheet and filters transactions by selected account',
+      (tester) async {
+        await tester.pumpWidget(createWidgetUnderTest());
 
-      expect(find.text('Income: Main Salary'), findsOneWidget);
-      expect(find.text('Income: Side Gig'), findsOneWidget);
-      expect(find.text('Income: Cash gift'), findsOneWidget);
-      expect(find.text('Expense: Supermarket'), findsOneWidget);
-      expect(find.text('Expense: Dinner'), findsOneWidget);
+        expect(find.text('Income: Main Salary'), findsOneWidget);
+        expect(find.text('Income: Side Gig'), findsOneWidget);
+        expect(find.text('Income: Cash gift'), findsOneWidget);
+        expect(find.text('Expense: Supermarket'), findsOneWidget);
+        expect(find.text('Expense: Dinner'), findsOneWidget);
 
-      // Tap Account filter button
-      await tester.tap(find.text('Account'));
-      await tester.pumpAndSettle();
+        // Tap Account filter button
+        await tester.tap(find.text('Account'));
+        await tester.pumpAndSettle();
 
-      // In the sheet, select 'Checking Account'
-      expect(find.text('Filter by Account'), findsOneWidget);
-      await tester.tap(find.text('Checking Account'));
-      await tester.pumpAndSettle();
+        // In the sheet, select 'Checking Account'
+        expect(find.text('Filter by Account'), findsOneWidget);
+        await tester.tap(find.text('Checking Account'));
+        await tester.pumpAndSettle();
 
-      // Tap Apply
-      await tester.tap(find.text('Apply'));
-      await tester.pumpAndSettle();
+        // Tap Apply
+        await tester.tap(find.text('Apply'));
+        await tester.pumpAndSettle();
 
-      // Only checking account items should be visible
-      expect(find.text('Income: Main Salary'), findsOneWidget);
-      expect(find.text('Expense: Supermarket'), findsOneWidget);
-      expect(find.text('Income: Side Gig'), findsNothing);
-      expect(find.text('Income: Cash gift'), findsNothing);
-      expect(find.text('Expense: Dinner'), findsNothing);
+        // Only checking account items should be visible
+        expect(find.text('Income: Main Salary'), findsOneWidget);
+        expect(find.text('Expense: Supermarket'), findsOneWidget);
+        expect(find.text('Income: Side Gig'), findsNothing);
+        expect(find.text('Income: Cash gift'), findsNothing);
+        expect(find.text('Expense: Dinner'), findsNothing);
 
-      // Verify Clear button is visible and clears filters
-      expect(find.text('Clear'), findsOneWidget);
-      await tester.tap(find.text('Clear'));
-      await tester.pumpAndSettle();
+        // Verify Clear button is visible and clears filters
+        expect(find.text('Clear'), findsOneWidget);
+        await tester.tap(find.text('Clear'));
+        await tester.pumpAndSettle();
 
-      // All items restored
-      expect(find.text('Income: Main Salary'), findsOneWidget);
-      expect(find.text('Income: Side Gig'), findsOneWidget);
-      expect(find.text('Income: Cash gift'), findsOneWidget);
-      expect(find.text('Expense: Supermarket'), findsOneWidget);
-      expect(find.text('Expense: Dinner'), findsOneWidget);
-      expect(find.text('Clear'), findsNothing);
-    });
+        // All items restored
+        expect(find.text('Income: Main Salary'), findsOneWidget);
+        expect(find.text('Income: Side Gig'), findsOneWidget);
+        expect(find.text('Income: Cash gift'), findsOneWidget);
+        expect(find.text('Expense: Supermarket'), findsOneWidget);
+        expect(find.text('Expense: Dinner'), findsOneWidget);
+        expect(find.text('Clear'), findsNothing);
+      },
+    );
   });
 }

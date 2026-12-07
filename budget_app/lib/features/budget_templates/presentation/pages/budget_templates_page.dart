@@ -4,16 +4,16 @@ import '../bloc/budget_templates_bloc.dart';
 import '../bloc/budget_templates_event.dart';
 import '../bloc/budget_templates_state.dart';
 import '../../domain/entities/budget_template.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class BudgetTemplatesPage extends StatelessWidget {
   const BudgetTemplatesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Budget Templates'),
-      ),
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 4,
+      appBar: AppBar(title: const Text('Budget Templates')),
       body: BlocBuilder<BudgetTemplatesBloc, BudgetTemplatesState>(
         builder: (context, state) {
           if (state is BudgetTemplatesLoading) {
@@ -25,9 +25,16 @@ class BudgetTemplatesPage extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.dashboard_customize, size: 64, color: Colors.grey),
+                    Icon(
+                      Icons.dashboard_customize,
+                      size: 64,
+                      color: Colors.grey,
+                    ),
                     SizedBox(height: 16),
-                    Text('No templates yet', style: TextStyle(fontSize: 18, color: Colors.grey)),
+                    Text(
+                      'No templates yet',
+                      style: TextStyle(fontSize: 18, color: Colors.grey),
+                    ),
                     SizedBox(height: 8),
                     Text('Create a template to reuse budget allocations'),
                   ],
@@ -44,9 +51,13 @@ class BudgetTemplatesPage extends StatelessWidget {
                     color: template.isPreset ? Colors.amber : null,
                   ),
                   title: Text(template.name),
-                  subtitle: template.description != null ? Text(template.description!) : null,
+                  subtitle: template.description != null
+                      ? Text(template.description!)
+                      : null,
                   trailing: template.isPreset
-                      ? const Chip(label: Text('Preset', style: TextStyle(fontSize: 10)))
+                      ? const Chip(
+                          label: Text('Preset', style: TextStyle(fontSize: 10)),
+                        )
                       : IconButton(
                           icon: const Icon(Icons.delete),
                           onPressed: () => _confirmDelete(context, template),
@@ -83,7 +94,9 @@ class BudgetTemplatesPage extends StatelessWidget {
             const SizedBox(height: 8),
             TextField(
               controller: descController,
-              decoration: const InputDecoration(labelText: 'Description (optional)'),
+              decoration: const InputDecoration(
+                labelText: 'Description (optional)',
+              ),
             ),
           ],
         ),
@@ -95,12 +108,14 @@ class BudgetTemplatesPage extends StatelessWidget {
           FilledButton(
             onPressed: () {
               if (nameController.text.trim().isNotEmpty) {
-                context.read<BudgetTemplatesBloc>().add(CreateTemplateEvent(
-                  name: nameController.text.trim(),
-                  description: descController.text.trim().isEmpty
-                      ? null
-                      : descController.text.trim(),
-                ));
+                context.read<BudgetTemplatesBloc>().add(
+                  CreateTemplateEvent(
+                    name: nameController.text.trim(),
+                    description: descController.text.trim().isEmpty
+                        ? null
+                        : descController.text.trim(),
+                  ),
+                );
                 Navigator.of(context).pop();
               }
             },
@@ -124,7 +139,9 @@ class BudgetTemplatesPage extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              context.read<BudgetTemplatesBloc>().add(DeleteTemplateEvent(template.id));
+              context.read<BudgetTemplatesBloc>().add(
+                DeleteTemplateEvent(template.id),
+              );
               Navigator.of(context).pop();
             },
             child: const Text('Delete'),

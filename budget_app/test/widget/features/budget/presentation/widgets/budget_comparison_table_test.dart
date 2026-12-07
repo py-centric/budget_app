@@ -6,19 +6,30 @@ import 'package:budget_app/features/budget/domain/entities/budget_comparison.dar
 void main() {
   final comparisons = [
     const BudgetComparison(
-      categoryId: 'food', categoryName: 'Food',
-      plannedAmount: 500, actualAmount: 450, year: 2024, month: 6,
+      categoryId: 'food',
+      categoryName: 'Food',
+      plannedAmount: 500,
+      actualAmount: 450,
+      year: 2024,
+      month: 6,
     ),
     const BudgetComparison(
-      categoryId: 'transport', categoryName: 'Transport',
-      plannedAmount: 200, actualAmount: 250, year: 2024, month: 6,
+      categoryId: 'transport',
+      categoryName: 'Transport',
+      plannedAmount: 200,
+      actualAmount: 250,
+      year: 2024,
+      month: 6,
     ),
   ];
 
   const summary = BudgetComparisonSummary(
-    totalPlanned: 700, totalActual: 700,
-    totalVariance: 0, overBudgetCount: 1,
-    underBudgetCount: 1, onTrackCount: 0,
+    totalPlanned: 700,
+    totalActual: 700,
+    totalVariance: 0,
+    overBudgetCount: 1,
+    underBudgetCount: 1,
+    onTrackCount: 0,
   );
 
   Widget buildTable({
@@ -79,7 +90,9 @@ void main() {
       expect(find.text('No budget comparisons available'), findsOneWidget);
     });
 
-    testWidgets('shows over budget icon for overspent category', (tester) async {
+    testWidgets('shows over budget icon for overspent category', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildTable());
       expect(find.byIcon(Icons.arrow_upward), findsWidgets);
     });
@@ -87,14 +100,21 @@ void main() {
     testWidgets('shows check icon for on-track category', (tester) async {
       final onTrack = [
         const BudgetComparison(
-          categoryId: 'food', categoryName: 'Food',
-          plannedAmount: 500, actualAmount: 300, year: 2024, month: 6,
+          categoryId: 'food',
+          categoryName: 'Food',
+          plannedAmount: 500,
+          actualAmount: 300,
+          year: 2024,
+          month: 6,
         ),
       ];
       const onTrackSummary = BudgetComparisonSummary(
-        totalPlanned: 500, totalActual: 300,
-        totalVariance: 200, overBudgetCount: 0,
-        underBudgetCount: 0, onTrackCount: 1,
+        totalPlanned: 500,
+        totalActual: 300,
+        totalVariance: 200,
+        overBudgetCount: 0,
+        underBudgetCount: 0,
+        onTrackCount: 1,
       );
       await tester.pumpWidget(buildTable(comps: onTrack, sum: onTrackSummary));
       expect(find.byIcon(Icons.check_circle), findsOneWidget);

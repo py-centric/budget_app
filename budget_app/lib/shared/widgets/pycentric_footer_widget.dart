@@ -6,11 +6,7 @@ class PyCentricFooterWidget extends StatelessWidget {
   final bool compact;
   final VoidCallback? onTap;
 
-  const PyCentricFooterWidget({
-    super.key,
-    this.compact = false,
-    this.onTap,
-  });
+  const PyCentricFooterWidget({super.key, this.compact = false, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -29,16 +25,10 @@ class PyCentricFooterWidget extends StatelessWidget {
           onTap: onTap ?? () => PyCentricAboutDialog.show(context),
           borderRadius: BorderRadius.circular(4),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minWidth: 48,
-              minHeight: 48,
-            ),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: Container(
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(
-                vertical: 4,
-                horizontal: 8,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
               child: Text(
                 'Developed by PyCentric',
                 style: theme.textTheme.bodySmall?.copyWith(

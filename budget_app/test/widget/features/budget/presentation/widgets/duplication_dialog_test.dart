@@ -9,14 +9,19 @@ import 'package:budget_app/features/budget/presentation/bloc/budget_event.dart';
 import 'package:budget_app/features/budget/presentation/bloc/budget_state.dart';
 
 class MockBudgetBloc extends Mock implements BudgetBloc {}
+
 class FakeBudgetEvent extends Fake implements BudgetEvent {}
+
 class FakeDuplicateBudgetEvent extends Fake implements DuplicateBudgetEvent {}
 
 void main() {
   late MockBudgetBloc mockBudgetBloc;
 
   const sourceBudget = Budget(
-    id: 'b-1', name: 'June Budget', periodMonth: 6, periodYear: 2024,
+    id: 'b-1',
+    name: 'June Budget',
+    periodMonth: 6,
+    periodYear: 2024,
     currencyCode: 'USD',
   );
 
@@ -63,7 +68,9 @@ void main() {
       expect(find.text('Duplicate Budget'), findsOneWidget);
     });
 
-    testWidgets('pre-fills name with source budget name + Copy', (tester) async {
+    testWidgets('pre-fills name with source budget name + Copy', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildDialog());
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -96,7 +103,9 @@ void main() {
       await tester.pumpWidget(buildDialog());
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      final switchWidget = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+      final switchWidget = tester.widget<SwitchListTile>(
+        find.byType(SwitchListTile),
+      );
       expect(switchWidget.value, isTrue);
     });
 
@@ -125,7 +134,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(SwitchListTile));
       await tester.pumpAndSettle();
-      final switchWidget = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+      final switchWidget = tester.widget<SwitchListTile>(
+        find.byType(SwitchListTile),
+      );
       expect(switchWidget.value, isFalse);
     });
   });

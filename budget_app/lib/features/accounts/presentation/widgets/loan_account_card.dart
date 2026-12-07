@@ -18,7 +18,8 @@ class LoanAccountCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final formatter = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
     final progress = loanAccount.originalPrincipal > 0
-        ? (1.0 - (loanAccount.currentPrincipal / loanAccount.originalPrincipal)).clamp(0.0, 1.0)
+        ? (1.0 - (loanAccount.currentPrincipal / loanAccount.originalPrincipal))
+              .clamp(0.0, 1.0)
         : 1.0;
 
     return Card(
@@ -31,13 +32,17 @@ class LoanAccountCard extends StatelessWidget {
         ),
         title: Text(
           loanAccount.account.name,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            Text('APR: ${loanAccount.interestRateApr.toStringAsFixed(1)}% | Min Pay: ${formatter.format(loanAccount.minimumMonthlyPayment)}'),
+            Text(
+              'APR: ${loanAccount.interestRateApr.toStringAsFixed(1)}% | Min Pay: ${formatter.format(loanAccount.minimumMonthlyPayment)}',
+            ),
             const SizedBox(height: 6),
             LinearProgressIndicator(
               value: progress,
@@ -60,7 +65,9 @@ class LoanAccountCard extends StatelessWidget {
             if (loanAccount.isPaidOff)
               Text(
                 'PAID OFF',
-                style: theme.textTheme.labelSmall?.copyWith(color: Colors.green),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: Colors.green,
+                ),
               ),
           ],
         ),

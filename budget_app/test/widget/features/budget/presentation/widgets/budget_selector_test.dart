@@ -99,9 +99,7 @@ void main() {
     );
 
     when(() => mockNavigationBloc.state).thenReturn(
-      const NavigationState(
-        currentPeriod: BudgetPeriod(year: 2026, month: 1),
-      ),
+      const NavigationState(currentPeriod: BudgetPeriod(year: 2026, month: 1)),
     );
 
     await tester.pumpWidget(
@@ -124,26 +122,27 @@ void main() {
     expect(find.byIcon(Icons.all_inbox), findsOneWidget);
   });
 
-  testWidgets('BudgetSelector does not show disposable icon for regular budgets', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: BlocProvider<NavigationBloc>.value(
-            value: mockNavigationBloc,
-            child: const BudgetSelector(
-              budgets: [budget1, budget2],
-              activeBudget: budget1,
+  testWidgets(
+    'BudgetSelector does not show disposable icon for regular budgets',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: BlocProvider<NavigationBloc>.value(
+              value: mockNavigationBloc,
+              child: const BudgetSelector(
+                budgets: [budget1, budget2],
+                activeBudget: budget1,
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Main Budget'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Main Budget'));
+      await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.all_inbox), findsNothing);
-  });
+      expect(find.byIcon(Icons.all_inbox), findsNothing);
+    },
+  );
 }

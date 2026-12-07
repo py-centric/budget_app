@@ -10,7 +10,10 @@ class FinancialToolsDao extends BaseDao {
 
   Future<List<Map<String, dynamic>>> getSavedCalculations() async {
     final database = await db;
-    return await database.query('saved_calculations', orderBy: 'created_at DESC');
+    return await database.query(
+      'saved_calculations',
+      orderBy: 'created_at DESC',
+    );
   }
 
   Future<int> deleteSavedCalculation(String id) async {

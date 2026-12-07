@@ -44,32 +44,34 @@ void main() {
     });
 
     testWidgets('hides biometrics when not available', (tester) async {
-      await tester.pumpWidget(buildDialog(
-        isBiometricAvailable: false,
-        onComplete: (_, _) {},
-      ));
+      await tester.pumpWidget(
+        buildDialog(isBiometricAvailable: false, onComplete: (_, _) {}),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.text('Biometrics'), findsNothing);
     });
 
     testWidgets('shows biometrics when available', (tester) async {
-      await tester.pumpWidget(buildDialog(
-        isBiometricAvailable: true,
-        onComplete: (_, _) {},
-      ));
+      await tester.pumpWidget(
+        buildDialog(isBiometricAvailable: true, onComplete: (_, _) {}),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.text('Biometrics'), findsOneWidget);
       expect(find.text('Fingerprint or Face ID'), findsOneWidget);
     });
 
-    testWidgets('tapping biometrics calls onComplete and closes', (tester) async {
+    testWidgets('tapping biometrics calls onComplete and closes', (
+      tester,
+    ) async {
       AuthMethod? resultMethod;
-      await tester.pumpWidget(buildDialog(
-        isBiometricAvailable: true,
-        onComplete: (method, pin) => resultMethod = method,
-      ));
+      await tester.pumpWidget(
+        buildDialog(
+          isBiometricAvailable: true,
+          onComplete: (method, pin) => resultMethod = method,
+        ),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Biometrics'));
@@ -102,7 +104,9 @@ void main() {
       expect(find.byType(PinInputWidget), findsOneWidget);
     });
 
-    testWidgets('Back button closes dialog when no PIN entered', (tester) async {
+    testWidgets('Back button closes dialog when no PIN entered', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());

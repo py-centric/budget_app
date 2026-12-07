@@ -13,7 +13,16 @@ void main() {
     );
 
     test('props are correct', () {
-      expect(template.props, ['bt-1', '50/30/20', 'Needs/Wants/Savings', true, now]);
+      expect(template.props, [
+        'bt-1',
+        '50/30/20',
+        'Needs/Wants/Savings',
+        true,
+        now,
+        'personal',
+        1,
+        null,
+      ]);
     });
 
     test('copyWith creates new instance', () {
@@ -29,8 +38,11 @@ void main() {
 
     test('equality works', () {
       final template2 = BudgetTemplate(
-        id: 'bt-1', name: '50/30/20', description: 'Needs/Wants/Savings',
-        isPreset: true, createdAt: now,
+        id: 'bt-1',
+        name: '50/30/20',
+        description: 'Needs/Wants/Savings',
+        isPreset: true,
+        createdAt: now,
       );
       expect(template, equals(template2));
     });
@@ -46,8 +58,11 @@ void main() {
 
     test('fromMap deserializes correctly', () {
       final map = {
-        'id': 'bt-1', 'name': '50/30/20', 'description': 'Needs/Wants/Savings',
-        'is_preset': 1, 'created_at': now.toIso8601String(),
+        'id': 'bt-1',
+        'name': '50/30/20',
+        'description': 'Needs/Wants/Savings',
+        'is_preset': 1,
+        'created_at': now.toIso8601String(),
       };
       final result = BudgetTemplate.fromMap(map);
       expect(result.id, 'bt-1');
@@ -57,8 +72,11 @@ void main() {
 
     test('fromMap with is_preset 0', () {
       final map = {
-        'id': 'bt-1', 'name': 'Custom', 'description': null,
-        'is_preset': 0, 'created_at': now.toIso8601String(),
+        'id': 'bt-1',
+        'name': 'Custom',
+        'description': null,
+        'is_preset': 0,
+        'created_at': now.toIso8601String(),
       };
       final result = BudgetTemplate.fromMap(map);
       expect(result.isPreset, isFalse);
@@ -91,7 +109,11 @@ void main() {
     });
 
     test('fromMap deserializes correctly', () {
-      final map = {'template_id': 'bt-1', 'category_id': 'food', 'percentage': 50.0};
+      final map = {
+        'template_id': 'bt-1',
+        'category_id': 'food',
+        'percentage': 50.0,
+      };
       final result = TemplateAllocation.fromMap(map);
       expect(result.templateId, 'bt-1');
       expect(result.categoryId, 'food');
@@ -99,7 +121,11 @@ void main() {
     });
 
     test('equality works', () {
-      const alloc2 = TemplateAllocation(templateId: 'bt-1', categoryId: 'food', percentage: 50.0);
+      const alloc2 = TemplateAllocation(
+        templateId: 'bt-1',
+        categoryId: 'food',
+        percentage: 50.0,
+      );
       expect(alloc, equals(alloc2));
     });
   });

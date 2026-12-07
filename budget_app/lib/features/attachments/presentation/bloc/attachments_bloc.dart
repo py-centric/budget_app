@@ -11,20 +11,29 @@ class AttachmentsBloc extends Bloc<AttachmentsEvent, AttachmentsState> {
   final _uuid = const Uuid();
 
   AttachmentsBloc({required AttachmentsRepository repository})
-      : _repository = repository,
-        super(const AttachmentsInitial()) {
+    : _repository = repository,
+      super(const AttachmentsInitial()) {
     on<LoadAttachmentsEvent>(_onLoadAttachments);
     on<AddAttachmentEvent>(_onAddAttachment);
     on<DeleteAttachmentEvent>(_onDeleteAttachment);
   }
 
-  Future<void> _onLoadAttachments(LoadAttachmentsEvent event, Emitter<AttachmentsState> emit) async {
+  Future<void> _onLoadAttachments(
+    LoadAttachmentsEvent event,
+    Emitter<AttachmentsState> emit,
+  ) async {
     emit(const AttachmentsLoading());
-    final attachments = await _repository.getAttachmentsForTransaction(event.transactionId, event.transactionType);
+    final attachments = await _repository.getAttachmentsForTransaction(
+      event.transactionId,
+      event.transactionType,
+    );
     emit(AttachmentsLoaded(attachments));
   }
 
-  Future<void> _onAddAttachment(AddAttachmentEvent event, Emitter<AttachmentsState> emit) async {
+  Future<void> _onAddAttachment(
+    AddAttachmentEvent event,
+    Emitter<AttachmentsState> emit,
+  ) async {
     final file = File(event.filePath);
     final exists = await file.exists();
     final fileSize = exists ? await file.length() : null;
@@ -40,11 +49,17 @@ class AttachmentsBloc extends Bloc<AttachmentsEvent, AttachmentsState> {
       createdAt: DateTime.now(),
     );
     await _repository.addAttachment(attachment);
-    final attachments = await _repository.getAttachmentsForTransaction(event.transactionId, event.transactionType);
+    final attachments = await _repository.getAttachmentsForTransaction(
+      event.transactionId,
+      event.transactionType,
+    );
     emit(AttachmentsLoaded(attachments));
   }
 
-  Future<void> _onDeleteAttachment(DeleteAttachmentEvent event, Emitter<AttachmentsState> emit) async {
+  Future<void> _onDeleteAttachment(
+    DeleteAttachmentEvent event,
+    Emitter<AttachmentsState> emit,
+  ) async {
     await _repository.deleteAttachment(event.attachmentId);
   }
 }

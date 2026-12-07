@@ -13,7 +13,10 @@ class LoadNetWorthSnapshots extends NetWorthEvent {
 class AddNetWorthSnapshotEvent extends NetWorthEvent {
   final double totalAssets;
   final double totalLiabilities;
-  const AddNetWorthSnapshotEvent({required this.totalAssets, required this.totalLiabilities});
+  const AddNetWorthSnapshotEvent({
+    required this.totalAssets,
+    required this.totalLiabilities,
+  });
   @override
   List<Object?> get props => [totalAssets, totalLiabilities];
 }

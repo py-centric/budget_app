@@ -21,7 +21,11 @@ class InvoiceDao extends BaseDao {
 
   Future<int> deleteCompanyProfile(String id) async {
     final database = await db;
-    return await database.delete('company_profiles', where: 'id = ?', whereArgs: [id]);
+    return await database.delete(
+      'company_profiles',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<List<Map<String, dynamic>>> getCompanyProfiles() async {
@@ -85,7 +89,9 @@ class InvoiceDao extends BaseDao {
     return await database.insert('invoice_payments', payment);
   }
 
-  Future<List<Map<String, dynamic>>> getInvoicePayments(String invoiceId) async {
+  Future<List<Map<String, dynamic>>> getInvoicePayments(
+    String invoiceId,
+  ) async {
     final database = await db;
     return await database.query(
       'invoice_payments',
@@ -152,6 +158,10 @@ class InvoiceDao extends BaseDao {
 
   Future<void> deleteReceivedInvoice(String id) async {
     final database = await db;
-    await database.delete('received_invoices', where: 'id = ?', whereArgs: [id]);
+    await database.delete(
+      'received_invoices',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

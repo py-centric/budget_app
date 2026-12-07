@@ -16,9 +16,12 @@ import 'package:budget_app/core/feature_flags/presentation/bloc/feature_flags_bl
 
 class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc {}
+
 class MockAppLockBloc extends MockBloc<AppLockEvent, AppLockState>
     implements AppLockBloc {}
+
 class MockBudgetBloc extends Mock implements BudgetBloc {}
+
 class MockStorage extends Mock implements Storage {}
 
 void main() {
@@ -45,7 +48,9 @@ void main() {
   });
 
   Widget buildSettingsPage() {
-    final featureFlagsBloc = FeatureFlagsBloc(initialDefaultEdition: ReleaseEdition.combined);
+    final featureFlagsBloc = FeatureFlagsBloc(
+      initialDefaultEdition: ReleaseEdition.combined,
+    );
     return MaterialApp(
       home: MultiBlocProvider(
         providers: [
@@ -59,7 +64,9 @@ void main() {
     );
   }
 
-  testWidgets('renders Developed by PyCentric footer in SettingsPage', (tester) async {
+  testWidgets('renders Developed by PyCentric footer in SettingsPage', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());

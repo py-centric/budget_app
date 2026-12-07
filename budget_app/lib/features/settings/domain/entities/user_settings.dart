@@ -10,6 +10,10 @@ class UserSettings extends Equatable {
   final int seedColor;
   final int incomeColor;
   final int expenseColor;
+  final String accentSeedKey;
+  final String languageCode;
+  final bool reduceMotion;
+  final String densityMode;
 
   const UserSettings({
     this.weekStartDay = 1,
@@ -19,7 +23,44 @@ class UserSettings extends Equatable {
     this.seedColor = 0xFF4CAF50,
     this.incomeColor = 0xFF4CAF50,
     this.expenseColor = 0xFFF44336,
+    this.accentSeedKey = 'cobalt',
+    this.languageCode = 'en',
+    this.reduceMotion = false,
+    this.densityMode = 'balanced',
   });
+
+  factory UserSettings.fromMap(Map<String, dynamic> map) {
+    return UserSettings(
+      weekStartDay: map['weekStartDay'] as int? ?? 1,
+      defaultProjectionHorizon:
+          map['defaultProjectionHorizon'] as String? ?? 'MONTH',
+      currencyCode: map['currencyCode'] as String? ?? 'USD',
+      themeMode: map['themeMode'] as String? ?? 'system',
+      seedColor: map['seedColor'] as int? ?? 0xFF4CAF50,
+      incomeColor: map['incomeColor'] as int? ?? 0xFF4CAF50,
+      expenseColor: map['expenseColor'] as int? ?? 0xFFF44336,
+      accentSeedKey: map['accentSeedKey'] as String? ?? 'cobalt',
+      languageCode: map['languageCode'] as String? ?? 'en',
+      reduceMotion: map['reduceMotion'] as bool? ?? false,
+      densityMode: map['densityMode'] as String? ?? 'balanced',
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'weekStartDay': weekStartDay,
+      'defaultProjectionHorizon': defaultProjectionHorizon,
+      'currencyCode': currencyCode,
+      'themeMode': themeMode,
+      'seedColor': seedColor,
+      'incomeColor': incomeColor,
+      'expenseColor': expenseColor,
+      'accentSeedKey': accentSeedKey,
+      'languageCode': languageCode,
+      'reduceMotion': reduceMotion,
+      'densityMode': densityMode,
+    };
+  }
 
   UserSettings copyWith({
     int? weekStartDay,
@@ -29,6 +70,10 @@ class UserSettings extends Equatable {
     int? seedColor,
     int? incomeColor,
     int? expenseColor,
+    String? accentSeedKey,
+    String? languageCode,
+    bool? reduceMotion,
+    String? densityMode,
   }) {
     return UserSettings(
       weekStartDay: weekStartDay ?? this.weekStartDay,
@@ -39,6 +84,10 @@ class UserSettings extends Equatable {
       seedColor: seedColor ?? this.seedColor,
       incomeColor: incomeColor ?? this.incomeColor,
       expenseColor: expenseColor ?? this.expenseColor,
+      accentSeedKey: accentSeedKey ?? this.accentSeedKey,
+      languageCode: languageCode ?? this.languageCode,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
+      densityMode: densityMode ?? this.densityMode,
     );
   }
 
@@ -51,5 +100,9 @@ class UserSettings extends Equatable {
     seedColor,
     incomeColor,
     expenseColor,
+    accentSeedKey,
+    languageCode,
+    reduceMotion,
+    densityMode,
   ];
 }

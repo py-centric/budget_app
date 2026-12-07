@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/bill_split.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class BillSplitPage extends StatefulWidget {
   const BillSplitPage({super.key});
@@ -55,10 +56,9 @@ class _BillSplitPageState extends State<BillSplitPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Split Bill'),
-      ),
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
+      appBar: AppBar(title: const Text('Split Bill')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -66,12 +66,18 @@ class _BillSplitPageState extends State<BillSplitPage> {
           children: [
             TextField(
               controller: _descriptionController,
-              decoration: const InputDecoration(labelText: 'Description', hintText: 'e.g. Dinner at restaurant'),
+              decoration: const InputDecoration(
+                labelText: 'Description',
+                hintText: 'e.g. Dinner at restaurant',
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _totalController,
-              decoration: const InputDecoration(labelText: 'Total Amount', prefixText: '\$'),
+              decoration: const InputDecoration(
+                labelText: 'Total Amount',
+                prefixText: '\$',
+              ),
               keyboardType: TextInputType.number,
               onChanged: (_) => setState(_recalculateSplits),
             ),
@@ -108,7 +114,10 @@ class _BillSplitPageState extends State<BillSplitPage> {
             Expanded(
               child: _splits.isEmpty
                   ? const Center(
-                      child: Text('Add people to split the bill', style: TextStyle(color: Colors.grey)),
+                      child: Text(
+                        'Add people to split the bill',
+                        style: TextStyle(color: Colors.grey),
+                      ),
                     )
                   : ListView.builder(
                       itemCount: _splits.length,
@@ -127,11 +136,15 @@ class _BillSplitPageState extends State<BillSplitPage> {
                                       text: split.amount.toStringAsFixed(2),
                                     ),
                                     keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(prefixText: '\$'),
+                                    decoration: const InputDecoration(
+                                      prefixText: '\$',
+                                    ),
                                     onChanged: (val) {
                                       final amount = double.tryParse(val) ?? 0;
                                       setState(() {
-                                        _splits[index] = split.copyWith(amount: amount);
+                                        _splits[index] = split.copyWith(
+                                          amount: amount,
+                                        );
                                       });
                                     },
                                   ),
@@ -168,7 +181,9 @@ class _BillSplitPageState extends State<BillSplitPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('Split Total:'),
-                        Text('\$${_totalAmount > 0 ? (_splits.fold(0.0, (sum, s) => sum + s.amount)).toStringAsFixed(2) : '0.00'}'),
+                        Text(
+                          '\$${_totalAmount > 0 ? (_splits.fold(0.0, (sum, s) => sum + s.amount)).toStringAsFixed(2) : '0.00'}',
+                        ),
                       ],
                     ),
                     Row(
@@ -178,7 +193,14 @@ class _BillSplitPageState extends State<BillSplitPage> {
                         Text(
                           '\$${_totalAmount > 0 ? (_totalAmount - _splits.fold(0.0, (sum, s) => sum + s.amount)).toStringAsFixed(2) : '0.00'}',
                           style: TextStyle(
-                            color: (_totalAmount - _splits.fold(0.0, (sum, s) => sum + s.amount)).abs() > 0.01
+                            color:
+                                (_totalAmount -
+                                            _splits.fold(
+                                              0.0,
+                                              (sum, s) => sum + s.amount,
+                                            ))
+                                        .abs() >
+                                    0.01
                                 ? Colors.red
                                 : Colors.green,
                             fontWeight: FontWeight.bold,

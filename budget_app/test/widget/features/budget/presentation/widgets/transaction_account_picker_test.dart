@@ -122,19 +122,38 @@ void main() {
   }
 
   group('TransactionForm Account Picker Widget Tests', () {
-    testWidgets('renders account selector with default None / Unassigned option', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        createWidgetUnderTest(
-          isIncome: true,
-          onSubmit: (a, b, c, d, e, {accountId, endDate, interval, isPotential = false, isRecurring = false, splits, targetBudgetId, unit}) {},
-        ),
-      );
+    testWidgets(
+      'renders account selector with default None / Unassigned option',
+      (tester) async {
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            isIncome: true,
+            onSubmit:
+                (
+                  a,
+                  b,
+                  c,
+                  d,
+                  e, {
+                  accountId,
+                  endDate,
+                  interval,
+                  isPotential = false,
+                  isRecurring = false,
+                  splits,
+                  targetBudgetId,
+                  unit,
+                }) {},
+          ),
+        );
 
-      expect(find.byKey(const Key('transaction_account_dropdown')), findsOneWidget);
-      expect(find.text('None (Unassigned)'), findsOneWidget);
-    });
+        expect(
+          find.byKey(const Key('transaction_account_dropdown')),
+          findsOneWidget,
+        );
+        expect(find.text('None (Unassigned)'), findsOneWidget);
+      },
+    );
 
     testWidgets('allows selecting an account and submitting with accountId', (
       tester,
@@ -144,23 +163,24 @@ void main() {
       await tester.pumpWidget(
         createWidgetUnderTest(
           isIncome: true,
-          onSubmit: (
-            id,
-            amount,
-            categoryId,
-            description,
-            date, {
-            accountId,
-            endDate,
-            interval,
-            isPotential = false,
-            isRecurring = false,
-            splits,
-            targetBudgetId,
-            unit,
-          }) {
-            submittedAccountId = accountId;
-          },
+          onSubmit:
+              (
+                id,
+                amount,
+                categoryId,
+                description,
+                date, {
+                accountId,
+                endDate,
+                interval,
+                isPotential = false,
+                isRecurring = false,
+                splits,
+                targetBudgetId,
+                unit,
+              }) {
+                submittedAccountId = accountId;
+              },
         ),
       );
 

@@ -105,12 +105,16 @@ void main() {
     });
 
     group('Category grouping', () {
-      testWidgets('renders expense entries grouped by category', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.category,
-        ));
+      testWidgets('renders expense entries grouped by category', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.category,
+          ),
+        );
 
         expect(find.textContaining('Food'), findsWidgets);
         expect(find.textContaining('Transport'), findsWidgets);
@@ -119,22 +123,26 @@ void main() {
       });
 
       testWidgets('renders income entries grouped by category', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testIncomes,
-          isExpense: false,
-          groupMode: GroupMode.category,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testIncomes,
+            isExpense: false,
+            groupMode: GroupMode.category,
+          ),
+        );
 
         expect(find.textContaining('Salary'), findsWidgets);
         expect(find.textContaining('Freelance'), findsWidgets);
       });
 
       testWidgets('shows total row', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.category,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.category,
+          ),
+        );
 
         expect(find.textContaining('Total'), findsOneWidget);
       });
@@ -142,11 +150,13 @@ void main() {
 
     group('Flat list grouping', () {
       testWidgets('renders entries in flat list', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.none,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.none,
+          ),
+        );
 
         expect(find.textContaining('Lunch'), findsOneWidget);
         expect(find.textContaining('Gas'), findsOneWidget);
@@ -155,21 +165,25 @@ void main() {
 
     group('Date grouping', () {
       testWidgets('renders entries grouped by month', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.dateMonth,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.dateMonth,
+          ),
+        );
 
         expect(find.textContaining('January 2024'), findsOneWidget);
       });
 
       testWidgets('renders entries grouped by week', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.dateWeek,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.dateWeek,
+          ),
+        );
 
         expect(find.byIcon(Icons.view_week), findsWidgets);
       });
@@ -177,42 +191,52 @@ void main() {
 
     group('Sorting', () {
       testWidgets('sorts by amount ascending', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.none,
-          sortField: SortField.amount,
-          sortOrder: SortOrder.ascending,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.none,
+            sortField: SortField.amount,
+            sortOrder: SortOrder.ascending,
+          ),
+        );
 
         expect(find.textContaining('Lunch'), findsOneWidget);
       });
 
       testWidgets('sorts by name', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.none,
-          sortField: SortField.name,
-          sortOrder: SortOrder.ascending,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.none,
+            sortField: SortField.name,
+            sortOrder: SortOrder.ascending,
+          ),
+        );
 
         expect(find.textContaining('Gas'), findsOneWidget);
       });
     });
 
     group('Potential entries', () {
-      testWidgets('shows potential badge for potential expenses', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.none,
-        ));
+      testWidgets('shows potential badge for potential expenses', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.none,
+          ),
+        );
 
         expect(find.text('(Potential)'), findsOneWidget);
       });
 
-      testWidgets('shows potential badge for potential incomes', (tester) async {
+      testWidgets('shows potential badge for potential incomes', (
+        tester,
+      ) async {
         final potentialIncomes = [
           IncomeEntry(
             id: 'inc-pot',
@@ -225,46 +249,60 @@ void main() {
           ),
         ];
 
-        await tester.pumpWidget(buildList(
-          entries: potentialIncomes,
-          isExpense: false,
-          groupMode: GroupMode.none,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: potentialIncomes,
+            isExpense: false,
+            groupMode: GroupMode.none,
+          ),
+        );
 
         expect(find.text('(Potential)'), findsOneWidget);
       });
     });
 
     group('Disposable budget badge', () {
-      testWidgets('shows disposable icon for disposable budget entries', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.none,
-          disposableBudgetIds: {'b1'},
-        ));
+      testWidgets('shows disposable icon for disposable budget entries', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.none,
+            disposableBudgetIds: {'b1'},
+          ),
+        );
 
         expect(find.byIcon(Icons.all_inbox), findsWidgets);
       });
 
-      testWidgets('does not show disposable icon when no disposable ids', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.none,
-        ));
+      testWidgets('does not show disposable icon when no disposable ids', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.none,
+          ),
+        );
 
         expect(find.byIcon(Icons.all_inbox), findsNothing);
       });
     });
 
     group('Group collapsing', () {
-      testWidgets('category groups have InkWell for collapsing', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.category,
-        ));
+      testWidgets('category groups have InkWell for collapsing', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.category,
+          ),
+        );
 
         expect(find.byType(InkWell), findsWidgets);
         expect(find.textContaining('Lunch'), findsOneWidget);
@@ -273,21 +311,25 @@ void main() {
 
     group('Entry icons', () {
       testWidgets('shows correct icon for expense entries', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testExpenses,
-          isExpense: true,
-          groupMode: GroupMode.none,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testExpenses,
+            isExpense: true,
+            groupMode: GroupMode.none,
+          ),
+        );
 
         expect(find.byIcon(Icons.arrow_upward), findsWidgets);
       });
 
       testWidgets('shows correct icon for income entries', (tester) async {
-        await tester.pumpWidget(buildList(
-          entries: testIncomes,
-          isExpense: false,
-          groupMode: GroupMode.none,
-        ));
+        await tester.pumpWidget(
+          buildList(
+            entries: testIncomes,
+            isExpense: false,
+            groupMode: GroupMode.none,
+          ),
+        );
 
         expect(find.byIcon(Icons.arrow_downward), findsWidgets);
       });

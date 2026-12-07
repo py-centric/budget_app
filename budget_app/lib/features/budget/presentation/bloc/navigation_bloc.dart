@@ -54,11 +54,13 @@ class NavigationBloc extends HydratedBloc<NavigationEvent, NavigationState> {
             month: event.months.first,
           );
           final periods = await getAvailablePeriodsUseCase();
-          emit(state.copyWith(
-            currentPeriod: firstPeriod,
-            availablePeriods: periods,
-            activeBudget: null,
-          ));
+          emit(
+            state.copyWith(
+              currentPeriod: firstPeriod,
+              availablePeriods: periods,
+              activeBudget: null,
+            ),
+          );
           await _loadDefaultBudgetForPeriod(firstPeriod, emit);
         } else {
           final targetMonth = event.months.length == 1
@@ -74,11 +76,13 @@ class NavigationBloc extends HydratedBloc<NavigationEvent, NavigationState> {
           await budgetRepository.addBudget(budget);
           final period = BudgetPeriod(year: event.year, month: targetMonth);
           final periods = await getAvailablePeriodsUseCase();
-          emit(state.copyWith(
-            currentPeriod: period,
-            availablePeriods: periods,
-            activeBudget: null,
-          ));
+          emit(
+            state.copyWith(
+              currentPeriod: period,
+              availablePeriods: periods,
+              activeBudget: null,
+            ),
+          );
           await _loadDefaultBudgetForPeriod(period, emit);
         }
       } catch (e) {

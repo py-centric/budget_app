@@ -72,7 +72,12 @@ void main() {
 
     test('props are correct', () {
       expect(billSplit.props, [
-        'bs-1', 'tx-1', 'Dinner', 120, billSplit.splits, now,
+        'bs-1',
+        'tx-1',
+        'Dinner',
+        120,
+        billSplit.splits,
+        now,
       ]);
     });
 
@@ -116,7 +121,9 @@ void main() {
 
     test('fromMap deserializes correctly', () {
       final map = {
-        'id': 'bs-1', 'transaction_id': 'tx-1', 'description': 'Dinner',
+        'id': 'bs-1',
+        'transaction_id': 'tx-1',
+        'description': 'Dinner',
         'total_amount': 120,
         'splits': [
           {'name': 'Alice', 'amount': 40, 'is_paid': false},
@@ -134,8 +141,11 @@ void main() {
 
     test('fromMap with null transaction_id', () {
       final map = {
-        'id': 'bs-2', 'transaction_id': null, 'description': 'Lunch',
-        'total_amount': 80, 'splits': null,
+        'id': 'bs-2',
+        'transaction_id': null,
+        'description': 'Lunch',
+        'total_amount': 80,
+        'splits': null,
         'created_at': now.toIso8601String(),
       };
       final result = BillSplit.fromMap(map);

@@ -4,6 +4,7 @@ import '../bloc/business_bloc.dart';
 import '../bloc/business_event.dart';
 import '../bloc/business_state.dart';
 import 'client_edit_page.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class ClientsPage extends StatelessWidget {
@@ -11,7 +12,8 @@ class ClientsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(title: const Text('Clients')),
       body: BlocBuilder<BusinessBloc, BusinessState>(
         builder: (context, state) {

@@ -49,7 +49,9 @@ class BillReminderBadge extends StatelessWidget {
                             minHeight: 18,
                           ),
                           child: Text(
-                            state.unreadCount > 9 ? '9+' : '${state.unreadCount}',
+                            state.unreadCount > 9
+                                ? '9+'
+                                : '${state.unreadCount}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,

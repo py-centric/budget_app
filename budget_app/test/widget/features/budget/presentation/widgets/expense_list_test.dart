@@ -74,10 +74,9 @@ void main() {
     });
 
     testWidgets('renders with disposable budget badge', (tester) async {
-      await tester.pumpWidget(buildExpenseList(
-        entries: testExpenses,
-        disposableBudgetIds: {'b1'},
-      ));
+      await tester.pumpWidget(
+        buildExpenseList(entries: testExpenses, disposableBudgetIds: {'b1'}),
+      );
 
       expect(find.byIcon(Icons.all_inbox), findsWidgets);
     });

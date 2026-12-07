@@ -12,8 +12,11 @@ class OutstandingBalancesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyCode =
-        context.watch<SettingsBloc>().state.settings.currencyCode;
+    final currencyCode = context
+        .watch<SettingsBloc>()
+        .state
+        .settings
+        .currencyCode;
     final theme = Theme.of(context);
 
     final outstandingIncome =
@@ -42,8 +45,9 @@ class OutstandingBalancesCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   'Outstanding Balances',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -57,7 +61,8 @@ class OutstandingBalancesCard extends StatelessWidget {
                 color: theme.colorScheme.primary,
               ),
             if (outstandingExpenses > 0.01) ...[
-              if (outstandingIncome > 0.01) const SizedBox(height: AppSpacing.sm),
+              if (outstandingIncome > 0.01)
+                const SizedBox(height: AppSpacing.sm),
               _OutstandingRow(
                 label: 'Expenses to Pay',
                 amount: outstandingExpenses,

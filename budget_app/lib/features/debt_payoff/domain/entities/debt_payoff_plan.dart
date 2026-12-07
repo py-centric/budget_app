@@ -20,7 +20,14 @@ class DebtPayoffPlan extends Equatable {
   });
 
   @override
-  List<Object?> get props => [strategy, debts, monthlyPayment, totalMonths, totalInterest, totalPaid];
+  List<Object?> get props => [
+    strategy,
+    debts,
+    monthlyPayment,
+    totalMonths,
+    totalInterest,
+    totalPaid,
+  ];
 }
 
 class DebtPayoffItem extends Equatable {
@@ -43,5 +50,13 @@ class DebtPayoffItem extends Equatable {
   });
 
   @override
-  List<Object?> get props => [name, balance, apr, minimumPayment, payoffOrder, monthsToPayoff, interestPaid];
+  List<Object?> get props => [
+    name,
+    balance,
+    apr,
+    minimumPayment,
+    payoffOrder,
+    monthsToPayoff,
+    interestPaid,
+  ];
 }
