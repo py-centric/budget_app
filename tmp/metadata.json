@@ -1,6 +1,0 @@
-{
-  "name": "Budget App",
-  "description": "Offline-first personal and business financial planning, multi-period budgeting, ledger, wealth tracking, and invoicing workspace.",
-  "requestFramePermissions": ["camera"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
