@@ -44,7 +44,11 @@ config/secrets.env
 *.key
 
 # Build and packaging artifacts (added by readiness hygiene)
+dist/
 dist-afrihost/
+*.apk
+*.AppImage
+*.flatpak
 
 # Build and dependency artifacts
 tmp/
