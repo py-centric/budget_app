@@ -6,6 +6,9 @@ class BudgetTemplate extends Equatable {
   final String? description;
   final bool isPreset;
   final DateTime createdAt;
+  final String category;
+  final int periodCount;
+  final String? periodsJson;
 
   const BudgetTemplate({
     required this.id,
@@ -13,6 +16,9 @@ class BudgetTemplate extends Equatable {
     this.description,
     this.isPreset = false,
     required this.createdAt,
+    this.category = 'personal',
+    this.periodCount = 1,
+    this.periodsJson,
   });
 
   factory BudgetTemplate.fromMap(Map<String, dynamic> map) {
@@ -22,6 +28,9 @@ class BudgetTemplate extends Equatable {
       description: map['description'] as String?,
       isPreset: (map['is_preset'] as int? ?? 0) == 1,
       createdAt: DateTime.parse(map['created_at'] as String),
+      category: map['category'] as String? ?? 'personal',
+      periodCount: map['period_count'] as int? ?? 1,
+      periodsJson: map['periods_json'] as String?,
     );
   }
 
@@ -32,6 +41,9 @@ class BudgetTemplate extends Equatable {
       'description': description,
       'is_preset': isPreset ? 1 : 0,
       'created_at': createdAt.toIso8601String(),
+      'category': category,
+      'period_count': periodCount,
+      'periods_json': periodsJson,
     };
   }
 
@@ -41,6 +53,9 @@ class BudgetTemplate extends Equatable {
     String? description,
     bool? isPreset,
     DateTime? createdAt,
+    String? category,
+    int? periodCount,
+    String? periodsJson,
   }) {
     return BudgetTemplate(
       id: id ?? this.id,
@@ -48,11 +63,23 @@ class BudgetTemplate extends Equatable {
       description: description ?? this.description,
       isPreset: isPreset ?? this.isPreset,
       createdAt: createdAt ?? this.createdAt,
+      category: category ?? this.category,
+      periodCount: periodCount ?? this.periodCount,
+      periodsJson: periodsJson ?? this.periodsJson,
     );
   }
 
   @override
-  List<Object?> get props => [id, name, description, isPreset, createdAt];
+  List<Object?> get props => [
+    id,
+    name,
+    description,
+    isPreset,
+    createdAt,
+    category,
+    periodCount,
+    periodsJson,
+  ];
 }
 
 class TemplateAllocation extends Equatable {

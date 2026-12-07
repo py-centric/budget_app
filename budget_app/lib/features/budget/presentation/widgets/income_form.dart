@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/math_expression_parser.dart';
@@ -10,6 +9,7 @@ import '../../../../features/accounts/presentation/bloc/account_state.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import 'split_transaction_dialog.dart';
+import 'transaction_form_shared_fields.dart';
 
 class IncomeForm extends StatefulWidget {
   final List<Category> categories;
@@ -151,10 +151,36 @@ class _IncomeFormState extends State<IncomeForm> {
     return <Account>[];
   }
 
+  void _showSplitDialog() {
+    final amount = MathExpressionParser.evaluate(_amountController.text);
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter an amount first')),
+      );
+      return;
+    }
+    showDialog(
+      context: context,
+      builder: (context) => SplitTransactionDialog(
+        totalAmount: amount,
+        categories: widget.categories,
+        existingSplits: _splits,
+        onSave: (splits) {
+          setState(() {
+            _splits = splits;
+            _isSplit = splits.isNotEmpty;
+            if (_isSplit) {
+              _selectedCategoryId = splits.first.categoryId;
+            }
+          });
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final availableAccounts = _resolveAccounts(context);
-    final splitColor = Theme.of(context).colorScheme.tertiary;
 
     return Card(
       child: SingleChildScrollView(
@@ -166,9 +192,9 @@ class _IncomeFormState extends State<IncomeForm> {
             children: [
               Text(
                 'Add Income',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               BlocBuilder<SettingsBloc, SettingsState>(
@@ -213,9 +239,7 @@ class _IncomeFormState extends State<IncomeForm> {
                   );
                 }).toList(),
                 onChanged: (value) {
-                  setState(() {
-                    _selectedCategoryId = value;
-                  });
+                  setState(() => _selectedCategoryId = value);
                 },
                 validator: (value) {
                   if ((value == null || value.isEmpty) && !_isSplit) {
@@ -225,113 +249,23 @@ class _IncomeFormState extends State<IncomeForm> {
                 },
               ),
               const SizedBox(height: 8),
-              if (!_isSplit)
-                OutlinedButton.icon(
-                  onPressed: () {
-                    final amount = MathExpressionParser.evaluate(
-                      _amountController.text,
-                    );
-                    if (amount == null || amount <= 0) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Please enter an amount first'),
-                        ),
-                      );
-                      return;
-                    }
-                    showDialog(
-                      context: context,
-                      builder: (context) => SplitTransactionDialog(
-                        totalAmount: amount,
-                        categories: widget.categories,
-                        existingSplits: _splits,
-                        onSave: (splits) {
-                          setState(() {
-                            _splits = splits;
-                            _isSplit = splits.isNotEmpty;
-                            if (_isSplit) {
-                              _selectedCategoryId = splits.first.categoryId;
-                            }
-                          });
-                        },
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.call_split, size: 18),
-                  label: const Text('Split Transaction'),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: splitColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: splitColor.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.check_circle, color: splitColor, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Split into ${_splits?.length ?? 0} categories',
-                          style: TextStyle(color: splitColor),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _isSplit = false;
-                            _splits = null;
-                          });
-                        },
-                        child: const Text('Cancel'),
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String?>(
-                key: const Key('income_account_dropdown'),
-                initialValue: _selectedAccountId,
-                decoration: InputDecoration(
-                  labelText: 'Account (optional)',
-                  prefixIcon: Icon(
-                    Icons.account_balance,
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                ),
-                items: [
-                  const DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('None (Unassigned)'),
-                  ),
-                  ...availableAccounts.map(
-                    (acc) => DropdownMenuItem<String?>(
-                      value: acc.id,
-                      child: Row(
-                        children: [
-                          Text(acc.name),
-                          const SizedBox(width: 8),
-                          Text(
-                            '(${acc.type.displayName})',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.outline,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                onChanged: (value) {
+              TransactionSplitSection(
+                isSplit: _isSplit,
+                splitCount: _splits?.length ?? 0,
+                onShowSplitDialog: _showSplitDialog,
+                onCancelSplit: () {
                   setState(() {
-                    _selectedAccountId = value;
+                    _isSplit = false;
+                    _splits = null;
                   });
                 },
+              ),
+              const SizedBox(height: 12),
+              TransactionAccountDropdown(
+                dropdownKey: const Key('income_account_dropdown'),
+                selectedAccountId: _selectedAccountId,
+                availableAccounts: availableAccounts,
+                onChanged: (value) => setState(() => _selectedAccountId = value),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -356,9 +290,7 @@ class _IncomeFormState extends State<IncomeForm> {
                     lastDate: DateTime(2100),
                   );
                   if (picked != null) {
-                    setState(() {
-                      _selectedDate = picked;
-                    });
+                    setState(() => _selectedDate = picked);
                   }
                 },
               ),
@@ -368,103 +300,19 @@ class _IncomeFormState extends State<IncomeForm> {
                 title: const Text('Pending / Expected Income (Planned)'),
                 subtitle: const Text('Keep as expected until received'),
                 value: _isPotential,
-                onChanged: (value) {
-                  setState(() {
-                    _isPotential = value;
-                  });
-                },
+                onChanged: (value) => setState(() => _isPotential = value),
               ),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Recurring Transaction'),
-                value: _isRecurring,
-                onChanged: (value) {
-                  setState(() {
-                    _isRecurring = value;
-                  });
-                },
+              TransactionRecurrenceSection(
+                isRecurring: _isRecurring,
+                onRecurringChanged: (value) =>
+                    setState(() => _isRecurring = value),
+                intervalController: _intervalController,
+                selectedUnit: _selectedUnit,
+                onUnitChanged: (value) => setState(() => _selectedUnit = value),
+                selectedDate: _selectedDate,
+                endDate: _endDate,
+                onEndDateChanged: (value) => setState(() => _endDate = value),
               ),
-              if (_isRecurring) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: TextFormField(
-                        controller: _intervalController,
-                        decoration: const InputDecoration(labelText: 'Every'),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: (value) {
-                          if (_isRecurring &&
-                              (value == null || value.isEmpty)) {
-                            return 'Required';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      flex: 2,
-                      child: DropdownButtonFormField<RecurrenceUnit>(
-                        initialValue: _selectedUnit,
-                        decoration: const InputDecoration(labelText: 'Unit'),
-                        items: RecurrenceUnit.values.map((unit) {
-                          return DropdownMenuItem(
-                            value: unit,
-                            child: Text(
-                              unit.toString().split('.').last.toUpperCase(),
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedUnit = value;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event_busy),
-                  title: Text(
-                    _endDate == null
-                        ? 'No End Date (Never expires)'
-                        : 'End Date: ${_endDate!.toLocal().toString().split(' ')[0]}',
-                  ),
-                  trailing: _endDate != null
-                      ? IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            setState(() {
-                              _endDate = null;
-                            });
-                          },
-                        )
-                      : null,
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: _endDate ?? _selectedDate,
-                      firstDate: _selectedDate,
-                      lastDate: DateTime(2100),
-                    );
-                    if (picked != null) {
-                      setState(() {
-                        _endDate = picked;
-                      });
-                    }
-                  },
-                ),
-              ],
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: _submit,

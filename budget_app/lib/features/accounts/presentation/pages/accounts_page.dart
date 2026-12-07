@@ -20,6 +20,7 @@ import 'package:budget_app/features/accounts/presentation/widgets/savings_accoun
 import 'package:budget_app/features/accounts/presentation/widgets/investment_portfolio_card.dart';
 import 'package:budget_app/features/accounts/presentation/pages/loan_detail_page.dart';
 import 'package:budget_app/features/accounts/presentation/pages/savings_detail_page.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class AccountsPage extends StatelessWidget {
@@ -27,7 +28,8 @@ class AccountsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 2,
       appBar: AppBar(
         title: const Text('Accounts & Portfolios'),
         actions: [
@@ -68,7 +70,10 @@ class AccountsPage extends StatelessWidget {
             accounts = state.accounts;
           }
 
-          if (accounts.isEmpty && loanAccounts.isEmpty && savingsAccounts.isEmpty && investmentPortfolios.isEmpty) {
+          if (accounts.isEmpty &&
+              loanAccounts.isEmpty &&
+              savingsAccounts.isEmpty &&
+              investmentPortfolios.isEmpty) {
             return Column(
               children: [
                 Expanded(child: _buildEmptyState(context)),
@@ -82,50 +87,95 @@ class AccountsPage extends StatelessWidget {
               NetWorthHeader(summary: netWorthSummary),
               if (loanAccounts.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Text('Loan Accounts', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    'Loan Accounts',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                ...loanAccounts.map((loan) => LoanAccountCard(
-                      loanAccount: loan,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => LoanDetailPage(loanAccount: loan)),
-                        );
-                      },
-                    )),
+                ...loanAccounts.map(
+                  (loan) => LoanAccountCard(
+                    loanAccount: loan,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => LoanDetailPage(loanAccount: loan),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ],
               if (savingsAccounts.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Text('Savings Accounts', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    'Savings Accounts',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                ...savingsAccounts.map((savings) => SavingsAccountCard(
-                      savingsAccount: savings,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => SavingsDetailPage(savingsAccount: savings)),
-                        );
-                      },
-                    )),
+                ...savingsAccounts.map(
+                  (savings) => SavingsAccountCard(
+                    savingsAccount: savings,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              SavingsDetailPage(savingsAccount: savings),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ],
               if (investmentPortfolios.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Text('Investment Portfolios', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    'Investment Portfolios',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                ...investmentPortfolios.map((portfolio) => InvestmentPortfolioCard(
-                      portfolio: portfolio,
-                      onTap: () {},
-                    )),
+                ...investmentPortfolios.map(
+                  (portfolio) => InvestmentPortfolioCard(
+                    portfolio: portfolio,
+                    onTap: () {},
+                  ),
+                ),
               ],
               if (accounts.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Text('Bank & Operating Accounts', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    'Bank & Operating Accounts',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                ...accounts.map((account) => _buildAccountTile(context, account)),
+                ...accounts.map(
+                  (account) => _buildAccountTile(context, account),
+                ),
               ],
               const BrandingFooter(),
             ],
@@ -233,7 +283,8 @@ class AccountsPage extends StatelessWidget {
       context: context,
       builder: (ctx) => ConfirmActionDialog(
         title: 'Delete Account',
-        message: 'Are you sure you want to delete "${account.name}"? This will also delete all transfers associated with this account.',
+        message:
+            'Are you sure you want to delete "${account.name}"? This will also delete all transfers associated with this account.',
         confirmLabel: 'Delete',
         isDestructive: true,
         onConfirm: () => Navigator.pop(ctx, true),

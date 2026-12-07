@@ -16,7 +16,11 @@ class StreakCounter extends StatelessWidget {
           children: [
             Column(
               children: [
-                const Icon(Icons.local_fire_department, size: 32, color: Colors.orange),
+                const Icon(
+                  Icons.local_fire_department,
+                  size: 32,
+                  color: Colors.orange,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   '${streak.currentStreak}',

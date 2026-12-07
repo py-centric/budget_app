@@ -73,21 +73,26 @@ class CollapsedSidebarRail extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      child: Tooltip(
-        message: tooltip,
-        waitDuration: const Duration(milliseconds: 250),
-        child: Material(
-          color: isSelected
-              ? cs.primaryContainer.withValues(alpha: 0.65)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: tooltip,
+        child: Tooltip(
+          message: tooltip,
+          waitDuration: const Duration(milliseconds: 250),
+          child: Material(
+            color: isSelected
+                ? cs.primaryContainer.withValues(alpha: 0.65)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
-            onTap: onTap,
-            child: SizedBox(
-              height: 44,
-              width: 52,
-              child: Center(child: iconWidget),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onTap,
+              child: SizedBox(
+                height: 48,
+                width: 52,
+                child: Center(child: iconWidget),
+              ),
             ),
           ),
         ),

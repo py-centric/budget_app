@@ -116,14 +116,10 @@ void main() {
     );
 
     // Skipped - test has incorrect seed state expectation
-    test(
-      'emits locked state when app paused while authenticated',
-      () {
-        // This test is skipped because it has incorrect expectations
-        // The seed state doesn't properly initialize settings
-      },
-      skip: 'Test needs review - seed state does not have proper settings',
-    );
+    test('emits locked state when app paused while authenticated', () {
+      // This test is skipped because it has incorrect expectations
+      // The seed state doesn't properly initialize settings
+    }, skip: 'Test needs review - seed state does not have proper settings');
 
     blocTest<AppLockBloc, AppLockState>(
       'emits locked when app resumed after timeout',

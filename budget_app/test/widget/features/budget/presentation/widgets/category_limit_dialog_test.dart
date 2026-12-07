@@ -6,15 +6,28 @@ import 'package:budget_app/features/budget/domain/entities/category_limit.dart';
 
 void main() {
   final categories = [
-    const Category(id: 'food', name: 'Food', type: CategoryType.expense, icon: 'restaurant'),
-    const Category(id: 'transport', name: 'Transport', type: CategoryType.expense, icon: 'directions_car'),
+    const Category(
+      id: 'food',
+      name: 'Food',
+      type: CategoryType.expense,
+      icon: 'restaurant',
+    ),
+    const Category(
+      id: 'transport',
+      name: 'Transport',
+      type: CategoryType.expense,
+      icon: 'directions_car',
+    ),
     const Category(id: 'salary', name: 'Salary', type: CategoryType.income),
   ];
 
   final existingLimit = CategoryLimit(
-    id: 'cl-1', categoryId: 'food', amount: 500,
+    id: 'cl-1',
+    categoryId: 'food',
+    amount: 500,
     period: LimitPeriod.monthly,
-    createdAt: DateTime.now(), updatedAt: DateTime.now(),
+    createdAt: DateTime.now(),
+    updatedAt: DateTime.now(),
   );
 
   Widget buildDialog({
@@ -42,7 +55,9 @@ void main() {
   }
 
   group('CategoryLimitDialog', () {
-    testWidgets('shows title "Set Category Limit" for new limit', (tester) async {
+    testWidgets('shows title "Set Category Limit" for new limit', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildDialog(onSave: (_, _, _) {}));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -50,13 +65,17 @@ void main() {
     });
 
     testWidgets('shows title "Edit Limit" for existing limit', (tester) async {
-      await tester.pumpWidget(buildDialog(existing: existingLimit, onSave: (_, _, _) {}));
+      await tester.pumpWidget(
+        buildDialog(existing: existingLimit, onSave: (_, _, _) {}),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.text('Edit Limit'), findsOneWidget);
     });
 
-    testWidgets('Save button is disabled when no category selected', (tester) async {
+    testWidgets('Save button is disabled when no category selected', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildDialog(onSave: (_, _, _) {}));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -66,8 +85,12 @@ void main() {
       expect(saveButton.onPressed, isNull);
     });
 
-    testWidgets('Save button is enabled for existing limit with valid data', (tester) async {
-      await tester.pumpWidget(buildDialog(existing: existingLimit, onSave: (_, _, _) {}));
+    testWidgets('Save button is enabled for existing limit with valid data', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildDialog(existing: existingLimit, onSave: (_, _, _) {}),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       final saveButton = tester.widget<FilledButton>(
@@ -87,7 +110,9 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
     });
 
-    testWidgets('SegmentedButton shows Weekly and Monthly options', (tester) async {
+    testWidgets('SegmentedButton shows Weekly and Monthly options', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildDialog(onSave: (_, _, _) {}));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -106,23 +131,29 @@ void main() {
     });
 
     testWidgets('pre-fills amount when editing existing limit', (tester) async {
-      await tester.pumpWidget(buildDialog(existing: existingLimit, onSave: (_, _, _) {}));
+      await tester.pumpWidget(
+        buildDialog(existing: existingLimit, onSave: (_, _, _) {}),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.text('500.00'), findsOneWidget);
     });
 
-    testWidgets('Save calls onSave and closes dialog with existing limit', (tester) async {
+    testWidgets('Save calls onSave and closes dialog with existing limit', (
+      tester,
+    ) async {
       String? savedCategoryId;
       double? savedAmount;
 
-      await tester.pumpWidget(buildDialog(
-        existing: existingLimit,
-        onSave: (catId, amount, period) {
-          savedCategoryId = catId;
-          savedAmount = amount;
-        },
-      ));
+      await tester.pumpWidget(
+        buildDialog(
+          existing: existingLimit,
+          onSave: (catId, amount, period) {
+            savedCategoryId = catId;
+            savedAmount = amount;
+          },
+        ),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
@@ -138,10 +169,12 @@ void main() {
     testWidgets('changing amount and saving works', (tester) async {
       double? savedAmount;
 
-      await tester.pumpWidget(buildDialog(
-        existing: existingLimit,
-        onSave: (_, amount, _) => savedAmount = amount,
-      ));
+      await tester.pumpWidget(
+        buildDialog(
+          existing: existingLimit,
+          onSave: (_, amount, _) => savedAmount = amount,
+        ),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
@@ -155,13 +188,17 @@ void main() {
       expect(savedAmount, 750.0);
     });
 
-    testWidgets('period selection changes are reflected in save', (tester) async {
+    testWidgets('period selection changes are reflected in save', (
+      tester,
+    ) async {
       LimitPeriod? savedPeriod;
 
-      await tester.pumpWidget(buildDialog(
-        existing: existingLimit,
-        onSave: (_, _, period) => savedPeriod = period,
-      ));
+      await tester.pumpWidget(
+        buildDialog(
+          existing: existingLimit,
+          onSave: (_, _, period) => savedPeriod = period,
+        ),
+      );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 

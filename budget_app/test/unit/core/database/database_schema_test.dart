@@ -69,6 +69,8 @@ void main() {
         'credit_cards',
         'investments',
         'loan_accounts',
+        'loans',
+        'loan_payments',
         'savings_accounts',
         'investment_portfolios',
         'account_transactions',
@@ -128,5 +130,18 @@ void main() {
       expect(names, contains('Food'));
       expect(names, contains('Transport'));
     });
+
+    test(
+      'createTables and createIndices are idempotent on existing database (onOpen self-healing)',
+      () async {
+        await DatabaseSchema.createTables(db);
+        await DatabaseSchema.createIndices(db);
+
+        final budgets = await db.query('budgets');
+        expect(budgets, isA<List<Map<String, Object?>>>());
+        final loans = await db.query('loans');
+        expect(loans, isA<List<Map<String, Object?>>>());
+      },
+    );
   });
 }

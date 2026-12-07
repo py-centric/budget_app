@@ -1,0 +1,22 @@
+app-id: za.co.pycentric.BudgetApp
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: budget_app
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=home
+modules:
+  - name: budget_app
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 budget_app /app/bin/budget_app
+      - install -Dm644 za.co.pycentric.BudgetApp.desktop /app/share/applications/za.co.pycentric.BudgetApp.desktop
+    sources:
+      - type: file
+        path: ../../dist/bin/budget_app
+      - type: file
+        path: za.co.pycentric.BudgetApp.desktop

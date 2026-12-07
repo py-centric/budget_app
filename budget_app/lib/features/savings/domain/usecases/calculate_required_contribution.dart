@@ -19,7 +19,8 @@ class CalculateRequiredContribution {
     }
 
     final compoundFactor = pow(1 + monthlyRate, totalMonths).toDouble();
-    return (targetAmount - currentAmount * compoundFactor) * monthlyRate /
+    return (targetAmount - currentAmount * compoundFactor) *
+        monthlyRate /
         (compoundFactor - 1);
   }
 }

@@ -36,7 +36,9 @@ class NetWorthHeader extends StatelessWidget {
               formatter.format(summary.netWorth),
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: summary.netWorth >= 0 ? colorScheme.primary : colorScheme.error,
+                color: summary.netWorth >= 0
+                    ? colorScheme.primary
+                    : colorScheme.error,
               ),
             ),
             const Divider(height: 24),
@@ -61,7 +63,11 @@ class NetWorthHeader extends StatelessWidget {
                     ),
                   ],
                 ),
-                Container(height: 30, width: 1, color: colorScheme.outlineVariant),
+                Container(
+                  height: 30,
+                  width: 1,
+                  color: colorScheme.outlineVariant,
+                ),
                 Column(
                   children: [
                     Text(

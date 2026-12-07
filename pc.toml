@@ -7,7 +7,7 @@ version = "0.1.0"
 layer = "layer3_consumer_blueprints"
 kind = "product"
 allow_forking = false
-license = "LicenseRef-PyCentric-Proprietary"
+license = "AGPL-3.0-only"
 description = "Sovereign personal and business financial planning and ledger portal"
 tags = [
   "layer3",

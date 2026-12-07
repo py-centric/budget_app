@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/category_bloc.dart';
 import '../../domain/entities/category.dart';
 import '../widgets/category_delete_dialog.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class CategorySettingsPage extends StatelessWidget {
@@ -10,7 +11,8 @@ class CategorySettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 4,
       appBar: AppBar(title: const Text('Manage Categories')),
       body: BlocBuilder<CategoryBloc, CategoryState>(
         builder: (context, state) {
@@ -81,7 +83,10 @@ class CategorySettingsPage extends StatelessWidget {
         return ListTile(
           title: Text(category.name),
           trailing: IconButton(
-            icon: Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
+            icon: Icon(
+              Icons.delete,
+              color: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () {
               showDialog(
                 context: context,

@@ -1,30 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
 import 'package:budget_app/core/widgets/color_picker_field.dart';
-import 'package:budget_app/shared/widgets/confirm_action_dialog.dart';
-import '../../../app_lock/domain/entities/app_lock_settings.dart';
-import '../../../app_lock/presentation/bloc/app_lock_bloc.dart';
-import '../../../app_lock/presentation/bloc/app_lock_event.dart';
-import '../../../app_lock/presentation/bloc/app_lock_state.dart';
-import '../../../app_lock/presentation/widgets/lock_setup_dialog.dart';
-import '../../../backup/data/services/backup_service_impl.dart';
-import '../../../backup/presentation/bloc/backup_bloc.dart';
-import '../../../backup/presentation/bloc/backup_event.dart';
-import '../../../backup/presentation/bloc/backup_state.dart';
-import '../../../budget/presentation/bloc/budget_bloc.dart';
-import '../../../budget/presentation/bloc/budget_event.dart';
-import '../bloc/settings_bloc.dart';
 import 'package:budget_app/core/feature_flags/presentation/widgets/edition_selector_tile.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
+import '../../../app_lock/presentation/bloc/app_lock_bloc.dart';
+import '../../../backup/domain/services/backup_service.dart';
+import '../../../backup/presentation/bloc/backup_bloc.dart';
+import '../../../budget/presentation/bloc/budget_bloc.dart';
+import '../bloc/settings_bloc.dart';
+import '../widgets/settings_sections.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
+  BackupService _resolveBackupService(BuildContext context) {
+    try {
+      return context.read<BackupService>();
+    } catch (_) {
+      return const FallbackBackupService();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 4,
       appBar: AppBar(title: const Text('Settings')),
       body: BlocBuilder<SettingsBloc, SettingsState>(
         builder: (context, state) {
@@ -44,7 +46,9 @@ class SettingsPage extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Select your preferred currency for formatting values.',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
@@ -145,7 +149,9 @@ class SettingsPage extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Choose between Light, Dark, OLED, High Contrast, or System Default themes.',
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
@@ -164,7 +170,10 @@ class SettingsPage extends StatelessWidget {
                             child: Text('Light'),
                           ),
                           DropdownMenuItem(value: 'dark', child: Text('Dark')),
-                          DropdownMenuItem(value: 'oled', child: Text('OLED (Pure Black)')),
+                          DropdownMenuItem(
+                            value: 'oled',
+                            child: Text('OLED (Pure Black)'),
+                          ),
                           DropdownMenuItem(
                             value: 'high_contrast',
                             child: Text('High Contrast (WCAG AA/AAA)'),
@@ -222,339 +231,21 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               BlocProvider.value(
                 value: context.read<AppLockBloc>(),
-                child: const _AppLockSection(),
+                child: const AppLockSettingsSection(),
               ),
               const SizedBox(height: AppSpacing.md),
               BlocProvider(
-                create: (context) =>
-                    BackupBloc(backupService: BackupServiceImpl()),
-                child: const _BackupSection(),
+                create: (ctx) =>
+                    BackupBloc(backupService: _resolveBackupService(ctx)),
+                child: const BackupSettingsSection(),
               ),
               const SizedBox(height: AppSpacing.md),
               BlocProvider.value(
                 value: context.read<BudgetBloc>(),
-                child: const _FactoryResetSection(),
+                child: const FactoryResetSettingsSection(),
               ),
               const BrandingFooter(),
             ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _AppLockSection extends StatelessWidget {
-  const _AppLockSection();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<AppLockBloc, AppLockState>(
-      builder: (context, state) {
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'App Lock',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    Switch(
-                      value: state.settings.isEnabled,
-                      onChanged: (value) {
-                        if (value) {
-                          _showEnableDialog(context, state);
-                        } else {
-                          _showDisableDialog(context);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  state.settings.isEnabled
-                      ? 'App is locked with ${state.settings.authMethod == AuthMethod.biometrics ? "biometrics" : "PIN"}'
-                      : 'Require authentication to open the app',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                ),
-                if (state.settings.isEnabled) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Semantics(
-                    button: true,
-                    label: state.settings.authMethod == AuthMethod.biometrics
-                        ? 'Change authentication method to PIN'
-                        : 'Change authentication method to biometrics',
-                    child: InkWell(
-                      onTap: () => _showChangeMethodDialog(context, state),
-                      borderRadius: BorderRadius.circular(4),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Tap to ${state.settings.authMethod == AuthMethod.biometrics ? "change to PIN" : "change to biometrics"}',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showEnableDialog(BuildContext context, AppLockState state) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => LockSetupDialog(
-        isBiometricAvailable: state.isBiometricAvailable,
-        onComplete: (method, pin) {
-          context.read<AppLockBloc>().add(
-            AppLockEnable(method: method, pin: pin),
-          );
-        },
-      ),
-    );
-  }
-
-  void _showDisableDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        final pinController = TextEditingController();
-        return AlertDialog(
-          title: const Text('Disable App Lock'),
-          content: TextField(
-            controller: pinController,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            maxLength: 6,
-            decoration: const InputDecoration(
-              labelText: 'Enter PIN',
-              hintText: '6-digit PIN',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                if (pinController.text.length == 6) {
-                  context.read<AppLockBloc>().add(
-                    AppLockDisable(pin: pinController.text),
-                  );
-                  Navigator.of(dialogContext).pop();
-                }
-              },
-              child: const Text('Disable'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void _showChangeMethodDialog(BuildContext context, AppLockState state) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => LockSetupDialog(
-        isBiometricAvailable: state.isBiometricAvailable,
-        onComplete: (method, pin) {
-          context.read<AppLockBloc>().add(
-            AppLockEnable(method: method, pin: pin),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _BackupSection extends StatelessWidget {
-  const _BackupSection();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<BackupBloc, BackupState>(
-      listener: (context, state) {
-        if (state.hasError && state.errorMessage != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage!),
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-          );
-        } else if (state.isSuccess && state.successMessage != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.successMessage!),
-              backgroundColor: Theme.of(context).colorScheme.primary,
-            ),
-          );
-        }
-      },
-      builder: (context, state) {
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Database Backup',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'Create a backup of your database or restore from a backup file.',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: state.isLoading
-                            ? null
-                            : () {
-                                context.read<BackupBloc>().add(BackupExport());
-                              },
-                        icon: state.isLoading
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.backup),
-                        label: const Text('Backup'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: state.isLoading
-                            ? null
-                            : () => _selectAndImport(context),
-                        icon: const Icon(Icons.restore),
-                        label: const Text('Restore'),
-                      ),
-                    ),
-                  ],
-                ),
-                if (state.filePath != null && state.isSuccess) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  TextButton.icon(
-                    onPressed: () {
-                      context.read<BackupBloc>().add(
-                        BackupShare(filePath: state.filePath!),
-                      );
-                    },
-                    icon: const Icon(Icons.share),
-                    label: const Text('Share Backup'),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _selectAndImport(BuildContext context) async {
-    try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.any);
-
-      if (result != null && result.files.single.path != null) {
-        if (context.mounted) {
-          context.read<BackupBloc>().add(
-            BackupImport(filePath: result.files.single.path!),
-          );
-        }
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to select file: ${e.toString()}'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
-    }
-  }
-}
-
-class _FactoryResetSection extends StatelessWidget {
-  const _FactoryResetSection();
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Factory Reset',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Delete all budgets and reset the app to its initial state. This cannot be undone.',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => _showFactoryResetDialog(context),
-                icon: const Icon(Icons.delete_forever),
-                label: const Text('Factory Reset'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                  foregroundColor: Theme.of(context).colorScheme.onError,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showFactoryResetDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => ConfirmActionDialog(
-        title: 'Factory Reset',
-        message: 'Are you sure you want to delete all budgets and reset the app? This action cannot be undone.',
-        confirmLabel: 'Reset',
-        isDestructive: true,
-        onConfirm: () {
-          context.read<BudgetBloc>().add(const FactoryResetEvent());
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Factory reset complete'),
-            ),
           );
         },
       ),

@@ -28,16 +28,17 @@ class InvestmentPortfolio extends Equatable {
       totalMarketValue: totalMarketValue ?? this.totalMarketValue,
       totalDeposited: totalDeposited ?? this.totalDeposited,
       totalWithdrawn: totalWithdrawn ?? this.totalWithdrawn,
-      targetAnnualReturnRate: targetAnnualReturnRate ?? this.targetAnnualReturnRate,
+      targetAnnualReturnRate:
+          targetAnnualReturnRate ?? this.targetAnnualReturnRate,
     );
   }
 
   @override
   List<Object?> get props => [
-        account,
-        totalMarketValue,
-        totalDeposited,
-        totalWithdrawn,
-        targetAnnualReturnRate,
-      ];
+    account,
+    totalMarketValue,
+    totalDeposited,
+    totalWithdrawn,
+    targetAnnualReturnRate,
+  ];
 }

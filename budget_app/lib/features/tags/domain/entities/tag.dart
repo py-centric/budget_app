@@ -31,12 +31,7 @@ class Tag extends Equatable {
     };
   }
 
-  Tag copyWith({
-    String? id,
-    String? name,
-    String? color,
-    DateTime? createdAt,
-  }) {
+  Tag copyWith({String? id, String? name, String? color, DateTime? createdAt}) {
     return Tag(
       id: id ?? this.id,
       name: name ?? this.name,

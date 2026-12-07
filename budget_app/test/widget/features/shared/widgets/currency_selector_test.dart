@@ -4,7 +4,10 @@ import 'package:budget_app/shared/widgets/currency_selector.dart';
 import 'package:budget_app/shared/currencies.dart';
 
 void main() {
-  Widget buildDialog({String? initialValue, ValueChanged<Currency>? onSelected}) {
+  Widget buildDialog({
+    String? initialValue,
+    ValueChanged<Currency>? onSelected,
+  }) {
     return MaterialApp(
       home: Scaffold(
         body: Builder(
@@ -82,7 +85,9 @@ void main() {
       expect(find.text('USD'), findsOneWidget);
     });
 
-    testWidgets('tapping a currency calls onSelected and closes', (tester) async {
+    testWidgets('tapping a currency calls onSelected and closes', (
+      tester,
+    ) async {
       Currency? selected;
       await tester.pumpWidget(buildDialog(onSelected: (c) => selected = c));
       await tester.tap(find.text('Open'));

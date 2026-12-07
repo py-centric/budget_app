@@ -25,7 +25,9 @@ class _AccountFilterSheetState extends State<AccountFilterSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedAccountIds = Set<String>.from(widget.initialFilter.selectedAccountIds);
+    _selectedAccountIds = Set<String>.from(
+      widget.initialFilter.selectedAccountIds,
+    );
     _includeUnassigned = widget.initialFilter.includeUnassigned;
   }
 

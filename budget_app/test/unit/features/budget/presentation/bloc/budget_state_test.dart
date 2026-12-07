@@ -185,10 +185,7 @@ void main() {
 
     group('IncomeLinked', () {
       test('props contain budgetId and transactionId', () {
-        const state = IncomeLinked(
-          budgetId: 'disp-1',
-          transactionId: 'inc-1',
-        );
+        const state = IncomeLinked(budgetId: 'disp-1', transactionId: 'inc-1');
         expect(state.props, ['disp-1', 'inc-1']);
       });
 

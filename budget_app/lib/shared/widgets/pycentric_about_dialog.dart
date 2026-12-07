@@ -29,9 +29,7 @@ class PyCentricAboutDialog extends StatelessWidget {
         children: [
           Text(
             'Budget App',
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(

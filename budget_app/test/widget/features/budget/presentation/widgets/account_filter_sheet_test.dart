@@ -56,7 +56,9 @@ void main() {
       expect(find.text('Savings Goal'), findsOneWidget);
     });
 
-    testWidgets('allows multi-selecting accounts and applying filter', (tester) async {
+    testWidgets('allows multi-selecting accounts and applying filter', (
+      tester,
+    ) async {
       AccountFilter? appliedFilter;
 
       await tester.pumpWidget(

@@ -28,7 +28,10 @@ void main() {
 
     test('equality works', () {
       final tag2 = Tag(
-        id: 't-1', name: 'Essential', color: '#FF0000', createdAt: now,
+        id: 't-1',
+        name: 'Essential',
+        color: '#FF0000',
+        createdAt: now,
       );
       expect(tag, equals(tag2));
     });
@@ -43,7 +46,9 @@ void main() {
 
     test('fromMap deserializes correctly', () {
       final map = {
-        'id': 't-1', 'name': 'Essential', 'color': '#FF0000',
+        'id': 't-1',
+        'name': 'Essential',
+        'color': '#FF0000',
         'created_at': now.toIso8601String(),
       };
       final result = Tag.fromMap(map);
@@ -54,7 +59,9 @@ void main() {
 
     test('fromMap with null color', () {
       final map = {
-        'id': 't-1', 'name': 'Essential', 'color': null,
+        'id': 't-1',
+        'name': 'Essential',
+        'color': null,
         'created_at': now.toIso8601String(),
       };
       final result = Tag.fromMap(map);

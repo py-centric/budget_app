@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/usecases/solve_interest_rate.dart';
 import '../../domain/usecases/convert_rate.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class RateConverterPage extends StatefulWidget {
@@ -65,7 +66,8 @@ class _RateConverterPageState extends State<RateConverterPage> {
         .settings
         .currencyCode;
 
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(title: const Text('Rate Converter & Solver')),
       body: ListView(
         padding: const EdgeInsets.all(16),

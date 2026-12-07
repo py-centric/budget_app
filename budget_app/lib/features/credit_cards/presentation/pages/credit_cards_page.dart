@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import '../bloc/credit_card_bloc.dart';
 import '../bloc/credit_card_event.dart';
 import '../bloc/credit_card_state.dart';
@@ -10,10 +11,10 @@ class CreditCardsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Credit Cards'),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 2,
+      appBar: AppBar(title: const Text('Credit Cards')),
       body: BlocBuilder<CreditCardBloc, CreditCardState>(
         builder: (context, state) {
           if (state is CreditCardLoading) {
@@ -21,21 +22,24 @@ class CreditCardsPage extends StatelessWidget {
           }
           if (state is CreditCardLoaded) {
             if (state.creditCards.isEmpty) {
-              return const Center(
+              return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.credit_card_off, size: 64, color: Colors.grey),
-                    SizedBox(height: 16),
-                    Text('No credit cards yet', style: TextStyle(fontSize: 18, color: Colors.grey)),
-                    SizedBox(height: 8),
-                    Text('Tap + to add your first credit card'),
+                    Icon(Icons.credit_card_off, size: 64, color: cs.outline),
+                    const SizedBox(height: 16),
+                    Text(
+                      'No credit cards yet',
+                      style: TextStyle(fontSize: 18, color: cs.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text('Tap + to add your first credit card'),
                   ],
                 ),
               );
             }
             return ListView.builder(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(16),
               itemCount: state.creditCards.length,
               itemBuilder: (context, index) {
                 final card = state.creditCards[index];
@@ -82,19 +86,28 @@ class CreditCardsPage extends StatelessWidget {
               const SizedBox(height: 8),
               TextField(
                 controller: limitController,
-                decoration: const InputDecoration(labelText: 'Credit Limit', prefixText: '\$'),
+                decoration: const InputDecoration(
+                  labelText: 'Credit Limit',
+                  prefixText: '\$',
+                ),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: balanceController,
-                decoration: const InputDecoration(labelText: 'Current Balance', prefixText: '\$'),
+                decoration: const InputDecoration(
+                  labelText: 'Current Balance',
+                  prefixText: '\$',
+                ),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: aprController,
-                decoration: const InputDecoration(labelText: 'APR %', suffixText: '%'),
+                decoration: const InputDecoration(
+                  labelText: 'APR %',
+                  suffixText: '%',
+                ),
                 keyboardType: TextInputType.number,
               ),
             ],
@@ -107,14 +120,20 @@ class CreditCardsPage extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              if (nameController.text.trim().isNotEmpty && limitController.text.isNotEmpty) {
-                context.read<CreditCardBloc>().add(CreateCreditCardEvent(
-                  name: nameController.text.trim(),
-                  lastFour: lastFourController.text.trim().isNotEmpty ? lastFourController.text.trim() : null,
-                  creditLimit: double.tryParse(limitController.text) ?? 0,
-                  currentBalance: double.tryParse(balanceController.text) ?? 0,
-                  apr: double.tryParse(aprController.text) ?? 0,
-                ));
+              if (nameController.text.trim().isNotEmpty &&
+                  limitController.text.isNotEmpty) {
+                context.read<CreditCardBloc>().add(
+                  CreateCreditCardEvent(
+                    name: nameController.text.trim(),
+                    lastFour: lastFourController.text.trim().isNotEmpty
+                        ? lastFourController.text.trim()
+                        : null,
+                    creditLimit: double.tryParse(limitController.text) ?? 0,
+                    currentBalance:
+                        double.tryParse(balanceController.text) ?? 0,
+                    apr: double.tryParse(aprController.text) ?? 0,
+                  ),
+                );
                 Navigator.of(context).pop();
               }
             },
@@ -137,8 +156,8 @@ class _CreditCardTile extends StatelessWidget {
     final utilizationColor = utilization > 0.7
         ? Colors.red
         : utilization > 0.3
-            ? Colors.orange
-            : Colors.green;
+        ? Colors.orange
+        : Colors.green;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
@@ -161,7 +180,9 @@ class _CreditCardTile extends StatelessWidget {
                     if (card.lastFour != null)
                       Text(
                         ' ••••${card.lastFour}',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
                       ),
                   ],
                 ),
@@ -225,9 +246,15 @@ class _CreditCardTile extends StatelessWidget {
 
   void _showEditDialog(BuildContext context, CreditCard card) {
     final nameController = TextEditingController(text: card.name);
-    final limitController = TextEditingController(text: card.creditLimit.toStringAsFixed(2));
-    final balanceController = TextEditingController(text: card.currentBalance.toStringAsFixed(2));
-    final aprController = TextEditingController(text: card.apr.toStringAsFixed(1));
+    final limitController = TextEditingController(
+      text: card.creditLimit.toStringAsFixed(2),
+    );
+    final balanceController = TextEditingController(
+      text: card.currentBalance.toStringAsFixed(2),
+    );
+    final aprController = TextEditingController(
+      text: card.apr.toStringAsFixed(1),
+    );
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -243,19 +270,28 @@ class _CreditCardTile extends StatelessWidget {
               const SizedBox(height: 8),
               TextField(
                 controller: limitController,
-                decoration: const InputDecoration(labelText: 'Credit Limit', prefixText: '\$'),
+                decoration: const InputDecoration(
+                  labelText: 'Credit Limit',
+                  prefixText: '\$',
+                ),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: balanceController,
-                decoration: const InputDecoration(labelText: 'Current Balance', prefixText: '\$'),
+                decoration: const InputDecoration(
+                  labelText: 'Current Balance',
+                  prefixText: '\$',
+                ),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: aprController,
-                decoration: const InputDecoration(labelText: 'APR %', suffixText: '%'),
+                decoration: const InputDecoration(
+                  labelText: 'APR %',
+                  suffixText: '%',
+                ),
                 keyboardType: TextInputType.number,
               ),
             ],
@@ -269,14 +305,20 @@ class _CreditCardTile extends StatelessWidget {
           FilledButton(
             onPressed: () {
               if (nameController.text.trim().isNotEmpty) {
-                context.read<CreditCardBloc>().add(UpdateCreditCardEvent(
-                  card.copyWith(
-                    name: nameController.text.trim(),
-                    creditLimit: double.tryParse(limitController.text) ?? card.creditLimit,
-                    currentBalance: double.tryParse(balanceController.text) ?? card.currentBalance,
-                    apr: double.tryParse(aprController.text) ?? card.apr,
+                context.read<CreditCardBloc>().add(
+                  UpdateCreditCardEvent(
+                    card.copyWith(
+                      name: nameController.text.trim(),
+                      creditLimit:
+                          double.tryParse(limitController.text) ??
+                          card.creditLimit,
+                      currentBalance:
+                          double.tryParse(balanceController.text) ??
+                          card.currentBalance,
+                      apr: double.tryParse(aprController.text) ?? card.apr,
+                    ),
                   ),
-                ));
+                );
                 Navigator.of(context).pop();
               }
             },
@@ -300,7 +342,9 @@ class _CreditCardTile extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              context.read<CreditCardBloc>().add(DeleteCreditCardEvent(card.id));
+              context.read<CreditCardBloc>().add(
+                DeleteCreditCardEvent(card.id),
+              );
               Navigator.of(context).pop();
             },
             child: const Text('Delete'),

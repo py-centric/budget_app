@@ -47,10 +47,10 @@ class SavingsAccount extends Equatable {
 
   @override
   List<Object?> get props => [
-        account,
-        interestRateApy,
-        compoundingFrequency,
-        targetGoalAmount,
-        totalContributions,
-      ];
+    account,
+    interestRateApy,
+    compoundingFrequency,
+    targetGoalAmount,
+    totalContributions,
+  ];
 }

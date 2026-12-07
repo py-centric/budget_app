@@ -40,8 +40,8 @@ class EditionSelectorTile extends StatelessWidget {
             ],
             onChanged: (newEdition) {
               context.read<FeatureFlagsBloc>().add(
-                    SetRuntimeEditionOverrideEvent(newEdition),
-                  );
+                SetRuntimeEditionOverrideEvent(newEdition),
+              );
             },
           ),
         );

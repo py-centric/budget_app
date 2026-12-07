@@ -17,12 +17,12 @@ class MonthlyPaymentBreakdown extends Equatable {
 
   @override
   List<Object?> get props => [
-        monthNumber,
-        paymentAmount,
-        principalPaid,
-        interestPaid,
-        remainingBalance,
-      ];
+    monthNumber,
+    paymentAmount,
+    principalPaid,
+    interestPaid,
+    remainingBalance,
+  ];
 }
 
 class AmortizationSchedule extends Equatable {
@@ -40,11 +40,11 @@ class AmortizationSchedule extends Equatable {
 
   @override
   List<Object?> get props => [
-        monthlyPayment,
-        totalInterestPaid,
-        totalMonthsToPayoff,
-        schedule,
-      ];
+    monthlyPayment,
+    totalInterestPaid,
+    totalMonthsToPayoff,
+    schedule,
+  ];
 }
 
 class LoanAmortizationCalculator {

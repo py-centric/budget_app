@@ -13,7 +13,7 @@ class BackupServiceImpl implements BackupService {
   @override
   Future<String> getDatabasePath() async {
     final databasesPath = await getDatabasesPath();
-    return p.join(databasesPath, 'budget.db');
+    return p.join(databasesPath, AppConstants.databaseName);
   }
 
   @override
@@ -25,11 +25,18 @@ class BackupServiceImpl implements BackupService {
       throw Exception('Database file not found');
     }
 
+    try {
+      final database = await LocalDatabase.instance.database;
+      await database.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
+    } catch (_) {
+      // Proceed with copy if database is not yet initialized
+    }
+
     final timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     final backupFileName = 'budget_backup_$timestamp.db';
 
     final dir = await getApplicationDocumentsDirectory();
-    final backupPath = '${dir.path}/$backupFileName';
+    final backupPath = p.join(dir.path, backupFileName);
 
     await sourceFile.copy(backupPath);
     return backupPath;
@@ -51,17 +58,19 @@ class BackupServiceImpl implements BackupService {
       }
 
       final currentDbPath = await getDatabasePath();
-      final db = await LocalDatabase.instance.database;
-      await db.close();
+      await LocalDatabase.instance.closeDatabase();
 
       final currentDbFile = File(currentDbPath);
       final tempBackupPath = '$currentDbPath.backup';
-      await currentDbFile.copy(tempBackupPath);
+      if (await currentDbFile.exists()) {
+        await currentDbFile.copy(tempBackupPath);
+      }
 
+      Database? db2;
       try {
         await backupFile.copy(currentDbPath);
 
-        final db2 = await openDatabase(
+        db2 = await openDatabase(
           currentDbPath,
           version: AppConstants.databaseVersion,
           readOnly: false,
@@ -70,6 +79,13 @@ class BackupServiceImpl implements BackupService {
           },
         );
 
+        final integrityRows = await db2.rawQuery('PRAGMA integrity_check');
+        final integrityStatus =
+            integrityRows.isNotEmpty ? integrityRows.first.values.first : null;
+        if (integrityStatus != 'ok') {
+          throw Exception('Backup database failed integrity check');
+        }
+
         final tables = await db2.rawQuery(
           "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
         );
@@ -77,18 +93,24 @@ class BackupServiceImpl implements BackupService {
         int totalRecords = 0;
         for (final table in tables) {
           final tableName = table['name'] as String;
+          final escapedName = tableName.replaceAll('"', '""');
           final count =
               Sqflite.firstIntValue(
-                await db2.rawQuery('SELECT COUNT(*) FROM $tableName'),
+                await db2.rawQuery('SELECT COUNT(*) FROM "$escapedName"'),
               ) ??
               0;
           totalRecords += count;
         }
 
+        await db2.close();
+        db2 = null;
+
         final tempFile = File(tempBackupPath);
         if (await tempFile.exists()) {
           await tempFile.delete();
         }
+
+        await LocalDatabase.instance.reconnect();
 
         return ImportResult(
           success: true,
@@ -96,11 +118,15 @@ class BackupServiceImpl implements BackupService {
           recordsImported: totalRecords,
         );
       } catch (e) {
+        if (db2 != null && db2.isOpen) {
+          await db2.close();
+        }
         final tempFile = File(tempBackupPath);
         if (await tempFile.exists()) {
           await tempFile.copy(currentDbPath);
+          await tempFile.delete();
         }
-        LocalDatabase.instance.database;
+        await LocalDatabase.instance.reconnect();
         return ImportResult.failure(
           'Failed to restore database: ${e.toString()}',
         );

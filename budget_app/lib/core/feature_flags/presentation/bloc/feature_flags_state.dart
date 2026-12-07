@@ -19,9 +19,13 @@ class FeatureFlagsState extends Equatable {
   bool isFeatureEnabled(FeatureFlag flag) => activeFlags[flag] ?? false;
 
   factory FeatureFlagsState.initial({ReleaseEdition? defaultEdition}) {
-    final edition = defaultEdition ??
+    final edition =
+        defaultEdition ??
         ReleaseEdition.fromString(
-          const String.fromEnvironment('RELEASE_EDITION', defaultValue: 'combined'),
+          const String.fromEnvironment(
+            'RELEASE_EDITION',
+            defaultValue: 'combined',
+          ),
         );
     return FeatureFlagsState(
       defaultEdition: edition,
@@ -36,7 +40,9 @@ class FeatureFlagsState extends Equatable {
     bool clearOverride = false,
     Map<FeatureFlag, bool>? activeFlags,
   }) {
-    final newOverride = clearOverride ? null : (runtimeOverride ?? this.runtimeOverride);
+    final newOverride = clearOverride
+        ? null
+        : (runtimeOverride ?? this.runtimeOverride);
     final newDefault = defaultEdition ?? this.defaultEdition;
     final effective = newOverride ?? newDefault;
 
@@ -55,7 +61,9 @@ class FeatureFlagsState extends Equatable {
   }
 
   factory FeatureFlagsState.fromJson(Map<String, dynamic> json) {
-    final defaultEdition = ReleaseEdition.fromString(json['defaultEdition'] as String?);
+    final defaultEdition = ReleaseEdition.fromString(
+      json['defaultEdition'] as String?,
+    );
     final runtimeOverride = json['runtimeOverride'] != null
         ? ReleaseEdition.fromString(json['runtimeOverride'] as String)
         : null;

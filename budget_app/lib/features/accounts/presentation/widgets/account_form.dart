@@ -114,9 +114,12 @@ class _AccountFormState extends State<AccountForm> {
               TextFormField(
                 controller: _balanceController,
                 decoration: InputDecoration(
-                  labelText: _selectedType == AccountType.loan ? 'Principal Amount (\$)' : 'Initial Balance',
+                  labelText: _selectedType == AccountType.loan
+                      ? 'Principal Amount (\$)'
+                      : 'Initial Balance',
                   border: const OutlineInputBorder(),
-                  prefixText: '${CurrencyFormatter.getSymbol(currencyCode: _currency)} ',
+                  prefixText:
+                      '${CurrencyFormatter.getSymbol(currencyCode: _currency)} ',
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -131,15 +134,23 @@ class _AccountFormState extends State<AccountForm> {
                   return null;
                 },
               ),
-              if (_selectedType == AccountType.loan || _selectedType == AccountType.savings || _selectedType == AccountType.investment) ...[
+              if (_selectedType == AccountType.loan ||
+                  _selectedType == AccountType.savings ||
+                  _selectedType == AccountType.investment) ...[
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _rateController,
                   decoration: InputDecoration(
-                    labelText: _selectedType == AccountType.loan ? 'Interest Rate (APR %)' : _selectedType == AccountType.savings ? 'Interest Rate (APY %)' : 'Target Annual Return (%)',
+                    labelText: _selectedType == AccountType.loan
+                        ? 'Interest Rate (APR %)'
+                        : _selectedType == AccountType.savings
+                        ? 'Interest Rate (APY %)'
+                        : 'Target Annual Return (%)',
                     border: const OutlineInputBorder(),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
               ],
               if (_selectedType == AccountType.loan) ...[
@@ -150,7 +161,9 @@ class _AccountFormState extends State<AccountForm> {
                     labelText: 'Minimum Monthly Repayment (\$)',
                     border: OutlineInputBorder(),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
               ],
               const SizedBox(height: 16),
@@ -232,7 +245,9 @@ class _AccountFormState extends State<AccountForm> {
           totalDeposited: balance,
           targetAnnualReturnRate: rate,
         );
-        context.read<AccountBloc>().add(CreateInvestmentPortfolioEvent(portfolio));
+        context.read<AccountBloc>().add(
+          CreateInvestmentPortfolioEvent(portfolio),
+        );
       } else {
         if (isEditing) {
           context.read<AccountBloc>().add(UpdateAccount(account));

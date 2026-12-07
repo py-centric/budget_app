@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../domain/entities/received_invoice.dart';
 import '../bloc/business_bloc.dart';
 import '../bloc/business_event.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class ReceivedInvoiceEditPage extends StatefulWidget {
@@ -58,7 +59,8 @@ class _ReceivedInvoiceEditPageState extends State<ReceivedInvoiceEditPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(
         title: Text(
           widget.invoice == null

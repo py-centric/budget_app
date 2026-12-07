@@ -4,9 +4,10 @@ import '../../config/default_feature_mapping.dart';
 import 'feature_flags_event.dart';
 import 'feature_flags_state.dart';
 
-class FeatureFlagsBloc extends HydratedBloc<FeatureFlagsEvent, FeatureFlagsState> {
+class FeatureFlagsBloc
+    extends HydratedBloc<FeatureFlagsEvent, FeatureFlagsState> {
   FeatureFlagsBloc({ReleaseEdition? initialDefaultEdition})
-      : super(FeatureFlagsState.initial(defaultEdition: initialDefaultEdition)) {
+    : super(FeatureFlagsState.initial(defaultEdition: initialDefaultEdition)) {
     on<LoadFeatureFlagsEvent>(_onLoadFeatureFlags);
     on<SetRuntimeEditionOverrideEvent>(_onSetRuntimeEditionOverride);
     on<ClearRuntimeEditionOverrideEvent>(_onClearRuntimeEditionOverride);
@@ -26,11 +27,15 @@ class FeatureFlagsBloc extends HydratedBloc<FeatureFlagsEvent, FeatureFlagsState
     if (event.overrideEdition == null) {
       emit(state.copyWith(clearOverride: true));
     } else {
-      final activeFlags = DefaultFeatureMapping.resolveFlags(event.overrideEdition!);
-      emit(state.copyWith(
-        runtimeOverride: event.overrideEdition,
-        activeFlags: activeFlags,
-      ));
+      final activeFlags = DefaultFeatureMapping.resolveFlags(
+        event.overrideEdition!,
+      );
+      emit(
+        state.copyWith(
+          runtimeOverride: event.overrideEdition,
+          activeFlags: activeFlags,
+        ),
+      );
     }
   }
 
@@ -38,11 +43,10 @@ class FeatureFlagsBloc extends HydratedBloc<FeatureFlagsEvent, FeatureFlagsState
     ClearRuntimeEditionOverrideEvent event,
     Emitter<FeatureFlagsState> emit,
   ) {
-    final activeFlags = DefaultFeatureMapping.resolveFlags(state.defaultEdition);
-    emit(state.copyWith(
-      clearOverride: true,
-      activeFlags: activeFlags,
-    ));
+    final activeFlags = DefaultFeatureMapping.resolveFlags(
+      state.defaultEdition,
+    );
+    emit(state.copyWith(clearOverride: true, activeFlags: activeFlags));
   }
 
   @override

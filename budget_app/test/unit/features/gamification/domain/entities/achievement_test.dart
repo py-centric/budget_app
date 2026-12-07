@@ -15,8 +15,12 @@ void main() {
 
     test('props are correct', () {
       expect(achievement.props, [
-        'ach-1', 'First Budget', 'Created your first budget',
-        '🎯', true, now,
+        'ach-1',
+        'First Budget',
+        'Created your first budget',
+        '🎯',
+        true,
+        now,
       ]);
     });
 
@@ -33,8 +37,12 @@ void main() {
 
     test('equality works', () {
       final achievement2 = Achievement(
-        id: 'ach-1', name: 'First Budget', description: 'Created your first budget',
-        icon: '🎯', isUnlocked: true, unlockedAt: now,
+        id: 'ach-1',
+        name: 'First Budget',
+        description: 'Created your first budget',
+        icon: '🎯',
+        isUnlocked: true,
+        unlockedAt: now,
       );
       expect(achievement, equals(achievement2));
     });
@@ -49,8 +57,10 @@ void main() {
 
     test('fromMap deserializes correctly', () {
       final map = {
-        'id': 'ach-1', 'name': 'First Budget',
-        'description': 'Created your first budget', 'icon': '🎯',
+        'id': 'ach-1',
+        'name': 'First Budget',
+        'description': 'Created your first budget',
+        'icon': '🎯',
         'is_unlocked': true,
         'unlocked_at': now.toIso8601String(),
       };
@@ -62,8 +72,12 @@ void main() {
 
     test('fromMap with null unlockedAt', () {
       final map = {
-        'id': 'ach-1', 'name': 'Locked', 'description': 'Not yet',
-        'icon': '🔒', 'is_unlocked': false, 'unlocked_at': null,
+        'id': 'ach-1',
+        'name': 'Locked',
+        'description': 'Not yet',
+        'icon': '🔒',
+        'is_unlocked': false,
+        'unlocked_at': null,
       };
       final result = Achievement.fromMap(map);
       expect(result.isUnlocked, isFalse);
@@ -72,7 +86,10 @@ void main() {
 
     test('default isUnlocked is false', () {
       const locked = Achievement(
-        id: 'ach-2', name: 'Locked', description: 'Not yet', icon: '🔒',
+        id: 'ach-2',
+        name: 'Locked',
+        description: 'Not yet',
+        icon: '🔒',
       );
       expect(locked.isUnlocked, isFalse);
       expect(locked.unlockedAt, isNull);

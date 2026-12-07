@@ -14,7 +14,9 @@ class AccountTransactionModel extends AccountTransaction {
     return AccountTransactionModel(
       id: map['id'] as String,
       accountId: map['account_id'] as String,
-      type: AccountTransactionType.fromString(map['transaction_type'] as String),
+      type: AccountTransactionType.fromString(
+        map['transaction_type'] as String,
+      ),
       amount: (map['amount'] as num).toDouble(),
       date: DateTime.fromMillisecondsSinceEpoch(map['date'] as int),
       note: map['note'] as String?,

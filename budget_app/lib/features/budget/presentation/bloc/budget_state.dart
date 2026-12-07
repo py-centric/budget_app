@@ -90,7 +90,12 @@ class DisposableBudgetsLoaded extends BudgetState {
   });
 
   @override
-  List<Object?> get props => [active, history, budgetExpenseTotals, endedBudgetIds];
+  List<Object?> get props => [
+    active,
+    history,
+    budgetExpenseTotals,
+    endedBudgetIds,
+  ];
 }
 
 class DisposableBudgetCreated extends BudgetState {

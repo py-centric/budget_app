@@ -15,7 +15,11 @@ class CreateTemplateEvent extends BudgetTemplatesEvent {
   final String name;
   final String? description;
   final List<TemplateAllocation> allocations;
-  const CreateTemplateEvent({required this.name, this.description, this.allocations = const []});
+  const CreateTemplateEvent({
+    required this.name,
+    this.description,
+    this.allocations = const [],
+  });
   @override
   List<Object?> get props => [name, description, allocations];
 }
@@ -23,7 +27,10 @@ class CreateTemplateEvent extends BudgetTemplatesEvent {
 class UpdateTemplateEvent extends BudgetTemplatesEvent {
   final BudgetTemplate template;
   final List<TemplateAllocation> allocations;
-  const UpdateTemplateEvent({required this.template, this.allocations = const []});
+  const UpdateTemplateEvent({
+    required this.template,
+    this.allocations = const [],
+  });
   @override
   List<Object?> get props => [template, allocations];
 }
@@ -38,7 +45,10 @@ class DeleteTemplateEvent extends BudgetTemplatesEvent {
 class ApplyTemplateEvent extends BudgetTemplatesEvent {
   final String templateId;
   final double totalBudget;
-  const ApplyTemplateEvent({required this.templateId, required this.totalBudget});
+  const ApplyTemplateEvent({
+    required this.templateId,
+    required this.totalBudget,
+  });
   @override
   List<Object?> get props => [templateId, totalBudget];
 }

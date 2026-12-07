@@ -55,7 +55,9 @@ void main() {
   }
 
   group('DisposableHistoryPage', () {
-    testWidgets('shows loading indicator when state is BudgetLoading', (tester) async {
+    testWidgets('shows loading indicator when state is BudgetLoading', (
+      tester,
+    ) async {
       when(() => mockBudgetBloc.state).thenReturn(const BudgetLoading());
 
       await tester.pumpWidget(buildPage());
@@ -64,18 +66,24 @@ void main() {
     });
 
     testWidgets('shows empty message when no history', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [],
-      ));
+      when(
+        () => mockBudgetBloc.state,
+      ).thenReturn(const DisposableBudgetsLoaded(active: [], history: []));
 
       await tester.pumpWidget(buildPage());
 
-      expect(find.text('No disposed or persisted budgets yet.'), findsOneWidget);
+      expect(
+        find.text('No disposed or persisted budgets yet.'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('shows error message when state is BudgetError', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const BudgetError('Test error'));
+    testWidgets('shows error message when state is BudgetError', (
+      tester,
+    ) async {
+      when(
+        () => mockBudgetBloc.state,
+      ).thenReturn(const BudgetError('Test error'));
 
       await tester.pumpWidget(buildPage());
 
@@ -83,10 +91,9 @@ void main() {
     });
 
     testWidgets('shows disposed budget with archive icon', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [disposedBudget],
-      ));
+      when(() => mockBudgetBloc.state).thenReturn(
+        const DisposableBudgetsLoaded(active: [], history: [disposedBudget]),
+      );
 
       await tester.pumpWidget(buildPage());
 
@@ -98,10 +105,9 @@ void main() {
     });
 
     testWidgets('shows persisted budget with save icon', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [persistedBudget],
-      ));
+      when(() => mockBudgetBloc.state).thenReturn(
+        const DisposableBudgetsLoaded(active: [], history: [persistedBudget]),
+      );
 
       await tester.pumpWidget(buildPage());
 
@@ -111,10 +117,12 @@ void main() {
     });
 
     testWidgets('shows multiple history items', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [disposedBudget, persistedBudget],
-      ));
+      when(() => mockBudgetBloc.state).thenReturn(
+        const DisposableBudgetsLoaded(
+          active: [],
+          history: [disposedBudget, persistedBudget],
+        ),
+      );
 
       await tester.pumpWidget(buildPage());
 
@@ -122,32 +130,33 @@ void main() {
     });
 
     testWidgets('shows month and year for budget period', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [disposedBudget],
-      ));
+      when(() => mockBudgetBloc.state).thenReturn(
+        const DisposableBudgetsLoaded(active: [], history: [disposedBudget]),
+      );
 
       await tester.pumpWidget(buildPage());
 
       expect(find.text('January 2024'), findsOneWidget);
     });
 
-    testWidgets('dispatches LoadDisposableHistoryEvent on init', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [],
-      ));
+    testWidgets('dispatches LoadDisposableHistoryEvent on init', (
+      tester,
+    ) async {
+      when(
+        () => mockBudgetBloc.state,
+      ).thenReturn(const DisposableBudgetsLoaded(active: [], history: []));
 
       await tester.pumpWidget(buildPage());
 
-      verify(() => mockBudgetBloc.add(const LoadDisposableHistoryEvent())).called(1);
+      verify(
+        () => mockBudgetBloc.add(const LoadDisposableHistoryEvent()),
+      ).called(1);
     });
 
     testWidgets('shows pull to refresh support', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [disposedBudget],
-      ));
+      when(() => mockBudgetBloc.state).thenReturn(
+        const DisposableBudgetsLoaded(active: [], history: [disposedBudget]),
+      );
 
       await tester.pumpWidget(buildPage());
 
@@ -155,10 +164,9 @@ void main() {
     });
 
     testWidgets('shows chevron right on each item', (tester) async {
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [disposedBudget],
-      ));
+      when(() => mockBudgetBloc.state).thenReturn(
+        const DisposableBudgetsLoaded(active: [], history: [disposedBudget]),
+      );
 
       await tester.pumpWidget(buildPage());
 
@@ -174,10 +182,9 @@ void main() {
         type: BudgetType.disposed,
       );
 
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [noTargetBudget],
-      ));
+      when(() => mockBudgetBloc.state).thenReturn(
+        const DisposableBudgetsLoaded(active: [], history: [noTargetBudget]),
+      );
 
       await tester.pumpWidget(buildPage());
 
@@ -194,10 +201,9 @@ void main() {
         targetIncome: 1000.0,
       );
 
-      when(() => mockBudgetBloc.state).thenReturn(const DisposableBudgetsLoaded(
-        active: [],
-        history: [noSourceBudget],
-      ));
+      when(() => mockBudgetBloc.state).thenReturn(
+        const DisposableBudgetsLoaded(active: [], history: [noSourceBudget]),
+      );
 
       await tester.pumpWidget(buildPage());
 

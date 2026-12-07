@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 import 'vat_calculator_page.dart';
 import 'invoice_builder_page.dart';
@@ -11,7 +12,8 @@ class BusinessToolsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(title: const Text('Business Tools')),
       body: Column(
         children: [
@@ -50,7 +52,9 @@ class BusinessToolsPage extends StatelessWidget {
                   color: Theme.of(context).colorScheme.tertiary,
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => const InvoicesPage()),
+                    MaterialPageRoute(
+                      builder: (context) => const InvoicesPage(),
+                    ),
                   ),
                 ),
                 _BusinessToolCard(

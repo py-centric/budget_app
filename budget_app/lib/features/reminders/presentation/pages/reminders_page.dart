@@ -4,6 +4,7 @@ import '../bloc/reminder_bloc.dart';
 import '../bloc/reminder_state.dart';
 import '../bloc/reminder_event.dart';
 import '../widgets/create_reminder_dialog.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class RemindersPage extends StatelessWidget {
@@ -11,7 +12,8 @@ class RemindersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 0,
       appBar: AppBar(title: const Text('Bill Reminders'), centerTitle: true),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
@@ -33,7 +35,11 @@ class RemindersPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
+                  Icon(
+                    Icons.error_outline,
+                    size: 64,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'Error loading reminders',
@@ -72,17 +78,14 @@ class RemindersPage extends StatelessWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.notifications_off_outlined,
-              size: 80,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.notifications_off_outlined, size: 80, color: cs.outline),
             const SizedBox(height: 24),
             Text(
               'No Bill Reminders',
@@ -94,7 +97,7 @@ class RemindersPage extends StatelessWidget {
               'Reminders for upcoming bills will appear here when you set them up for recurring transactions.',
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+              ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
           ],

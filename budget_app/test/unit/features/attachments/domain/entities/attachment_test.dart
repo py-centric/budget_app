@@ -17,8 +17,14 @@ void main() {
 
     test('props are correct', () {
       expect(attachment.props, [
-        'a-1', 'tx-1', 'expense', '/storage/receipts/receipt.jpg',
-        'receipt.jpg', 1024, 'image/jpeg', now,
+        'a-1',
+        'tx-1',
+        'expense',
+        '/storage/receipts/receipt.jpg',
+        'receipt.jpg',
+        1024,
+        'image/jpeg',
+        now,
       ]);
     });
 
@@ -55,18 +61,27 @@ void main() {
 
     test('equality works', () {
       final attachment2 = Attachment(
-        id: 'a-1', transactionId: 'tx-1', transactionType: 'expense',
-        filePath: '/storage/receipts/receipt.jpg', fileName: 'receipt.jpg',
-        fileSize: 1024, mimeType: 'image/jpeg', createdAt: now,
+        id: 'a-1',
+        transactionId: 'tx-1',
+        transactionType: 'expense',
+        filePath: '/storage/receipts/receipt.jpg',
+        fileName: 'receipt.jpg',
+        fileSize: 1024,
+        mimeType: 'image/jpeg',
+        createdAt: now,
       );
       expect(attachment, equals(attachment2));
     });
 
     test('fromMap with null optional fields', () {
       final map = {
-        'id': 'a-1', 'transaction_id': 'tx-1', 'transaction_type': 'expense',
-        'file_path': '/path', 'file_name': 'file.txt',
-        'file_size': null, 'mime_type': null,
+        'id': 'a-1',
+        'transaction_id': 'tx-1',
+        'transaction_type': 'expense',
+        'file_path': '/path',
+        'file_name': 'file.txt',
+        'file_size': null,
+        'mime_type': null,
         'created_at': now.toIso8601String(),
       };
       final result = Attachment.fromMap(map);

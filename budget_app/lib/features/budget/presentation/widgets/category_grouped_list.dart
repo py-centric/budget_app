@@ -4,8 +4,8 @@ import 'package:budget_app/core/utils/currency_formatter.dart';
 import 'package:budget_app/features/budget/domain/entities/expense_entry.dart';
 import 'package:budget_app/features/budget/domain/entities/income_entry.dart';
 import 'package:budget_app/shared/widgets/empty_state_widget.dart';
+import 'category_group_entry_tile.dart';
 import 'filter_models.dart';
-import 'slidable_transaction_item.dart';
 
 class CategoryGroupedList extends StatefulWidget {
   final List<dynamic> entries;
@@ -40,65 +40,38 @@ class CategoryGroupedList extends StatefulWidget {
 class _CategoryGroupedListState extends State<CategoryGroupedList> {
   final Set<String> _collapsedGroups = {};
 
-  String? _getCategoryId(dynamic entry) {
-    if (entry is ExpenseEntry) return entry.categoryId;
-    if (entry is IncomeEntry) return entry.categoryId;
-    return null;
-  }
+  String? _getCategoryId(dynamic e) => e is ExpenseEntry
+      ? e.categoryId
+      : (e is IncomeEntry ? e.categoryId : null);
 
-  String? _getCategoryName(dynamic entry) {
-    if (entry is ExpenseEntry) return entry.categoryName;
-    if (entry is IncomeEntry) return entry.categoryName;
-    return null;
-  }
+  String? _getCategoryName(dynamic e) => e is ExpenseEntry
+      ? e.categoryName
+      : (e is IncomeEntry ? e.categoryName : null);
 
-  String? _getCategoryIcon(dynamic entry) {
-    if (entry is ExpenseEntry) return entry.categoryIcon;
-    if (entry is IncomeEntry) return entry.categoryIcon;
-    return null;
-  }
+  String? _getCategoryIcon(dynamic e) => e is ExpenseEntry
+      ? e.categoryIcon
+      : (e is IncomeEntry ? e.categoryIcon : null);
 
-  double _getAmount(dynamic entry) {
-    if (entry is ExpenseEntry) return entry.amount;
-    if (entry is IncomeEntry) return entry.amount;
-    return 0;
-  }
+  double _getAmount(dynamic e) => _amountOf(e);
 
-  DateTime _getDate(dynamic entry) {
-    if (entry is ExpenseEntry) return entry.date;
-    if (entry is IncomeEntry) return entry.date;
-    return DateTime(0);
-  }
+  DateTime _getDate(dynamic e) => _dateOf(e);
 
   IconData _categoryIcon(String? iconName) {
-    if (iconName == null || iconName.isEmpty) {
-      return widget.isExpense ? Icons.money_off : Icons.attach_money;
-    }
-    final iconMap = <String, IconData>{
-      'attach_money': Icons.attach_money,
-      'card_giftcard': Icons.card_giftcard,
-      'restaurant': Icons.restaurant,
-      'directions_car': Icons.directions_car,
-      'home': Icons.home,
-      'shopping_cart': Icons.shopping_cart,
-      'flight': Icons.flight,
-      'school': Icons.school,
-      'medical_services': Icons.medical_services,
-      'sports_esports': Icons.sports_esports,
-      'checkroom': Icons.checkroom,
-      'pets': Icons.pets,
-      'fitness_center': Icons.fitness_center,
-      'local_pharmacy': Icons.local_pharmacy,
-      'electrical_services': Icons.electrical_services,
-      'handyman': Icons.handyman,
-      'payments': Icons.payments,
-      'savings': Icons.savings,
-      'work': Icons.work,
-      'business': Icons.business,
-      'money_off': Icons.money_off,
+    final fallback = widget.isExpense ? Icons.money_off : Icons.attach_money;
+    if (iconName == null || iconName.isEmpty) return fallback;
+    const iconMap = <String, IconData>{
+      'attach_money': Icons.attach_money, 'card_giftcard': Icons.card_giftcard,
+      'restaurant': Icons.restaurant, 'directions_car': Icons.directions_car,
+      'home': Icons.home, 'shopping_cart': Icons.shopping_cart,
+      'flight': Icons.flight, 'school': Icons.school,
+      'medical_services': Icons.medical_services, 'sports_esports': Icons.sports_esports,
+      'checkroom': Icons.checkroom, 'pets': Icons.pets,
+      'fitness_center': Icons.fitness_center, 'local_pharmacy': Icons.local_pharmacy,
+      'electrical_services': Icons.electrical_services, 'handyman': Icons.handyman,
+      'payments': Icons.payments, 'savings': Icons.savings,
+      'work': Icons.work, 'business': Icons.business, 'money_off': Icons.money_off,
     };
-    return iconMap[iconName] ??
-        (widget.isExpense ? Icons.money_off : Icons.attach_money);
+    return iconMap[iconName] ?? fallback;
   }
 
   static List<dynamic> sortEntries(
@@ -133,13 +106,13 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
   }
 
   static double _amountOf(dynamic e) =>
-      (e is ExpenseEntry) ? e.amount : (e is IncomeEntry) ? e.amount : 0;
+      e is ExpenseEntry ? e.amount : (e is IncomeEntry ? e.amount : 0);
 
   static DateTime _dateOf(dynamic e) =>
-      (e is ExpenseEntry) ? e.date : (e is IncomeEntry) ? e.date : DateTime(0);
+      e is ExpenseEntry ? e.date : (e is IncomeEntry ? e.date : DateTime(0));
 
   static String? _descriptionOf(dynamic e) =>
-      (e is ExpenseEntry) ? e.description : (e is IncomeEntry) ? e.description : null;
+      e is ExpenseEntry ? e.description : (e is IncomeEntry ? e.description : null);
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +125,11 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
       );
     }
 
-    final sorted = sortEntries(widget.entries, widget.sortField, widget.sortOrder);
+    final sorted = sortEntries(
+      widget.entries,
+      widget.sortField,
+      widget.sortOrder,
+    );
 
     switch (widget.groupMode) {
       case GroupMode.category:
@@ -193,7 +170,10 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
                 ),
               ),
               Text(
-                CurrencyFormatter.format(totalAll, currencyCode: widget.currencyCode),
+                CurrencyFormatter.format(
+                  totalAll,
+                  currencyCode: widget.currencyCode,
+                ),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: groupColor,
@@ -215,15 +195,15 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
     final Map<String, List<dynamic>> groups = {};
     for (final entry in sorted) {
       final catId = _getCategoryId(entry) ?? '__uncategorized__';
-      groups.putIfAbsent(catId, () => []);
-      groups[catId]!.add(entry);
+      groups.putIfAbsent(catId, () => []).add(entry);
     }
 
-    final sortedGroupKeys = groups.keys.toList()..sort((a, b) {
-      final aTotal = groups[a]!.fold<double>(0, (s, e) => s + _getAmount(e));
-      final bTotal = groups[b]!.fold<double>(0, (s, e) => s + _getAmount(e));
-      return bTotal.compareTo(aTotal);
-    });
+    final sortedGroupKeys = groups.keys.toList()
+      ..sort((a, b) {
+        final aTotal = groups[a]!.fold<double>(0, (s, e) => s + _getAmount(e));
+        final bTotal = groups[b]!.fold<double>(0, (s, e) => s + _getAmount(e));
+        return bTotal.compareTo(aTotal);
+      });
 
     final totalAll = sorted.fold<double>(0, (sum, e) => sum + _getAmount(e));
 
@@ -241,78 +221,15 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
           );
           final isCollapsed = _collapsedGroups.contains(catId);
 
-          return Column(
-            children: [
-              InkWell(
-                onTap: () {
-                  setState(() {
-                    if (isCollapsed) {
-                      _collapsedGroups.remove(catId);
-                    } else {
-                      _collapsedGroups.add(catId);
-                    }
-                  });
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: groupColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          _categoryIcon(catIcon),
-                          size: 18,
-                          color: groupColor,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          catName,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        CurrencyFormatter.format(groupTotal, currencyCode: widget.currencyCode),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: groupColor,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      AnimatedRotation(
-                        turns: isCollapsed ? 0.5 : 0.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: Icon(
-                          Icons.expand_more,
-                          size: 20,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              AnimatedCrossFade(
-                duration: const Duration(milliseconds: 200),
-                crossFadeState: isCollapsed
-                    ? CrossFadeState.showSecond
-                    : CrossFadeState.showFirst,
-                firstChild: Column(
-                  children: groupEntries.map((entry) {
-                    return _buildEntryItem(entry, theme);
-                  }).toList(),
-                ),
-                secondChild: const SizedBox.shrink(),
-              ),
-            ],
+          return _buildGroupSection(
+            groupKey: catId,
+            label: catName,
+            icon: _categoryIcon(catIcon),
+            groupTotal: groupTotal,
+            groupColor: groupColor,
+            isCollapsed: isCollapsed,
+            groupEntries: groupEntries,
+            theme: theme,
           );
         }),
         _buildTotalRow(totalAll, theme),
@@ -323,17 +240,19 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
   Widget _buildFlatList(List<dynamic> sorted) {
     final theme = Theme.of(context);
     final totalAll = sorted.fold<double>(0, (sum, e) => sum + _getAmount(e));
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ...sorted.map((entry) => _buildEntryItem(entry, theme)),
+        ...sorted.map(_buildEntryItem),
         _buildTotalRow(totalAll, theme),
       ],
     );
   }
 
-  Widget _buildDateGrouped(List<dynamic> sorted, String Function(DateTime) keyFn) {
+  Widget _buildDateGrouped(
+    List<dynamic> sorted,
+    String Function(DateTime) keyFn,
+  ) {
     final theme = Theme.of(context);
     final groupColor = widget.isExpense
         ? theme.colorScheme.error
@@ -342,92 +261,32 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
     final Map<String, List<dynamic>> groups = {};
     for (final entry in sorted) {
       final key = keyFn(_getDate(entry));
-      groups.putIfAbsent(key, () => []);
-      groups[key]!.add(entry);
+      groups.putIfAbsent(key, () => []).add(entry);
     }
 
-    final groupKeys = groups.keys.toList();
     final totalAll = sorted.fold<double>(0, (sum, e) => sum + _getAmount(e));
+    final iconData = widget.groupMode == GroupMode.dateWeek
+        ? Icons.view_week
+        : Icons.calendar_month;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ...groupKeys.map((key) {
+        ...groups.keys.map((key) {
           final groupEntries = groups[key]!;
-          final groupTotal = groupEntries.fold<double>(0, (sum, e) => sum + _getAmount(e));
-          final isCollapsed = _collapsedGroups.contains(key);
-          final iconData = widget.groupMode == GroupMode.dateWeek
-              ? Icons.view_week
-              : Icons.calendar_month;
-
-          return Column(
-            children: [
-              InkWell(
-                onTap: () {
-                  setState(() {
-                    if (isCollapsed) {
-                      _collapsedGroups.remove(key);
-                    } else {
-                      _collapsedGroups.add(key);
-                    }
-                  });
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: groupColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(iconData, size: 18, color: groupColor),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          key,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        CurrencyFormatter.format(groupTotal, currencyCode: widget.currencyCode),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: groupColor,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      AnimatedRotation(
-                        turns: isCollapsed ? 0.5 : 0.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: Icon(
-                          Icons.expand_more,
-                          size: 20,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              AnimatedCrossFade(
-                duration: const Duration(milliseconds: 200),
-                crossFadeState: isCollapsed
-                    ? CrossFadeState.showSecond
-                    : CrossFadeState.showFirst,
-                firstChild: Column(
-                  children: groupEntries.map((entry) {
-                    return _buildEntryItem(entry, theme);
-                  }).toList(),
-                ),
-                secondChild: const SizedBox.shrink(),
-              ),
-            ],
+          final groupTotal = groupEntries.fold<double>(
+            0,
+            (sum, e) => sum + _getAmount(e),
+          );
+          return _buildGroupSection(
+            groupKey: key,
+            label: key,
+            icon: iconData,
+            groupTotal: groupTotal,
+            groupColor: groupColor,
+            isCollapsed: _collapsedGroups.contains(key),
+            groupEntries: groupEntries,
+            theme: theme,
           );
         }),
         _buildTotalRow(totalAll, theme),
@@ -435,275 +294,96 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
     );
   }
 
-  Widget _buildEntryItem(dynamic entry, ThemeData theme) {
-    if (entry is ExpenseEntry) {
-      return _buildExpenseItem(entry, theme);
-    }
-    if (entry is IncomeEntry) {
-      return _buildIncomeItem(entry, theme);
-    }
-    return const SizedBox.shrink();
-  }
-
-  Widget _buildExpenseItem(ExpenseEntry entry, ThemeData theme) {
-    final isDisposable = widget.disposableBudgetIds?.contains(entry.budgetId) ?? false;
-    return SlidableTransactionItem(
-      key: ValueKey(entry.id),
-      isIncome: false,
-      onTap: () => widget.onEdit(entry),
-      onEdit: () => widget.onEdit(entry),
-      onDelete: () => widget.onDelete(entry),
-      onConfirm: entry.isPotential ? () => widget.onConfirm?.call(entry) : null,
-      child: Opacity(
-        opacity: entry.isPotential ? 0.7 : 1.0,
-        child: Card(
-          shape: entry.isPotential
-              ? RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(
-                    color: theme.colorScheme.error.withValues(alpha: 0.3),
-                    width: 1,
-                    style: BorderStyle.solid,
-                  ),
-                )
-              : null,
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: entry.isPotential
-                  ? theme.colorScheme.surfaceContainerHighest
-                  : theme.colorScheme.errorContainer,
-              child: Icon(
-                entry.isPotential ? Icons.help_outline : Icons.arrow_upward,
-                color: entry.isPotential
-                    ? theme.colorScheme.outline
-                    : theme.colorScheme.onErrorContainer,
-              ),
-            ),
-            title: Row(
+  Widget _buildGroupSection({
+    required String groupKey,
+    required String label,
+    required IconData icon,
+    required double groupTotal,
+    required Color groupColor,
+    required bool isCollapsed,
+    required List<dynamic> groupEntries,
+    required ThemeData theme,
+  }) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: () {
+            setState(() {
+              if (isCollapsed) {
+                _collapsedGroups.remove(groupKey);
+              } else {
+                _collapsedGroups.add(groupKey);
+              }
+            });
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
               children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: groupColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, size: 18, color: groupColor),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 Text(
-                  CurrencyFormatter.format(entry.amount, currencyCode: widget.currencyCode),
+                  CurrencyFormatter.format(
+                    groupTotal,
+                    currencyCode: widget.currencyCode,
+                  ),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: groupColor,
+                  ),
                 ),
-                if (entry.isPotential)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
-                    child: Text(
-                      '(Potential)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
+                const SizedBox(width: 4),
+                AnimatedRotation(
+                  turns: isCollapsed ? 0.5 : 0.0,
+                  duration: const Duration(milliseconds: 200),
+                  child: Icon(
+                    Icons.expand_more,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                if (isDisposable)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Icon(
-                      Icons.all_inbox,
-                      size: 14,
-                      color: theme.colorScheme.secondary,
-                    ),
-                  ),
-              ],
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'Category: ${entry.categoryName ?? entry.categoryId}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    if (entry.accountName != null) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: theme.colorScheme.outline.withValues(alpha: 0.2),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.account_balance,
-                              size: 12,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              entry.accountName!,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: theme.colorScheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                if (entry.description != null) Text(entry.description!),
-              ],
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (entry.isPotential)
-                  IconButton(
-                    icon: const Icon(Icons.check_circle_outline),
-                    color: theme.colorScheme.primary,
-                    tooltip: 'Mark as Paid',
-                    onPressed: () => widget.onConfirm?.call(entry),
-                  ),
-                Text(
-                  entry.date.toLocal().toString().split(' ')[0],
-                  style: theme.textTheme.bodySmall,
                 ),
               ],
             ),
-            isThreeLine: entry.description != null || entry.accountName != null,
           ),
         ),
-      ),
+        AnimatedCrossFade(
+          duration: const Duration(milliseconds: 200),
+          crossFadeState: isCollapsed
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
+          firstChild: Column(
+            children: groupEntries.map(_buildEntryItem).toList(),
+          ),
+          secondChild: const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 
-  Widget _buildIncomeItem(IncomeEntry entry, ThemeData theme) {
-    final isDisposable = widget.disposableBudgetIds?.contains(entry.budgetId) ?? false;
-    return SlidableTransactionItem(
-      key: ValueKey(entry.id),
-      onTap: () => widget.onEdit(entry),
-      onEdit: () => widget.onEdit(entry),
-      onDelete: () => widget.onDelete(entry),
-      onConfirm: entry.isPotential ? () => widget.onConfirm?.call(entry) : null,
-      child: Opacity(
-        opacity: entry.isPotential ? 0.7 : 1.0,
-        child: Card(
-          shape: entry.isPotential
-              ? RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                    width: 1,
-                    style: BorderStyle.solid,
-                  ),
-                )
-              : null,
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: entry.isPotential
-                  ? theme.colorScheme.surfaceContainerHighest
-                  : theme.colorScheme.primaryContainer,
-              child: Icon(
-                entry.isPotential ? Icons.help_outline : Icons.arrow_downward,
-                color: entry.isPotential
-                    ? theme.colorScheme.outline
-                    : theme.colorScheme.onPrimaryContainer,
-              ),
-            ),
-            title: Row(
-              children: [
-                Text(
-                  CurrencyFormatter.format(entry.amount, currencyCode: widget.currencyCode),
-                ),
-                if (entry.isPotential)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
-                    child: Text(
-                      '(Potential)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ),
-                if (isDisposable)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Icon(
-                      Icons.all_inbox,
-                      size: 14,
-                      color: theme.colorScheme.secondary,
-                    ),
-                  ),
-              ],
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    if (entry.categoryName != null)
-                      Text(
-                        'Category: ${entry.categoryName}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    if (entry.accountName != null) ...[
-                      if (entry.categoryName != null) const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: theme.colorScheme.outline.withValues(alpha: 0.2),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.account_balance,
-                              size: 12,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              entry.accountName!,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: theme.colorScheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                if (entry.description != null) Text(entry.description!),
-              ],
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (entry.isPotential)
-                  IconButton(
-                    icon: const Icon(Icons.check_circle_outline),
-                    color: theme.colorScheme.primary,
-                    tooltip: 'Mark as Received',
-                    onPressed: () => widget.onConfirm?.call(entry),
-                  ),
-                Text(
-                  entry.date.toLocal().toString().split(' ')[0],
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-            isThreeLine: entry.description != null || entry.accountName != null,
-          ),
-        ),
-      ),
+  Widget _buildEntryItem(dynamic entry) {
+    return CategoryGroupEntryTile(
+      entry: entry,
+      currencyCode: widget.currencyCode,
+      disposableBudgetIds: widget.disposableBudgetIds,
+      onEdit: widget.onEdit,
+      onDelete: widget.onDelete,
+      onConfirm: widget.onConfirm,
     );
   }
 }

@@ -39,13 +39,13 @@ class AccountLoaded extends AccountState {
 
   @override
   List<Object?> get props => [
-        accounts,
-        loanAccounts,
-        savingsAccounts,
-        investmentPortfolios,
-        netWorthSummary,
-        totalBalance,
-      ];
+    accounts,
+    loanAccounts,
+    savingsAccounts,
+    investmentPortfolios,
+    netWorthSummary,
+    totalBalance,
+  ];
 }
 
 class AccountError extends AccountState {

@@ -9,6 +9,12 @@ vars:
     sh: command -v docker >/dev/null 2>&1 && echo "docker" || (command -v podman >/dev/null 2>&1 && echo "podman" || echo "docker")
 
 tasks:
+  test:cov:
+    desc: Run Flutter tests with LCOV line coverage
+    cmds:
+      - flutter test --coverage
+    dir: budget_app
+
   default:
     desc: 'Display all available workflow tasks'
     cmds:
@@ -159,25 +165,25 @@ tasks:
     desc: 'Build Android APK for Combined Edition (Default)'
     dir: '{{.APP_DIR}}'
     cmds:
-      - flutter build apk --release --dart-define=RELEASE_EDITION=combined
+      - flutter build apk --release --android-skip-build-dependency-validation --dart-define=RELEASE_EDITION=combined
 
   'build:apk:personal':
     desc: 'Build Android APK for Personal Edition'
     dir: '{{.APP_DIR}}'
     cmds:
-      - flutter build apk --release --dart-define=RELEASE_EDITION=personal
+      - flutter build apk --release --android-skip-build-dependency-validation --dart-define=RELEASE_EDITION=personal
 
   'build:apk:business':
     desc: 'Build Android APK for Business Edition'
     dir: '{{.APP_DIR}}'
     cmds:
-      - flutter build apk --release --dart-define=RELEASE_EDITION=business
+      - flutter build apk --release --android-skip-build-dependency-validation --dart-define=RELEASE_EDITION=business
 
   'build:apk:combined':
     desc: 'Build Android APK for Combined Edition'
     dir: '{{.APP_DIR}}'
     cmds:
-      - flutter build apk --release --dart-define=RELEASE_EDITION=combined
+      - flutter build apk --release --android-skip-build-dependency-validation --dart-define=RELEASE_EDITION=combined
 
   'build:apk:all':
     desc: 'Build Android APKs for all 3 editions (personal, business, combined)'
@@ -247,3 +253,22 @@ tasks:
       - task: test:fast
       - task: audit
 
+  package:distrobox:
+    desc: "Export budget_app for cross-Linux execution via Distrobox"
+    cmds:
+      - distrobox assemble create --file packaging/distrobox/distrobox.ini
+
+  package:flatpak:
+    desc: "Build Linux Flatpak bundle for budget_app"
+    cmds:
+      - flatpak-builder --force-clean --repo=dist/flatpak-repo dist/flatpak-build packaging/flatpak/za.co.pycentric.BudgetApp.yml
+
+  package:appimage:
+    desc: "Build Linux AppImage bundle for budget_app"
+    cmds:
+      - APPIMAGE_EXTRACT_AND_RUN=1 /home/v/Applications/bin/appimagetool-x86_64.AppImage dist/AppDir dist/budget_app-x86_64.AppImage
+
+  package:android:
+    desc: "Build Android APK for budget_app"
+    cmds:
+      - cd budget_app && JAVA_HOME=${JAVA_HOME:-$HOME/Applications/android-studio/jbr} ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk} flutter build apk --release --android-skip-build-dependency-validation

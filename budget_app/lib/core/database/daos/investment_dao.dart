@@ -10,7 +10,11 @@ class InvestmentDao extends BaseDao {
 
   Future<Map<String, dynamic>?> getInvestmentById(String id) async {
     final database = await db;
-    final maps = await database.query('investments', where: 'id = ?', whereArgs: [id]);
+    final maps = await database.query(
+      'investments',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (maps.isEmpty) return null;
     return maps.first;
   }

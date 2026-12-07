@@ -10,13 +10,17 @@ class InvestmentPortfolioModel extends InvestmentPortfolio {
     super.targetAnnualReturnRate,
   });
 
-  factory InvestmentPortfolioModel.fromMap(Account account, Map<String, dynamic> map) {
+  factory InvestmentPortfolioModel.fromMap(
+    Account account,
+    Map<String, dynamic> map,
+  ) {
     return InvestmentPortfolioModel(
       account: account,
       totalMarketValue: (map['total_market_value'] as num).toDouble(),
       totalDeposited: (map['total_deposited'] as num? ?? 0.0).toDouble(),
       totalWithdrawn: (map['total_withdrawn'] as num? ?? 0.0).toDouble(),
-      targetAnnualReturnRate: (map['target_annual_return_rate'] as num? ?? 7.0).toDouble(),
+      targetAnnualReturnRate: (map['target_annual_return_rate'] as num? ?? 7.0)
+          .toDouble(),
     );
   }
 

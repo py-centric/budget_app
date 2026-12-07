@@ -23,19 +23,33 @@ import 'package:budget_app/features/budget/presentation/bloc/budget_event.dart';
 import 'package:budget_app/features/budget/presentation/bloc/budget_state.dart';
 
 class MockBudgetRepository extends Mock implements BudgetRepository {}
+
 class MockAddIncome extends Mock implements AddIncome {}
+
 class MockAddExpense extends Mock implements AddExpense {}
+
 class MockCalculateSummary extends Mock implements CalculateSummary {}
+
 class MockDeleteEntry extends Mock implements delete_entry.DeleteEntry {}
+
 class MockUpdateEntry extends Mock implements UpdateEntry {}
-class MockSaveRecurringTransaction extends Mock implements SaveRecurringTransaction {}
+
+class MockSaveRecurringTransaction extends Mock
+    implements SaveRecurringTransaction {}
+
 class MockDuplicateBudget extends Mock implements DuplicateBudget {}
-class MockConfirmPotentialTransaction extends Mock implements ConfirmPotentialTransaction {}
+
+class MockConfirmPotentialTransaction extends Mock
+    implements ConfirmPotentialTransaction {}
 
 class FakeBudgetPeriod extends Fake implements BudgetPeriod {}
+
 class FakeIncomeEntry extends Fake implements IncomeEntry {}
+
 class FakeExpenseEntry extends Fake implements ExpenseEntry {}
+
 class FakeBudget extends Fake implements Budget {}
+
 class FakeRecurringTransaction extends Fake implements RecurringTransaction {}
 
 void main() {
@@ -136,36 +150,42 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits OperationSuccess on success',
         build: () {
-          when(() => mockConfirmPotentialTransaction(
-            incomeId: any(named: 'incomeId'),
-            expenseId: any(named: 'expenseId'),
-          )).thenAnswer((_) async {});
+          when(
+            () => mockConfirmPotentialTransaction(
+              incomeId: any(named: 'incomeId'),
+              expenseId: any(named: 'expenseId'),
+            ),
+          ).thenAnswer((_) async {});
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const ConfirmPotentialTransactionEvent(
-          incomeId: 'income-1',
-        )),
+        act: (bloc) => bloc.add(
+          const ConfirmPotentialTransactionEvent(incomeId: 'income-1'),
+        ),
         expect: () => [isA<OperationSuccess>()],
         verify: (_) {
-          verify(() => mockConfirmPotentialTransaction(
-            incomeId: 'income-1',
-            expenseId: null,
-          )).called(1);
+          verify(
+            () => mockConfirmPotentialTransaction(
+              incomeId: 'income-1',
+              expenseId: null,
+            ),
+          ).called(1);
         },
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on failure',
         build: () {
-          when(() => mockConfirmPotentialTransaction(
-            incomeId: any(named: 'incomeId'),
-            expenseId: any(named: 'expenseId'),
-          )).thenThrow(Exception('Confirm failed'));
+          when(
+            () => mockConfirmPotentialTransaction(
+              incomeId: any(named: 'incomeId'),
+              expenseId: any(named: 'expenseId'),
+            ),
+          ).thenThrow(Exception('Confirm failed'));
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const ConfirmPotentialTransactionEvent(
-          incomeId: 'income-1',
-        )),
+        act: (bloc) => bloc.add(
+          const ConfirmPotentialTransactionEvent(incomeId: 'income-1'),
+        ),
         expect: () => [isA<BudgetError>()],
       );
     });
@@ -174,12 +194,15 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetLoading and SummaryLoaded on success',
         build: () {
-          when(() => mockSaveRecurringTransaction(any()))
-              .thenAnswer((_) async {});
-          when(() => mockCalculateSummary(
-            period: any(named: 'period'),
-            budgetId: any(named: 'budgetId'),
-          )).thenAnswer((_) async => testSummary);
+          when(
+            () => mockSaveRecurringTransaction(any()),
+          ).thenAnswer((_) async {});
+          when(
+            () => mockCalculateSummary(
+              period: any(named: 'period'),
+              budgetId: any(named: 'budgetId'),
+            ),
+          ).thenAnswer((_) async => testSummary);
           return budgetBloc;
         },
         act: (bloc) => bloc.add(SaveRecurringTransactionEvent(testRecurring)),
@@ -189,8 +212,9 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on failure',
         build: () {
-          when(() => mockSaveRecurringTransaction(any()))
-              .thenThrow(Exception('Save failed'));
+          when(
+            () => mockSaveRecurringTransaction(any()),
+          ).thenThrow(Exception('Save failed'));
           return budgetBloc;
         },
         act: (bloc) => bloc.add(SaveRecurringTransactionEvent(testRecurring)),
@@ -202,15 +226,16 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits CategoriesLoaded on success',
         build: () {
-          when(() => mockRepository.getCategories())
-              .thenAnswer((_) async => [
-                const Category(
-                  id: 'cat-1',
-                  name: 'Food',
-                  type: CategoryType.expense,
-                  icon: 'restaurant',
-                ),
-              ]);
+          when(() => mockRepository.getCategories()).thenAnswer(
+            (_) async => [
+              const Category(
+                id: 'cat-1',
+                name: 'Food',
+                type: CategoryType.expense,
+                icon: 'restaurant',
+              ),
+            ],
+          );
           return budgetBloc;
         },
         act: (bloc) => bloc.add(const LoadCategoriesEvent()),
@@ -220,8 +245,9 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on failure',
         build: () {
-          when(() => mockRepository.getCategories())
-              .thenThrow(Exception('DB error'));
+          when(
+            () => mockRepository.getCategories(),
+          ).thenThrow(Exception('DB error'));
           return budgetBloc;
         },
         act: (bloc) => bloc.add(const LoadCategoriesEvent()),
@@ -233,8 +259,9 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits OperationSuccess on success',
         build: () {
-          when(() => mockRepository.deleteBudget(any()))
-              .thenAnswer((_) async {});
+          when(
+            () => mockRepository.deleteBudget(any()),
+          ).thenAnswer((_) async {});
           return budgetBloc;
         },
         act: (bloc) => bloc.add(const DeleteBudgetEvent('budget-1')),
@@ -247,8 +274,9 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on failure',
         build: () {
-          when(() => mockRepository.deleteBudget(any()))
-              .thenThrow(Exception('Delete failed'));
+          when(
+            () => mockRepository.deleteBudget(any()),
+          ).thenThrow(Exception('Delete failed'));
           return budgetBloc;
         },
         act: (bloc) => bloc.add(const DeleteBudgetEvent('budget-1')),
@@ -260,8 +288,7 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits OperationSuccess on success',
         build: () {
-          when(() => mockRepository.clearAllBudgets())
-              .thenAnswer((_) async {});
+          when(() => mockRepository.clearAllBudgets()).thenAnswer((_) async {});
           return budgetBloc;
         },
         act: (bloc) => bloc.add(const ClearAllBudgetsEvent()),
@@ -271,8 +298,9 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on failure',
         build: () {
-          when(() => mockRepository.clearAllBudgets())
-              .thenThrow(Exception('Clear failed'));
+          when(
+            () => mockRepository.clearAllBudgets(),
+          ).thenThrow(Exception('Clear failed'));
           return budgetBloc;
         },
         act: (bloc) => bloc.add(const ClearAllBudgetsEvent()),
@@ -284,8 +312,7 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits OperationSuccess on success',
         build: () {
-          when(() => mockRepository.factoryReset())
-              .thenAnswer((_) async {});
+          when(() => mockRepository.factoryReset()).thenAnswer((_) async {});
           return budgetBloc;
         },
         act: (bloc) => bloc.add(const FactoryResetEvent()),
@@ -295,8 +322,9 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on failure',
         build: () {
-          when(() => mockRepository.factoryReset())
-              .thenThrow(Exception('Reset failed'));
+          when(
+            () => mockRepository.factoryReset(),
+          ).thenThrow(Exception('Reset failed'));
           return budgetBloc;
         },
         act: (bloc) => bloc.add(const FactoryResetEvent()),
@@ -308,17 +336,21 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetConverted on success',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenAnswer((_) async => testBudget);
-          when(() => mockRepository.updateBudget(any()))
-              .thenAnswer((_) async {});
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenAnswer((_) async => testBudget);
+          when(
+            () => mockRepository.updateBudget(any()),
+          ).thenAnswer((_) async {});
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const ConvertBudgetEvent(
-          budgetId: 'budget-1',
-          targetCurrencyCode: 'EUR',
-          exchangeRate: 0.85,
-        )),
+        act: (bloc) => bloc.add(
+          const ConvertBudgetEvent(
+            budgetId: 'budget-1',
+            targetCurrencyCode: 'EUR',
+            exchangeRate: 0.85,
+          ),
+        ),
         expect: () => [
           isA<BudgetConverted>()
               .having((s) => s.budgetId, 'budgetId', 'budget-1')
@@ -330,52 +362,62 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError when exchange rate is zero',
         build: () => budgetBloc,
-        act: (bloc) => bloc.add(const ConvertBudgetEvent(
-          budgetId: 'budget-1',
-          targetCurrencyCode: 'EUR',
-          exchangeRate: 0,
-        )),
+        act: (bloc) => bloc.add(
+          const ConvertBudgetEvent(
+            budgetId: 'budget-1',
+            targetCurrencyCode: 'EUR',
+            exchangeRate: 0,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError when exchange rate is negative',
         build: () => budgetBloc,
-        act: (bloc) => bloc.add(const ConvertBudgetEvent(
-          budgetId: 'budget-1',
-          targetCurrencyCode: 'EUR',
-          exchangeRate: -1,
-        )),
+        act: (bloc) => bloc.add(
+          const ConvertBudgetEvent(
+            budgetId: 'budget-1',
+            targetCurrencyCode: 'EUR',
+            exchangeRate: -1,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError when budget not found',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenAnswer((_) async => null);
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenAnswer((_) async => null);
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const ConvertBudgetEvent(
-          budgetId: 'nonexistent',
-          targetCurrencyCode: 'EUR',
-          exchangeRate: 0.85,
-        )),
+        act: (bloc) => bloc.add(
+          const ConvertBudgetEvent(
+            budgetId: 'nonexistent',
+            targetCurrencyCode: 'EUR',
+            exchangeRate: 0.85,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on repository failure',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenThrow(Exception('DB error'));
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenThrow(Exception('DB error'));
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const ConvertBudgetEvent(
-          budgetId: 'budget-1',
-          targetCurrencyCode: 'EUR',
-          exchangeRate: 0.85,
-        )),
+        act: (bloc) => bloc.add(
+          const ConvertBudgetEvent(
+            budgetId: 'budget-1',
+            targetCurrencyCode: 'EUR',
+            exchangeRate: 0.85,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
     });
@@ -384,80 +426,96 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetConverted on success',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenAnswer((_) async => testBudget);
-          when(() => mockRepository.updateBudget(any()))
-              .thenAnswer((_) async {});
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenAnswer((_) async => testBudget);
+          when(
+            () => mockRepository.updateBudget(any()),
+          ).thenAnswer((_) async {});
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const UpdateExchangeRateEvent(
-          budgetId: 'budget-1',
-          exchangeRate: 0.90,
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateExchangeRateEvent(
+            budgetId: 'budget-1',
+            exchangeRate: 0.90,
+          ),
+        ),
         expect: () => [isA<BudgetConverted>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError when exchange rate is zero',
         build: () => budgetBloc,
-        act: (bloc) => bloc.add(const UpdateExchangeRateEvent(
-          budgetId: 'budget-1',
-          exchangeRate: 0,
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateExchangeRateEvent(budgetId: 'budget-1', exchangeRate: 0),
+        ),
         expect: () => [isA<BudgetError>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError when budget not found',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenAnswer((_) async => null);
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenAnswer((_) async => null);
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const UpdateExchangeRateEvent(
-          budgetId: 'nonexistent',
-          exchangeRate: 0.90,
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateExchangeRateEvent(
+            budgetId: 'nonexistent',
+            exchangeRate: 0.90,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on repository failure',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenThrow(Exception('DB error'));
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenThrow(Exception('DB error'));
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const UpdateExchangeRateEvent(
-          budgetId: 'budget-1',
-          exchangeRate: 0.90,
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateExchangeRateEvent(
+            budgetId: 'budget-1',
+            exchangeRate: 0.90,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'recalculates convertedAmount with existing rate',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenAnswer((_) async => const Budget(
-                    id: 'budget-1',
-                    name: 'Test',
-                    periodMonth: 1,
-                    periodYear: 2024,
-                    exchangeRate: 0.85,
-                    convertedAmount: 4250.0,
-                  ));
-          when(() => mockRepository.updateBudget(any()))
-              .thenAnswer((_) async {});
+          when(() => mockRepository.getBudget(any())).thenAnswer(
+            (_) async => const Budget(
+              id: 'budget-1',
+              name: 'Test',
+              periodMonth: 1,
+              periodYear: 2024,
+              exchangeRate: 0.85,
+              convertedAmount: 4250.0,
+            ),
+          );
+          when(
+            () => mockRepository.updateBudget(any()),
+          ).thenAnswer((_) async {});
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const UpdateExchangeRateEvent(
-          budgetId: 'budget-1',
-          exchangeRate: 0.90,
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateExchangeRateEvent(
+            budgetId: 'budget-1',
+            exchangeRate: 0.90,
+          ),
+        ),
         expect: () => [
-          isA<BudgetConverted>()
-              .having((s) => s.convertedAmount, 'convertedAmount', closeTo(4500, 1)),
+          isA<BudgetConverted>().having(
+            (s) => s.convertedAmount,
+            'convertedAmount',
+            closeTo(4500, 1),
+          ),
         ],
       );
     });
@@ -476,17 +534,21 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits OperationSuccess on success',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenAnswer((_) async => disposableBudget);
-          when(() => mockRepository.updateBudget(any()))
-              .thenAnswer((_) async {});
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenAnswer((_) async => disposableBudget);
+          when(
+            () => mockRepository.updateBudget(any()),
+          ).thenAnswer((_) async {});
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const UpdateDisposableBudgetEvent(
-          budgetId: 'disp-1',
-          targetIncome: 6000.0,
-          sourceDescription: 'Updated',
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateDisposableBudgetEvent(
+            budgetId: 'disp-1',
+            targetIncome: 6000.0,
+            sourceDescription: 'Updated',
+          ),
+        ),
         expect: () => [isA<OperationSuccess>()],
         verify: (_) {
           verify(() => mockRepository.updateBudget(any())).called(1);
@@ -496,42 +558,51 @@ void main() {
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError when budget not found',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenAnswer((_) async => null);
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenAnswer((_) async => null);
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const UpdateDisposableBudgetEvent(
-          budgetId: 'nonexistent',
-          targetIncome: 1000,
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateDisposableBudgetEvent(
+            budgetId: 'nonexistent',
+            targetIncome: 1000,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError when budget is not disposable',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenAnswer((_) async => testBudget);
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenAnswer((_) async => testBudget);
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const UpdateDisposableBudgetEvent(
-          budgetId: 'budget-1',
-          targetIncome: 1000,
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateDisposableBudgetEvent(
+            budgetId: 'budget-1',
+            targetIncome: 1000,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
 
       blocTest<BudgetBloc, BudgetState>(
         'emits BudgetError on repository failure',
         build: () {
-          when(() => mockRepository.getBudget(any()))
-              .thenThrow(Exception('DB error'));
+          when(
+            () => mockRepository.getBudget(any()),
+          ).thenThrow(Exception('DB error'));
           return budgetBloc;
         },
-        act: (bloc) => bloc.add(const UpdateDisposableBudgetEvent(
-          budgetId: 'disp-1',
-          targetIncome: 1000,
-        )),
+        act: (bloc) => bloc.add(
+          const UpdateDisposableBudgetEvent(
+            budgetId: 'disp-1',
+            targetIncome: 1000,
+          ),
+        ),
         expect: () => [isA<BudgetError>()],
       );
     });

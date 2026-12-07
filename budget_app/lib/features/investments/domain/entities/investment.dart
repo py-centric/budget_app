@@ -19,7 +19,8 @@ class Investment extends Equatable {
 
   double get totalCost => shares * avgCost;
   double get totalValue => shares * currentPrice;
-  double get roi => totalCost > 0 ? ((totalValue - totalCost) / totalCost * 100) : 0;
+  double get roi =>
+      totalCost > 0 ? ((totalValue - totalCost) / totalCost * 100) : 0;
   double get gainLoss => totalValue - totalCost;
 
   factory Investment.fromMap(Map<String, dynamic> map) {

@@ -9,7 +9,10 @@ abstract class AttachmentsEvent extends Equatable {
 class LoadAttachmentsEvent extends AttachmentsEvent {
   final String transactionId;
   final String transactionType;
-  const LoadAttachmentsEvent({required this.transactionId, required this.transactionType});
+  const LoadAttachmentsEvent({
+    required this.transactionId,
+    required this.transactionType,
+  });
   @override
   List<Object?> get props => [transactionId, transactionType];
 }
@@ -30,7 +33,14 @@ class AddAttachmentEvent extends AttachmentsEvent {
     this.mimeType,
   });
   @override
-  List<Object?> get props => [transactionId, transactionType, filePath, fileName, fileSize, mimeType];
+  List<Object?> get props => [
+    transactionId,
+    transactionType,
+    filePath,
+    fileName,
+    fileSize,
+    mimeType,
+  ];
 }
 
 class DeleteAttachmentEvent extends AttachmentsEvent {

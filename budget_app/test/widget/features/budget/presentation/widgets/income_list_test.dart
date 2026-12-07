@@ -74,15 +74,16 @@ void main() {
     });
 
     testWidgets('renders with disposable budget badge', (tester) async {
-      await tester.pumpWidget(buildIncomeList(
-        entries: testIncomes,
-        disposableBudgetIds: {'b1'},
-      ));
+      await tester.pumpWidget(
+        buildIncomeList(entries: testIncomes, disposableBudgetIds: {'b1'}),
+      );
 
       expect(find.byIcon(Icons.all_inbox), findsWidgets);
     });
 
-    testWidgets('renders without disposable badge when no ids provided', (tester) async {
+    testWidgets('renders without disposable badge when no ids provided', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildIncomeList(entries: testIncomes));
 
       expect(find.byIcon(Icons.all_inbox), findsNothing);

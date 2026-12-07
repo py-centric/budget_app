@@ -4,7 +4,7 @@
 - **Workspace Root**: `/home/v/Projects/budget_app`
 - **Application Directory**: `/home/v/Projects/budget_app/budget_app`
 - **Core Architecture**: Clean Architecture (Presentation [BLoC + Material Design 3] -> Domain [Entities + Use Cases] -> Data [Repositories + DAOs + SQLite / HydratedBloc])
-- **Database Architecture**: SQLite v28 orchestrated by `LocalDatabase` facade delegating to domain-specific Data Access Objects (DAOs) under `lib/core/database/daos/` with centralized `DatabaseSchema` (DDL) and `DatabaseMigrations` (v1 -> v28).
+- **Database Architecture**: SQLite v30 orchestrated by `LocalDatabase` facade delegating to 24 domain-specific Data Access Objects (DAOs) under `lib/core/database/daos/` with centralized `DatabaseSchema` (DDL) and `DatabaseMigrations` (v1 -> v30, integer minor units `*_cents` for v30 tables).
 - **Task Runner**: `Taskfile.yml` using `go-task` with `mvdan/sh` supporting `task lint`, `task test`, `task test:coverage`, `task analyze`, `task dev`, `task docs`.
 - **Documentation**: Sphinx with `myst_parser` and `sphinxcontrib.mermaid`, PyCentric copyright attribution, and inline Mermaid diagrams.
 
@@ -15,7 +15,7 @@
 | 2 | Sphinx Documentation & Mermaid Integration | Sphinx `docs/conf.py` update with `sphinxcontrib.mermaid` and PyCentric copyright | M1 | ORIGINAL_REQUEST §R6 |
 | 3 | Mermaid Architecture Diagrams | Inline Mermaid diagrams for DAO layout, BLoC state orchestration, Schema v28 ER | M1 | ORIGINAL_REQUEST §R6 |
 | 4 | Zero Static Analysis Issues | Resolve all 116 `flutter analyze` issues (consts, underscores, braces, deprecated members) | M2 | ORIGINAL_REQUEST §R1 |
-| 5 | Typography Dash Normalization | Eliminate all em-dashes (`—`) and en-dashes (`–`) across repository | M2 | ORIGINAL_REQUEST §R1 |
+| 5 | Typography Dash Normalization | Eliminate all em-dashes (` -- `) and en-dashes (`-`) across repository | M2 | ORIGINAL_REQUEST §R1 |
 | 6 | Database Schema & Migration Extraction | Extract DDL and 28 migration steps into dedicated files under 400 lines each | M3 | ORIGINAL_REQUEST §R2 |
 | 7 | Modular DAO Decomposition | Decompose `LocalDatabase` into 15 focused DAOs (<400 lines each) and facade | M3 | ORIGINAL_REQUEST §R2 |
 | 8 | High Contrast Theme Mode (WCAG 2.1 AA) | Implement high contrast theme with >=4.5:1 text and >=3:1 UI contrast tokens | M4 | ORIGINAL_REQUEST §R3 |

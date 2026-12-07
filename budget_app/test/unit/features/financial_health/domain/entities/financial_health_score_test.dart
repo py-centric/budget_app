@@ -20,11 +20,18 @@ void main() {
 
     test('props are correct', () {
       expect(score.props, [
-        20.0, HealthMetricType.good,
-        15.0, HealthMetricType.excellent,
-        6.0, HealthMetricType.good,
-        82, HealthMetricType.good,
-        100000, 80000, 25000, 20000,
+        20.0,
+        HealthMetricType.good,
+        15.0,
+        HealthMetricType.excellent,
+        6.0,
+        HealthMetricType.good,
+        82,
+        HealthMetricType.good,
+        100000,
+        80000,
+        25000,
+        20000,
       ]);
     });
 

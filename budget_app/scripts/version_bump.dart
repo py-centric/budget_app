@@ -8,7 +8,8 @@ void main(List<String> args) async {
   final bumpArg = args.where((a) => !a.startsWith('--')).firstOrNull;
   String bumpType;
 
-  if (bumpArg != null && ['patch', 'minor', 'major'].contains(bumpArg.toLowerCase())) {
+  if (bumpArg != null &&
+      ['patch', 'minor', 'major'].contains(bumpArg.toLowerCase())) {
     bumpType = bumpArg.toLowerCase();
   } else {
     bumpType = _detectBumpType();
@@ -28,7 +29,10 @@ void main(List<String> args) async {
   }
 
   var content = pubspecFile.readAsStringSync();
-  final versionRegex = RegExp(r'^version:\s*(\d+)\.(\d+)\.(\d+)\+(\d+)$', multiLine: true);
+  final versionRegex = RegExp(
+    r'^version:\s*(\d+)\.(\d+)\.(\d+)\+(\d+)$',
+    multiLine: true,
+  );
   final match = versionRegex.firstMatch(content);
 
   if (match == null) {
@@ -55,7 +59,8 @@ void main(List<String> args) async {
   }
   build++;
 
-  final oldVersion = '${match.group(1)}.${match.group(2)}.${match.group(3)}+${match.group(4)}';
+  final oldVersion =
+      '${match.group(1)}.${match.group(2)}.${match.group(3)}+${match.group(4)}';
   final newVersion = '$major.$minor.$patch+$build';
 
   if (dryRun) {
@@ -73,18 +78,20 @@ void main(List<String> args) async {
 }
 
 String _detectBumpType() {
-  final result = Process.runSync(
-    'git',
-    ['log', '--format=%s', '--no-merges'],
-    runInShell: true,
-  );
+  final result = Process.runSync('git', [
+    'log',
+    '--format=%s',
+    '--no-merges',
+  ], runInShell: true);
 
   if (result.exitCode != 0) {
     print('Warning: git log failed. Defaulting to patch bump.');
     return 'patch';
   }
 
-  final commits = (result.stdout as String).split('\n').where((l) => l.trim().isNotEmpty);
+  final commits = (result.stdout as String)
+      .split('\n')
+      .where((l) => l.trim().isNotEmpty);
 
   var hasBreaking = false;
   var hasFeat = false;

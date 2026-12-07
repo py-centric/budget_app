@@ -53,6 +53,7 @@ dart run scripts/version_bump.dart [patch|minor|major] [--dry-run]
 Dart 3.x (Flutter 3.x): Follow standard conventions
 
 ## Recent Changes
+- 041-aistudio-prototype-integration: Integrated offline-first AI Studio prototype features natively into Flutter (SQLite v30 with integer cents, 8 new DAOs, 12 new FeatureFlags, Cash Flow Forecast, Budget Alerts, Milestones, Recurring Bills, Offline Auto-Categorizer, Physical Assets & Depreciation, Dividends, Portfolio Rebalancer, Payroll & Payslips, Inventory/Invoice Pipeline/BI Deck, Xero & Audit Exports, W3C tokens, M3 5-seed palettes, resizable DashboardConfig, en/es localization)
 - 036-feature-flagging-editions: Added Dart 3.x + flutter_bloc, hydrated_bloc for Personal, Business, and Combined release targets
 - 035-budget-categories-savings: Added Dart 3.x + flutter_bloc, sqflite, flutter_local_notifications, table_calendar
 - 033-currency-search: Added Dart 3.x + Flutter (existing), Material Design 3

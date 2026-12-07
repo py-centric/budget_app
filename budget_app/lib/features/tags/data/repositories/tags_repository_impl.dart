@@ -43,7 +43,10 @@ class TagsRepositoryImpl implements TagsRepository {
   }
 
   @override
-  Future<List<String>> getTagIdsForTransaction(String transactionId, String transactionType) async {
+  Future<List<String>> getTagIdsForTransaction(
+    String transactionId,
+    String transactionType,
+  ) async {
     final db = await _localDatabase.database;
     final maps = await db.query(
       'transaction_tags',
@@ -55,7 +58,11 @@ class TagsRepositoryImpl implements TagsRepository {
   }
 
   @override
-  Future<void> tagTransaction(String transactionId, String transactionType, String tagId) async {
+  Future<void> tagTransaction(
+    String transactionId,
+    String transactionType,
+    String tagId,
+  ) async {
     final db = await _localDatabase.database;
     await db.insert('transaction_tags', {
       'transaction_id': transactionId,
@@ -65,7 +72,11 @@ class TagsRepositoryImpl implements TagsRepository {
   }
 
   @override
-  Future<void> untagTransaction(String transactionId, String transactionType, String tagId) async {
+  Future<void> untagTransaction(
+    String transactionId,
+    String transactionType,
+    String tagId,
+  ) async {
     final db = await _localDatabase.database;
     await db.delete(
       'transaction_tags',
@@ -77,7 +88,8 @@ class TagsRepositoryImpl implements TagsRepository {
   @override
   Future<List<Map<String, dynamic>>> getTransactionsByTag(String tagId) async {
     final db = await _localDatabase.database;
-    return await db.rawQuery('''
+    return await db.rawQuery(
+      '''
       SELECT tt.*, 
              CASE tt.transaction_type 
                WHEN 'expense' THEN e.description
@@ -96,6 +108,8 @@ class TagsRepositoryImpl implements TagsRepository {
       LEFT JOIN income_entries i ON tt.transaction_id = i.id AND tt.transaction_type = 'income'
       WHERE tt.tag_id = ?
       ORDER BY date DESC
-    ''', [tagId]);
+    ''',
+      [tagId],
+    );
   }
 }

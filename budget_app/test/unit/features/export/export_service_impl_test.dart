@@ -38,23 +38,15 @@ void main() {
       );
     });
 
-    test(
-      'generateCsv returns file path',
-      () async {
-        // This test requires path_provider which isn't available in unit tests without mocking
-        // Skipping for now - can be tested via integration tests
-      },
-      skip: 'Requires path_provider plugin - tested via integration tests',
-    );
+    test('generateCsv returns file path', () async {
+      // This test requires path_provider which isn't available in unit tests without mocking
+      // Skipping for now - can be tested via integration tests
+    }, skip: 'Requires path_provider plugin - tested via integration tests');
 
-    test(
-      'generateCsv creates valid CSV content',
-      () async {
-        // This test requires path_provider which isn't available in unit tests without mocking
-        // Skipping for now - can be tested via integration tests
-      },
-      skip: 'Requires path_provider plugin - tested via integration tests',
-    );
+    test('generateCsv creates valid CSV content', () async {
+      // This test requires path_provider which isn't available in unit tests without mocking
+      // Skipping for now - can be tested via integration tests
+    }, skip: 'Requires path_provider plugin - tested via integration tests');
   });
 
   group('ExportServiceImpl getTransactions', () {

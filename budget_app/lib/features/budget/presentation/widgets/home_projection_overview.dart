@@ -5,6 +5,7 @@ import '../bloc/projection_bloc.dart';
 import '../bloc/projection_event.dart';
 import '../bloc/projection_state.dart';
 import '../pages/projection_page.dart';
+import '../../../../core/theme/domain_colors.dart';
 import '../../../../core/utils/chart_color_utils.dart';
 
 class HomeProjectionOverview extends StatefulWidget {
@@ -40,11 +41,12 @@ class _HomeProjectionOverviewState extends State<HomeProjectionOverview> {
         }
 
         if (state is ProjectionLoaded) {
-          // Find index of current horizon
           int currentPage = _horizons.indexOf(
             state.settings.defaultProjectionHorizon,
           );
           if (currentPage == -1) currentPage = 0;
+          final theme = Theme.of(context);
+          final cs = theme.colorScheme;
 
           return GestureDetector(
             onTap: () {
@@ -54,8 +56,14 @@ class _HomeProjectionOverviewState extends State<HomeProjectionOverview> {
               );
             },
             child: Card(
-              elevation: 4,
-              margin: const EdgeInsets.all(16),
+              elevation: 0,
+              margin: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: cs.outlineVariant.withValues(alpha: 0.55),
+                ),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -64,17 +72,35 @@ class _HomeProjectionOverviewState extends State<HomeProjectionOverview> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Projection Overview',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: cs.primaryContainer,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                Icons.insights_rounded,
+                                size: 18,
+                                color: cs.onPrimaryContainer,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              'Projection Overview',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                         const Icon(Icons.chevron_right),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     SizedBox(
-                      height: 150,
+                      height: 140,
                       child: PageView.builder(
                         controller: PageController(initialPage: currentPage),
                         onPageChanged: (index) {
@@ -86,9 +112,22 @@ class _HomeProjectionOverviewState extends State<HomeProjectionOverview> {
                         itemBuilder: (context, index) {
                           return Column(
                             children: [
-                              Text(
-                                _getHorizonLabel(_horizons[index]),
-                                style: Theme.of(context).textTheme.bodySmall,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: cs.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  _getHorizonLabel(_horizons[index]),
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
                               const SizedBox(height: 8),
                               Expanded(child: _buildMiniChart(context, state)),
@@ -103,14 +142,14 @@ class _HomeProjectionOverviewState extends State<HomeProjectionOverview> {
                       children: List.generate(
                         _horizons.length,
                         (index) => Container(
-                          width: 8,
+                          width: currentPage == index ? 18 : 8,
                           height: 8,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.circular(4),
                             color: currentPage == index
-                                ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).colorScheme.outlineVariant,
+                                ? cs.primary
+                                : cs.outlineVariant,
                           ),
                         ),
                       ),
@@ -182,8 +221,8 @@ class _HomeProjectionOverviewState extends State<HomeProjectionOverview> {
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
               colors: ChartColorUtils.getSharpGradientColors(
-                positiveColor: Colors.green,
-                negativeColor: Colors.red,
+                positiveColor: DomainColors.of(context).incomeColor,
+                negativeColor: DomainColors.of(context).expenseColor,
                 minY: minBalance,
                 maxY: maxBalance,
               ),
@@ -194,7 +233,9 @@ class _HomeProjectionOverviewState extends State<HomeProjectionOverview> {
             ),
             belowBarData: BarAreaData(
               show: true,
-              color: Colors.green.withValues(alpha: 0.1),
+              color: DomainColors.of(context).incomeColor.withValues(
+                alpha: 0.1,
+              ),
               applyCutOffY: true,
               cutOffY: 0,
             ),

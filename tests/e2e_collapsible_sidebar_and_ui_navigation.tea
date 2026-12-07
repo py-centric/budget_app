@@ -1,0 +1,29 @@
+# Tea E2E Test Suite: Collapsible Sidebar, Loans SQLite Schema & Full-Path Traversal
+# Validates the 4-tier AdaptiveWorkspaceShell, collapsible desktop sidebar
+# (296px expanded drawer <-> 72px CollapsedSidebarRail), sub-page BackButton
+# guarantees across all 47 feature pages, 37 SQLite tables (including loans
+# and loan_payments), and full-path repository/page traversal.
+
+# Step 1: Verify zero static analysis warnings or errors across all modules
+Run command "flutter analyze --fatal-infos" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 2: Verify AdaptiveWorkspaceShell collapsible sidebar (296px <-> 72px) and BackButton on sub-pages
+Run command "flutter test --no-pub test/widget/shared/pycentric_footer_widget_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 3: Verify NavigationDrawerWidget collapse callback and disposable budget actions
+Run command "flutter test --no-pub test/widget/budget/navigation_drawer_widget_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 4: Verify HomeProjectionOverview KPI bento cards and tabular figures
+Run command "flutter test --no-pub test/widget/features/budget/presentation/widgets/home_projection_overview_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 5: Verify SettingsPage and AccountsOverviewPage inside AdaptiveWorkspaceShell
+Run command "flutter test --no-pub test/widget/features/settings/settings_page_test.dart test/widget/features/accounts/accounts_overview_page_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0
+
+# Step 6: Verify all 37 SQLite tables (loans + loan_payments), v1-v29 migrations, DAOs, and full-path traversal
+Run command "flutter test --no-pub test/unit/core/database/database_schema_test.dart test/unit/core/database/database_migrations_test.dart test/unit/core/database/daos_test.dart test/integration/all_pages_traversal_test.dart" on Budget App CLI & SQLite Runner
+Assert exit_code is 0

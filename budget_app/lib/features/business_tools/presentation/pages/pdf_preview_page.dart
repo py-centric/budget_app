@@ -4,6 +4,7 @@ import '../../domain/entities/invoice.dart';
 import '../../domain/entities/invoice_item.dart';
 import '../../domain/entities/company_profile.dart';
 import '../../domain/usecases/generate_invoice_pdf.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class PdfPreviewPage extends StatelessWidget {
@@ -22,7 +23,8 @@ class PdfPreviewPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final generatePdf = GenerateInvoicePdf();
 
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(title: Text('Invoice Preview - ${invoice.invoiceNumber}')),
       body: Column(
         children: [

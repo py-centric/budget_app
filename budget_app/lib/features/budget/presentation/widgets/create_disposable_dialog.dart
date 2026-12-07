@@ -22,8 +22,18 @@ class _CreateDisposableDialogState extends State<CreateDisposableDialog> {
   String? _selectedIncomeId;
 
   static const _monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   @override
@@ -95,7 +105,9 @@ class _CreateDisposableDialogState extends State<CreateDisposableDialog> {
                 ),
                 keyboardType: TextInputType.number,
                 validator: (value) {
-                  if (value == null || value.isEmpty) return 'Enter target income';
+                  if (value == null || value.isEmpty) {
+                    return 'Enter target income';
+                  }
                   final amount = double.tryParse(value);
                   if (amount == null || amount <= 0) {
                     return 'Must be a positive number';
@@ -148,7 +160,9 @@ class _CreateDisposableDialogState extends State<CreateDisposableDialog> {
                         if (year != null) _selectedYear = year;
                       },
                       validator: (value) {
-                        if (value == null || value.isEmpty) return 'Enter a year';
+                        if (value == null || value.isEmpty) {
+                          return 'Enter a year';
+                        }
                         final year = int.tryParse(value);
                         if (year == null || year <= 2000 || year > 2100) {
                           return 'Year must be between 2001 and 2100';
@@ -181,7 +195,9 @@ class _CreateDisposableDialogState extends State<CreateDisposableDialog> {
                       }
                       return DropdownButtonFormField<String>(
                         initialValue: _selectedIncomeId,
-                        decoration: const InputDecoration(labelText: 'Select Income'),
+                        decoration: const InputDecoration(
+                          labelText: 'Select Income',
+                        ),
                         items: state.incomes.map((income) {
                           return DropdownMenuItem<String>(
                             value: income.id,
@@ -217,10 +233,7 @@ class _CreateDisposableDialogState extends State<CreateDisposableDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        ElevatedButton(
-          onPressed: _onCreate,
-          child: const Text('Create'),
-        ),
+        ElevatedButton(onPressed: _onCreate, child: const Text('Create')),
       ],
     );
   }

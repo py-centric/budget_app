@@ -30,6 +30,10 @@ class NetWorthDao extends BaseDao {
 
   Future<void> deleteSnapshot(String id) async {
     final database = await db;
-    await database.delete('net_worth_snapshots', where: 'id = ?', whereArgs: [id]);
+    await database.delete(
+      'net_worth_snapshots',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

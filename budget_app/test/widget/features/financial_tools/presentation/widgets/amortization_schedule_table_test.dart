@@ -5,9 +5,24 @@ import 'package:budget_app/features/financial_tools/domain/entities/amortization
 
 void main() {
   final schedule = [
-    const AmortizationPoint(month: 1, principalPaid: 800, interestPaid: 200, remainingBalance: 9200),
-    const AmortizationPoint(month: 2, principalPaid: 810, interestPaid: 190, remainingBalance: 8390),
-    const AmortizationPoint(month: 3, principalPaid: 820, interestPaid: 180, remainingBalance: 7570),
+    const AmortizationPoint(
+      month: 1,
+      principalPaid: 800,
+      interestPaid: 200,
+      remainingBalance: 9200,
+    ),
+    const AmortizationPoint(
+      month: 2,
+      principalPaid: 810,
+      interestPaid: 190,
+      remainingBalance: 8390,
+    ),
+    const AmortizationPoint(
+      month: 3,
+      principalPaid: 820,
+      interestPaid: 180,
+      remainingBalance: 7570,
+    ),
   ];
 
   Widget buildTable({List<AmortizationPoint>? data, String currency = 'USD'}) {

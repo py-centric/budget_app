@@ -15,7 +15,9 @@ class SavingsStreak extends Equatable {
     return SavingsStreak(
       currentStreak: map['current_streak'] as int? ?? 0,
       longestStreak: map['longest_streak'] as int? ?? 0,
-      lastSavingsDate: map['last_savings_date'] != null ? DateTime.parse(map['last_savings_date'] as String) : null,
+      lastSavingsDate: map['last_savings_date'] != null
+          ? DateTime.parse(map['last_savings_date'] as String)
+          : null,
     );
   }
 

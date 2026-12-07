@@ -42,8 +42,12 @@ void main() {
 
       final result = await useCase.call();
 
-      expect(result.first.year, 2026);
-      expect(result.first.month, greaterThanOrEqualTo(result[1].month));
+      expect(result.length, greaterThanOrEqualTo(2));
+      for (var i = 0; i < result.length - 1; i++) {
+        final current = result[i].year * 12 + result[i].month;
+        final next = result[i + 1].year * 12 + result[i + 1].month;
+        expect(current, greaterThan(next));
+      }
     });
 
     test('should not duplicate current period if already exists', () async {

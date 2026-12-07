@@ -17,8 +17,11 @@ class SavingsAccountCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final formatter = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
-    final goalProgress = savingsAccount.targetGoalAmount != null && savingsAccount.targetGoalAmount! > 0
-        ? (savingsAccount.account.balance / savingsAccount.targetGoalAmount!).clamp(0.0, 1.0)
+    final goalProgress =
+        savingsAccount.targetGoalAmount != null &&
+            savingsAccount.targetGoalAmount! > 0
+        ? (savingsAccount.account.balance / savingsAccount.targetGoalAmount!)
+              .clamp(0.0, 1.0)
         : null;
 
     return Card(
@@ -31,13 +34,17 @@ class SavingsAccountCard extends StatelessWidget {
         ),
         title: Text(
           savingsAccount.account.name,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 4),
-            Text('APY: ${savingsAccount.interestRateApy.toStringAsFixed(2)}% (${savingsAccount.compoundingFrequency.name})'),
+            Text(
+              'APY: ${savingsAccount.interestRateApy.toStringAsFixed(2)}% (${savingsAccount.compoundingFrequency.name})',
+            ),
             if (goalProgress != null) ...[
               const SizedBox(height: 6),
               LinearProgressIndicator(

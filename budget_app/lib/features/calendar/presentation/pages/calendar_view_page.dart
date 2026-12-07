@@ -7,6 +7,7 @@ import 'package:budget_app/features/settings/presentation/bloc/settings_bloc.dar
 import '../bloc/calendar_bloc.dart';
 import '../bloc/calendar_event.dart';
 import '../bloc/calendar_state.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class CalendarViewPage extends StatefulWidget {
@@ -35,7 +36,8 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 0,
       appBar: AppBar(title: const Text('Calendar View'), centerTitle: true),
       body: BlocBuilder<CalendarBloc, CalendarState>(
         builder: (context, state) {
@@ -48,7 +50,11 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline, size: 64, color: Theme.of(context).colorScheme.outline),
+                  Icon(
+                    Icons.error_outline,
+                    size: 64,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'Error loading calendar',
@@ -114,6 +120,24 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
     );
   }
 
+  Widget _buildSummaryMetric(ThemeData theme, String label, String value) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+        ),
+        Text(
+          value,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildMonthSummary(BuildContext context, CalendarLoaded state) {
     final theme = Theme.of(context);
     final isPositive = state.monthEndBalance >= state.monthStartBalance;
@@ -122,15 +146,16 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
         .state
         .settings
         .currencyCode;
+    final baseColor = isPositive
+        ? theme.colorScheme.primary
+        : theme.colorScheme.error;
 
     return Container(
       margin: const EdgeInsets.all(AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: isPositive
-              ? [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.7)]
-              : [theme.colorScheme.error, theme.colorScheme.error.withValues(alpha: 0.7)],
+          colors: [baseColor, baseColor.withValues(alpha: 0.7)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -139,58 +164,28 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Column(
-            children: [
-              Text(
-                'Start Balance',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: Colors.white70,
-                ),
-              ),
-              Text(
-                CurrencyFormatter.format(state.monthStartBalance, currencyCode: currencyCode),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+          _buildSummaryMetric(
+            theme,
+            'Start Balance',
+            CurrencyFormatter.format(
+              state.monthStartBalance,
+              currencyCode: currencyCode,
+            ),
           ),
           Container(width: 1, height: 40, color: Colors.white30),
-          Column(
-            children: [
-              Text(
-                'End Balance',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: Colors.white70,
-                ),
-              ),
-              Text(
-                CurrencyFormatter.format(state.monthEndBalance, currencyCode: currencyCode),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+          _buildSummaryMetric(
+            theme,
+            'End Balance',
+            CurrencyFormatter.format(
+              state.monthEndBalance,
+              currencyCode: currencyCode,
+            ),
           ),
           Container(width: 1, height: 40, color: Colors.white30),
-          Column(
-            children: [
-              Text(
-                'Change',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: Colors.white70,
-                ),
-              ),
-              Text(
-                '${isPositive ? '+' : ''}${CurrencyFormatter.format(state.monthEndBalance - state.monthStartBalance, currencyCode: currencyCode)}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+          _buildSummaryMetric(
+            theme,
+            'Change',
+            '${isPositive ? '+' : ''}${CurrencyFormatter.format(state.monthEndBalance - state.monthStartBalance, currencyCode: currencyCode)}',
           ),
         ],
       ),
@@ -204,10 +199,9 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
       focusedDay: _focusedDay,
       selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
       calendarFormat: _calendarFormat,
-      eventLoader: (day) {
-        final normalizedDay = DateTime(day.year, day.month, day.day);
-        return state.transactionsByDate[normalizedDay] ?? [];
-      },
+      eventLoader: (day) =>
+          state.transactionsByDate[DateTime(day.year, day.month, day.day)] ??
+          [],
       onDaySelected: (selectedDay, focusedDay) {
         setState(() {
           _selectedDay = selectedDay;
@@ -215,11 +209,7 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
         });
         context.read<CalendarBloc>().add(SelectCalendarDay(selectedDay));
       },
-      onFormatChanged: (format) {
-        setState(() {
-          _calendarFormat = format;
-        });
-      },
+      onFormatChanged: (format) => setState(() => _calendarFormat = format),
       onPageChanged: (focusedDay) {
         _focusedDay = focusedDay;
         _loadMonth(focusedDay.year, focusedDay.month);
@@ -251,7 +241,6 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
         markerBuilder: (context, day, events) {
           if (events.isEmpty) return null;
           final markerTheme = Theme.of(context);
-
           final normalizedDay = DateTime(day.year, day.month, day.day);
           final runningBalance = state.runningBalances[normalizedDay];
 
@@ -265,24 +254,24 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
                     width: 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: runningBalance >= 0 ? markerTheme.colorScheme.primary : markerTheme.colorScheme.error,
+                      color: runningBalance >= 0
+                          ? markerTheme.colorScheme.primary
+                          : markerTheme.colorScheme.error,
                       shape: BoxShape.circle,
                     ),
                   ),
-                if (events.isNotEmpty) ...[
-                  const SizedBox(width: 2),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      '${events.length}',
-                      style: const TextStyle(fontSize: 10),
-                    ),
+                const SizedBox(width: 2),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    color: markerTheme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                ],
+                  child: Text(
+                    '${events.length}',
+                    style: const TextStyle(fontSize: 10),
+                  ),
+                ),
               ],
             ),
           );
@@ -293,11 +282,7 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
 
   Widget _buildDayDetail(BuildContext context, CalendarLoaded state) {
     final theme = Theme.of(context);
-    final currencyCode = context
-        .read<SettingsBloc>()
-        .state
-        .settings
-        .currencyCode;
+    final currencyCode = context.read<SettingsBloc>().state.settings.currencyCode;
     final normalizedSelectedDay = DateTime(
       _selectedDay!.year,
       _selectedDay!.month,
@@ -321,19 +306,13 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
               children: [
                 Text(
                   '${_selectedDay!.day}/${_selectedDay!.month}/${_selectedDay!.year}',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (runningBalance != null)
                   Row(
                     children: [
-                      Icon(
-                        Icons.play_arrow,
-                        size: 16,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      Icon(Icons.play_arrow, size: 16, color: theme.colorScheme.onSurfaceVariant),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
                         'Running: ${CurrencyFormatter.format(runningBalance, currencyCode: currencyCode)}',
@@ -345,9 +324,7 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
                   Row(
                     children: [
                       Icon(
-                        endBalance >= 0
-                            ? Icons.arrow_upward
-                            : Icons.arrow_downward,
+                        endBalance >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
                         size: 16,
                         color: endBalance >= 0 ? theme.colorScheme.primary : theme.colorScheme.error,
                       ),
@@ -370,11 +347,7 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.event_available,
-                          size: 48,
-                          color: theme.colorScheme.outline,
-                        ),
+                        Icon(Icons.event_available, size: 48, color: theme.colorScheme.outline),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           'No transactions',
@@ -389,27 +362,19 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
                     itemCount: transactions.length,
                     itemBuilder: (context, index) {
                       final transaction = transactions[index];
+                      final color = transaction.isExpense
+                          ? theme.colorScheme.error
+                          : theme.colorScheme.primary;
                       return ListTile(
                         leading: Icon(
-                          transaction.isExpense
-                              ? Icons.arrow_downward
-                              : Icons.arrow_upward,
-                          color: transaction.isExpense
-                              ? theme.colorScheme.error
-                              : theme.colorScheme.primary,
+                          transaction.isExpense ? Icons.arrow_downward : Icons.arrow_upward,
+                          color: color,
                         ),
                         title: Text(transaction.description),
-                        subtitle: Text(
-                          transaction.categoryName ?? 'Uncategorized',
-                        ),
+                        subtitle: Text(transaction.categoryName ?? 'Uncategorized'),
                         trailing: Text(
                           '${transaction.isExpense ? '-' : '+'}${CurrencyFormatter.format(transaction.amount, currencyCode: currencyCode)}',
-                          style: TextStyle(
-                            color: transaction.isExpense
-                                ? theme.colorScheme.error
-                                : theme.colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(color: color, fontWeight: FontWeight.bold),
                         ),
                       );
                     },

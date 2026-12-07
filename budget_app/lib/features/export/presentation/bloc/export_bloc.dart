@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../domain/entities/export_format.dart';
 import '../../domain/services/export_service.dart';
 import 'export_event.dart';
 import 'export_state.dart';
@@ -78,7 +79,25 @@ class ExportBloc extends Bloc<ExportEvent, ExportState> {
       );
 
       String filePath;
-      filePath = await _exportService.generateCsv(transactions);
+      switch (state.configuration!.format) {
+        case ExportFormat.csv:
+          filePath = await _exportService.generateCsv(transactions);
+          break;
+        case ExportFormat.pdf:
+          filePath = await _exportService.generatePdf(
+            transactions,
+            summary,
+            state.configuration!,
+          );
+          break;
+        case ExportFormat.excel:
+          filePath = await _exportService.generateExcel(
+            transactions,
+            summary,
+            state.configuration!,
+          );
+          break;
+      }
 
       emit(state.copyWith(status: ExportStatus.success, filePath: filePath));
     } catch (e) {

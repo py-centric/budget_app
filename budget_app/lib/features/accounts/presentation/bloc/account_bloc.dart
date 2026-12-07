@@ -24,7 +24,8 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     final accounts = await _accountRepository.getAllAccounts();
     final loanAccounts = await _accountRepository.getLoanAccounts();
     final savingsAccounts = await _accountRepository.getSavingsAccounts();
-    final investmentPortfolios = await _accountRepository.getInvestmentPortfolios();
+    final investmentPortfolios = await _accountRepository
+        .getInvestmentPortfolios();
     final totalBalance = await _accountRepository.getTotalBalance();
 
     final netWorthSummary = CalculateNetWorth.calculate(
@@ -120,7 +121,12 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
         event.toAccountId,
       );
       final loadedState = await _fetchAccountLoadedState();
-      emit(TransferSuccess(accounts: loadedState.accounts, totalBalance: loadedState.totalBalance));
+      emit(
+        TransferSuccess(
+          accounts: loadedState.accounts,
+          totalBalance: loadedState.totalBalance,
+        ),
+      );
     } catch (e) {
       emit(AccountError(e.toString()));
     }
@@ -179,7 +185,10 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
         final loanIndex = loans.indexWhere((l) => l.account.id == tx.accountId);
         if (loanIndex != -1) {
           final loan = loans[loanIndex];
-          final newPrincipal = (loan.currentPrincipal - tx.amount).clamp(0.0, double.infinity);
+          final newPrincipal = (loan.currentPrincipal - tx.amount).clamp(
+            0.0,
+            double.infinity,
+          );
           final updatedLoan = loan.copyWith(
             currentPrincipal: newPrincipal,
             isPaidOff: newPrincipal == 0.0,
@@ -190,9 +199,12 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
           );
           await _accountRepository.updateLoanAccount(updatedLoan);
         }
-      } else if (tx.type == AccountTransactionType.contribution || tx.type == AccountTransactionType.deposit) {
+      } else if (tx.type == AccountTransactionType.contribution ||
+          tx.type == AccountTransactionType.deposit) {
         final savings = await _accountRepository.getSavingsAccounts();
-        final savingsIndex = savings.indexWhere((s) => s.account.id == tx.accountId);
+        final savingsIndex = savings.indexWhere(
+          (s) => s.account.id == tx.accountId,
+        );
         if (savingsIndex != -1) {
           final sav = savings[savingsIndex];
           final newBalance = sav.account.balance + tx.amount;

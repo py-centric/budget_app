@@ -52,13 +52,20 @@ class MockBudgetRepository implements BudgetRepository {
   Future<List<IncomeEntry>> getIncomeForPeriod(BudgetPeriod period) async => [];
 
   @override
-  Future<List<ExpenseEntry>> getExpensesForPeriod(BudgetPeriod period) async => [];
+  Future<List<ExpenseEntry>> getExpensesForPeriod(BudgetPeriod period) async =>
+      [];
 
   @override
-  Future<List<IncomeEntry>> getIncomeForDateRange(DateTime start, DateTime end) async => [];
+  Future<List<IncomeEntry>> getIncomeForDateRange(
+    DateTime start,
+    DateTime end,
+  ) async => [];
 
   @override
-  Future<List<ExpenseEntry>> getExpensesForDateRange(DateTime start, DateTime end) async => [];
+  Future<List<ExpenseEntry>> getExpensesForDateRange(
+    DateTime start,
+    DateTime end,
+  ) async => [];
 
   @override
   Future<List<IncomeEntry>> getIncomeForBudget(String budgetId) async => [];
@@ -125,21 +132,31 @@ void main() {
     test('forMonth returns data for the correct month', () async {
       mockRepo.incomes = [
         IncomeEntry(
-          id: 'i-1', budgetId: 'b1', amount: 3000,
+          id: 'i-1',
+          budgetId: 'b1',
+          amount: 3000,
           date: DateTime(2024, 6, 15),
         ),
         IncomeEntry(
-          id: 'i-2', budgetId: 'b1', amount: 1000,
+          id: 'i-2',
+          budgetId: 'b1',
+          amount: 1000,
           date: DateTime(2024, 4, 20),
         ),
       ];
       mockRepo.expenses = [
         ExpenseEntry(
-          id: 'e-1', budgetId: 'b1', amount: 200, categoryId: 'food',
+          id: 'e-1',
+          budgetId: 'b1',
+          amount: 200,
+          categoryId: 'food',
           date: DateTime(2024, 6, 10),
         ),
         ExpenseEntry(
-          id: 'e-2', budgetId: 'b1', amount: 50, categoryId: 'food',
+          id: 'e-2',
+          budgetId: 'b1',
+          amount: 50,
+          categoryId: 'food',
           date: DateTime(2024, 8, 1),
         ),
       ];
@@ -166,11 +183,17 @@ void main() {
     test('getTotalExpensesBefore sums correctly', () async {
       mockRepo.expenses = [
         ExpenseEntry(
-          id: 'e-1', budgetId: 'b1', amount: 100, categoryId: 'food',
+          id: 'e-1',
+          budgetId: 'b1',
+          amount: 100,
+          categoryId: 'food',
           date: DateTime(2024, 5, 10),
         ),
         ExpenseEntry(
-          id: 'e-2', budgetId: 'b1', amount: 200, categoryId: 'food',
+          id: 'e-2',
+          budgetId: 'b1',
+          amount: 200,
+          categoryId: 'food',
           date: DateTime(2024, 6, 10),
         ),
       ];
@@ -182,11 +205,15 @@ void main() {
     test('getTotalIncomesBefore sums correctly', () async {
       mockRepo.incomes = [
         IncomeEntry(
-          id: 'i-1', budgetId: 'b1', amount: 3000,
+          id: 'i-1',
+          budgetId: 'b1',
+          amount: 3000,
           date: DateTime(2024, 5, 15),
         ),
         IncomeEntry(
-          id: 'i-2', budgetId: 'b1', amount: 3000,
+          id: 'i-2',
+          budgetId: 'b1',
+          amount: 3000,
           date: DateTime(2024, 6, 15),
         ),
       ];
@@ -198,11 +225,17 @@ void main() {
     test('getExpensesBefore returns filtered list', () async {
       mockRepo.expenses = [
         ExpenseEntry(
-          id: 'e-1', budgetId: 'b1', amount: 100, categoryId: 'food',
+          id: 'e-1',
+          budgetId: 'b1',
+          amount: 100,
+          categoryId: 'food',
           date: DateTime(2024, 5, 10),
         ),
         ExpenseEntry(
-          id: 'e-2', budgetId: 'b1', amount: 200, categoryId: 'food',
+          id: 'e-2',
+          budgetId: 'b1',
+          amount: 200,
+          categoryId: 'food',
           date: DateTime(2024, 6, 10),
         ),
       ];
@@ -215,11 +248,15 @@ void main() {
     test('getIncomesBefore returns filtered list', () async {
       mockRepo.incomes = [
         IncomeEntry(
-          id: 'i-1', budgetId: 'b1', amount: 3000,
+          id: 'i-1',
+          budgetId: 'b1',
+          amount: 3000,
           date: DateTime(2024, 5, 15),
         ),
         IncomeEntry(
-          id: 'i-2', budgetId: 'b1', amount: 3000,
+          id: 'i-2',
+          budgetId: 'b1',
+          amount: 3000,
           date: DateTime(2024, 6, 15),
         ),
       ];

@@ -8,7 +8,10 @@ class AttachmentsRepositoryImpl implements AttachmentsRepository {
   AttachmentsRepositoryImpl(this._localDatabase);
 
   @override
-  Future<List<Attachment>> getAttachmentsForTransaction(String transactionId, String transactionType) async {
+  Future<List<Attachment>> getAttachmentsForTransaction(
+    String transactionId,
+    String transactionType,
+  ) async {
     final db = await _localDatabase.database;
     final maps = await db.query(
       'attachments',

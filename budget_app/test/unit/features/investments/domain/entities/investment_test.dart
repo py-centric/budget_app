@@ -45,8 +45,12 @@ void main() {
 
     test('roi with zero cost returns 0', () {
       const zeroCost = Investment(
-        id: 'inv-1', name: 'Test', ticker: 'T',
-        shares: 10, avgCost: 0, currentPrice: 100,
+        id: 'inv-1',
+        name: 'Test',
+        ticker: 'T',
+        shares: 10,
+        avgCost: 0,
+        currentPrice: 100,
       );
       expect(zeroCost.roi, 0);
     });
@@ -63,8 +67,12 @@ void main() {
 
     test('fromMap deserializes correctly', () {
       final map = {
-        'id': 'inv-1', 'name': 'S&P 500 ETF', 'ticker': 'SPY',
-        'shares': 10, 'avg_cost': 400, 'current_price': 450,
+        'id': 'inv-1',
+        'name': 'S&P 500 ETF',
+        'ticker': 'SPY',
+        'shares': 10,
+        'avg_cost': 400,
+        'current_price': 450,
       };
       final result = Investment.fromMap(map);
       expect(result.id, 'inv-1');
@@ -74,16 +82,24 @@ void main() {
 
     test('equality works', () {
       const investment2 = Investment(
-        id: 'inv-1', name: 'S&P 500 ETF', ticker: 'SPY',
-        shares: 10, avgCost: 400, currentPrice: 450,
+        id: 'inv-1',
+        name: 'S&P 500 ETF',
+        ticker: 'SPY',
+        shares: 10,
+        avgCost: 400,
+        currentPrice: 450,
       );
       expect(investment, equals(investment2));
     });
 
     test('loss scenario', () {
       const losing = Investment(
-        id: 'inv-2', name: 'Losing Stock', ticker: 'LOSS',
-        shares: 10, avgCost: 500, currentPrice: 400,
+        id: 'inv-2',
+        name: 'Losing Stock',
+        ticker: 'LOSS',
+        shares: 10,
+        avgCost: 500,
+        currentPrice: 400,
       );
       expect(losing.gainLoss, -1000.0);
       expect(losing.roi, closeTo(-20.0, 0.01));

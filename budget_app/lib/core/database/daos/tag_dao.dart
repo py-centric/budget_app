@@ -27,7 +27,11 @@ class TagDao extends BaseDao {
 
   Future<void> deleteTag(String id) async {
     final database = await db;
-    await database.delete('transaction_tags', where: 'tag_id = ?', whereArgs: [id]);
+    await database.delete(
+      'transaction_tags',
+      where: 'tag_id = ?',
+      whereArgs: [id],
+    );
     await database.delete('tags', where: 'id = ?', whereArgs: [id]);
   }
 
@@ -73,7 +77,8 @@ class TagDao extends BaseDao {
 
   Future<List<Map<String, dynamic>>> getTransactionsByTag(String tagId) async {
     final database = await db;
-    return await database.rawQuery('''
+    return await database.rawQuery(
+      '''
       SELECT tt.*, 
              CASE tt.transaction_type 
                WHEN 'expense' THEN e.description
@@ -92,6 +97,8 @@ class TagDao extends BaseDao {
       LEFT JOIN income_entries i ON tt.transaction_id = i.id AND tt.transaction_type = 'income'
       WHERE tt.tag_id = ?
       ORDER BY date DESC
-    ''', [tagId]);
+    ''',
+      [tagId],
+    );
   }
 }

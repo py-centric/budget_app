@@ -68,66 +68,75 @@ void main() {
       await db.close();
     });
 
-    test('insert and fetch income with assigned account joins account_name', () async {
-      await transactionDao.insertIncome({
-        'id': 'inc_test_1',
-        'budget_id': 'b_2026_04',
-        'amount': 3000.0,
-        'description': 'Salary Direct Deposit',
-        'date': '2026-04-01T09:00:00.000',
-        'period_month': 4,
-        'period_year': 2026,
-        'category_id': 'cat_salary',
-        'account_id': 'acc_main',
-        'is_potential': 0,
-      });
+    test(
+      'insert and fetch income with assigned account joins account_name',
+      () async {
+        await transactionDao.insertIncome({
+          'id': 'inc_test_1',
+          'budget_id': 'b_2026_04',
+          'amount': 3000.0,
+          'description': 'Salary Direct Deposit',
+          'date': '2026-04-01T09:00:00.000',
+          'period_month': 4,
+          'period_year': 2026,
+          'category_id': 'cat_salary',
+          'account_id': 'acc_main',
+          'is_potential': 0,
+        });
 
-      final incomes = await transactionDao.getIncomeForPeriod(2026, 4);
-      expect(incomes.length, equals(1));
-      expect(incomes.first['id'], equals('inc_test_1'));
-      expect(incomes.first['account_id'], equals('acc_main'));
-      expect(incomes.first['account_name'], equals('Primary Checking'));
-    });
+        final incomes = await transactionDao.getIncomeForPeriod(2026, 4);
+        expect(incomes.length, equals(1));
+        expect(incomes.first['id'], equals('inc_test_1'));
+        expect(incomes.first['account_id'], equals('acc_main'));
+        expect(incomes.first['account_name'], equals('Primary Checking'));
+      },
+    );
 
-    test('insert and fetch expense with assigned account joins account_name', () async {
-      await transactionDao.insertExpense({
-        'id': 'exp_test_1',
-        'budget_id': 'b_2026_04',
-        'amount': 120.0,
-        'description': 'Dinner with friends',
-        'date': '2026-04-02T19:30:00.000',
-        'period_month': 4,
-        'period_year': 2026,
-        'category_id': 'cat_food',
-        'account_id': 'acc_card',
-        'is_potential': 0,
-      });
+    test(
+      'insert and fetch expense with assigned account joins account_name',
+      () async {
+        await transactionDao.insertExpense({
+          'id': 'exp_test_1',
+          'budget_id': 'b_2026_04',
+          'amount': 120.0,
+          'description': 'Dinner with friends',
+          'date': '2026-04-02T19:30:00.000',
+          'period_month': 4,
+          'period_year': 2026,
+          'category_id': 'cat_food',
+          'account_id': 'acc_card',
+          'is_potential': 0,
+        });
 
-      final expenses = await transactionDao.getExpensesForPeriod(2026, 4);
-      expect(expenses.length, equals(1));
-      expect(expenses.first['id'], equals('exp_test_1'));
-      expect(expenses.first['account_id'], equals('acc_card'));
-      expect(expenses.first['account_name'], equals('Rewards Credit Card'));
-    });
+        final expenses = await transactionDao.getExpensesForPeriod(2026, 4);
+        expect(expenses.length, equals(1));
+        expect(expenses.first['id'], equals('exp_test_1'));
+        expect(expenses.first['account_id'], equals('acc_card'));
+        expect(expenses.first['account_name'], equals('Rewards Credit Card'));
+      },
+    );
 
-    test('unassigned transactions return null account_id and account_name', () async {
-      await transactionDao.insertExpense({
-        'id': 'exp_unassigned',
-        'budget_id': 'b_2026_04',
-        'amount': 10.0,
-        'description': 'Coffee cash',
-        'date': '2026-04-03T10:00:00.000',
-        'period_month': 4,
-        'period_year': 2026,
-        'category_id': 'cat_food',
-        'account_id': null,
-        'is_potential': 0,
-      });
+    test(
+      'unassigned transactions return null account_id and account_name',
+      () async {
+        await transactionDao.insertExpense({
+          'id': 'exp_unassigned',
+          'budget_id': 'b_2026_04',
+          'amount': 10.0,
+          'description': 'Coffee cash',
+          'date': '2026-04-03T10:00:00.000',
+          'period_month': 4,
+          'period_year': 2026,
+          'category_id': 'cat_food',
+          'account_id': null,
+          'is_potential': 0,
+        });
 
-      final expenses = await transactionDao.getExpensesForPeriod(2026, 4);
-      expect(expenses.length, equals(1));
-      expect(expenses.first['account_id'], isNull);
-      expect(expenses.first['account_name'], isNull);
-    });
+        final expenses = await transactionDao.getExpensesForPeriod(2026, 4);
+        expect(expenses.length, equals(1));
+        expect(expenses.first['account_id'], isNull);
+        expect(expenses.first['account_name'], isNull);
+      },
+    );
   });
 }

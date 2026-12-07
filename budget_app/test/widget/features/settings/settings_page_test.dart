@@ -17,9 +17,12 @@ import 'package:budget_app/core/feature_flags/presentation/bloc/feature_flags_bl
 
 class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc {}
+
 class MockAppLockBloc extends MockBloc<AppLockEvent, AppLockState>
     implements AppLockBloc {}
+
 class MockBudgetBloc extends Mock implements BudgetBloc {}
+
 class MockStorage extends Mock implements Storage {}
 
 void main() {
@@ -48,7 +51,9 @@ void main() {
     if (settingsState != null) {
       when(() => mockSettingsBloc.state).thenReturn(settingsState);
     }
-    final featureFlagsBloc = FeatureFlagsBloc(initialDefaultEdition: ReleaseEdition.combined);
+    final featureFlagsBloc = FeatureFlagsBloc(
+      initialDefaultEdition: ReleaseEdition.combined,
+    );
     return MaterialApp(
       home: MultiBlocProvider(
         providers: [
@@ -63,7 +68,9 @@ void main() {
   }
 
   group('SettingsPage Theme and Accessibility Tests', () {
-    testWidgets('displays Theme Mode dropdown with High Contrast option', (tester) async {
+    testWidgets('displays Theme Mode dropdown with High Contrast option', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -74,7 +81,8 @@ void main() {
 
       // Find Theme Mode dropdown
       final themeDropdownFinder = find.byWidgetPredicate(
-        (widget) => widget is DropdownButtonFormField<String> &&
+        (widget) =>
+            widget is DropdownButtonFormField<String> &&
             widget.decoration.labelText == 'Theme Mode',
       );
       expect(themeDropdownFinder, findsOneWidget);
@@ -91,7 +99,9 @@ void main() {
       expect(find.text('OLED (Pure Black)'), findsWidgets);
     });
 
-    testWidgets('selecting High Contrast dispatches UpdateThemeEvent', (tester) async {
+    testWidgets('selecting High Contrast dispatches UpdateThemeEvent', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -101,7 +111,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final themeDropdownFinder = find.byWidgetPredicate(
-        (widget) => widget is DropdownButtonFormField<String> &&
+        (widget) =>
+            widget is DropdownButtonFormField<String> &&
             widget.decoration.labelText == 'Theme Mode',
       );
       await tester.tap(themeDropdownFinder);
@@ -111,22 +122,29 @@ void main() {
       await tester.tap(find.text('High Contrast (WCAG AA/AAA)').last);
       await tester.pumpAndSettle();
 
-      verify(() => mockSettingsBloc.add(const UpdateThemeEvent('high_contrast'))).called(1);
+      verify(
+        () => mockSettingsBloc.add(const UpdateThemeEvent('high_contrast')),
+      ).called(1);
     });
 
-    testWidgets('renders High Contrast as selected value when state has high_contrast', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
-      addTearDown(() => tester.view.resetDevicePixelRatio());
+    testWidgets(
+      'renders High Contrast as selected value when state has high_contrast',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+        addTearDown(() => tester.view.resetDevicePixelRatio());
 
-      const highContrastSettings = UserSettings(themeMode: 'high_contrast');
-      await tester.pumpWidget(buildSettingsPage(
-        settingsState: const SettingsState(settings: highContrastSettings),
-      ));
-      await tester.pumpAndSettle();
+        const highContrastSettings = UserSettings(themeMode: 'high_contrast');
+        await tester.pumpWidget(
+          buildSettingsPage(
+            settingsState: const SettingsState(settings: highContrastSettings),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('High Contrast (WCAG AA/AAA)'), findsOneWidget);
-    });
+        expect(find.text('High Contrast (WCAG AA/AAA)'), findsOneWidget);
+      },
+    );
   });
 }

@@ -120,11 +120,14 @@ void main() {
         expect(states.length, 3);
         expect(states[0], isA<CalendarLoading>());
         expect(states[1], isA<CalendarLoaded>());
-        expect(states[2], isA<CalendarLoaded>().having(
-          (s) => s.selectedDate,
-          'selectedDate',
-          DateTime(2026, 5, 15),
-        ));
+        expect(
+          states[2],
+          isA<CalendarLoaded>().having(
+            (s) => s.selectedDate,
+            'selectedDate',
+            DateTime(2026, 5, 15),
+          ),
+        );
       });
 
       blocTest<CalendarBloc, CalendarState>(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import '../bloc/investment_bloc.dart';
 import '../bloc/investment_event.dart';
 import '../bloc/investment_state.dart';
@@ -10,10 +11,10 @@ class InvestmentsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Investments'),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 2,
+      appBar: AppBar(title: const Text('Investments')),
       body: BlocBuilder<InvestmentBloc, InvestmentState>(
         builder: (context, state) {
           if (state is InvestmentLoading) {
@@ -21,49 +22,61 @@ class InvestmentsPage extends StatelessWidget {
           }
           if (state is InvestmentLoaded) {
             if (state.investments.isEmpty) {
-              return const Center(
+              return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.show_chart, size: 64, color: Colors.grey),
-                    SizedBox(height: 16),
-                    Text('No investments yet', style: TextStyle(fontSize: 18, color: Colors.grey)),
-                    SizedBox(height: 8),
-                    Text('Tap + to add your first investment'),
+                    Icon(Icons.show_chart, size: 64, color: cs.outline),
+                    const SizedBox(height: 16),
+                    Text(
+                      'No investments yet',
+                      style: TextStyle(fontSize: 18, color: cs.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text('Tap + to add your first investment'),
                   ],
                 ),
               );
             }
-            final totalValue = state.investments.fold(0.0, (sum, i) => sum + i.totalValue);
-            final totalCost = state.investments.fold(0.0, (sum, i) => sum + i.totalCost);
+            final totalValue = state.investments.fold(
+              0.0,
+              (sum, i) => sum + i.totalValue,
+            );
+            final totalCost = state.investments.fold(
+              0.0,
+              (sum, i) => sum + i.totalCost,
+            );
             final totalGainLoss = totalValue - totalCost;
             return Column(
               children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  child: Column(
-                    children: [
-                      Text(
-                        'Total Value: \$${totalValue.toStringAsFixed(2)}',
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Total Gain/Loss: \$${totalGainLoss.toStringAsFixed(2)}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: totalGainLoss >= 0 ? Colors.green : Colors.red,
-                          fontWeight: FontWeight.bold,
+                Card(
+                  margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Total Value: \$${totalValue.toStringAsFixed(2)}',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          'Total Gain/Loss: \$${totalGainLoss.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: totalGainLoss >= 0 ? cs.primary : cs.error,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     itemCount: state.investments.length,
                     itemBuilder: (context, index) {
                       final investment = state.investments[index];
@@ -118,13 +131,19 @@ class InvestmentsPage extends StatelessWidget {
               const SizedBox(height: 8),
               TextField(
                 controller: avgCostController,
-                decoration: const InputDecoration(labelText: 'Avg Cost Per Share', prefixText: '\$'),
+                decoration: const InputDecoration(
+                  labelText: 'Avg Cost Per Share',
+                  prefixText: '\$',
+                ),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: priceController,
-                decoration: const InputDecoration(labelText: 'Current Price', prefixText: '\$'),
+                decoration: const InputDecoration(
+                  labelText: 'Current Price',
+                  prefixText: '\$',
+                ),
                 keyboardType: TextInputType.number,
               ),
             ],
@@ -137,14 +156,17 @@ class InvestmentsPage extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              if (nameController.text.trim().isNotEmpty && tickerController.text.trim().isNotEmpty) {
-                context.read<InvestmentBloc>().add(AddInvestmentEvent(
-                  name: nameController.text.trim(),
-                  ticker: tickerController.text.trim().toUpperCase(),
-                  shares: double.tryParse(sharesController.text) ?? 0,
-                  avgCost: double.tryParse(avgCostController.text) ?? 0,
-                  currentPrice: double.tryParse(priceController.text) ?? 0,
-                ));
+              if (nameController.text.trim().isNotEmpty &&
+                  tickerController.text.trim().isNotEmpty) {
+                context.read<InvestmentBloc>().add(
+                  AddInvestmentEvent(
+                    name: nameController.text.trim(),
+                    ticker: tickerController.text.trim().toUpperCase(),
+                    shares: double.tryParse(sharesController.text) ?? 0,
+                    avgCost: double.tryParse(avgCostController.text) ?? 0,
+                    currentPrice: double.tryParse(priceController.text) ?? 0,
+                  ),
+                );
                 Navigator.of(context).pop();
               }
             },
@@ -230,9 +252,15 @@ class _InvestmentTile extends StatelessWidget {
   void _showEditDialog(BuildContext context, Investment investment) {
     final nameController = TextEditingController(text: investment.name);
     final tickerController = TextEditingController(text: investment.ticker);
-    final sharesController = TextEditingController(text: investment.shares.toStringAsFixed(2));
-    final avgCostController = TextEditingController(text: investment.avgCost.toStringAsFixed(2));
-    final priceController = TextEditingController(text: investment.currentPrice.toStringAsFixed(2));
+    final sharesController = TextEditingController(
+      text: investment.shares.toStringAsFixed(2),
+    );
+    final avgCostController = TextEditingController(
+      text: investment.avgCost.toStringAsFixed(2),
+    );
+    final priceController = TextEditingController(
+      text: investment.currentPrice.toStringAsFixed(2),
+    );
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -241,31 +269,66 @@ class _InvestmentTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Name')),
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'Name'),
+              ),
               const SizedBox(height: 8),
-              TextField(controller: tickerController, decoration: const InputDecoration(labelText: 'Ticker')),
+              TextField(
+                controller: tickerController,
+                decoration: const InputDecoration(labelText: 'Ticker'),
+              ),
               const SizedBox(height: 8),
-              TextField(controller: sharesController, decoration: const InputDecoration(labelText: 'Shares'), keyboardType: TextInputType.number),
+              TextField(
+                controller: sharesController,
+                decoration: const InputDecoration(labelText: 'Shares'),
+                keyboardType: TextInputType.number,
+              ),
               const SizedBox(height: 8),
-              TextField(controller: avgCostController, decoration: const InputDecoration(labelText: 'Avg Cost', prefixText: '\$'), keyboardType: TextInputType.number),
+              TextField(
+                controller: avgCostController,
+                decoration: const InputDecoration(
+                  labelText: 'Avg Cost',
+                  prefixText: '\$',
+                ),
+                keyboardType: TextInputType.number,
+              ),
               const SizedBox(height: 8),
-              TextField(controller: priceController, decoration: const InputDecoration(labelText: 'Current Price', prefixText: '\$'), keyboardType: TextInputType.number),
+              TextField(
+                controller: priceController,
+                decoration: const InputDecoration(
+                  labelText: 'Current Price',
+                  prefixText: '\$',
+                ),
+                keyboardType: TextInputType.number,
+              ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () {
-              context.read<InvestmentBloc>().add(UpdateInvestmentEvent(
-                investment.copyWith(
-                  name: nameController.text.trim(),
-                  ticker: tickerController.text.trim().toUpperCase(),
-                  shares: double.tryParse(sharesController.text) ?? investment.shares,
-                  avgCost: double.tryParse(avgCostController.text) ?? investment.avgCost,
-                  currentPrice: double.tryParse(priceController.text) ?? investment.currentPrice,
+              context.read<InvestmentBloc>().add(
+                UpdateInvestmentEvent(
+                  investment.copyWith(
+                    name: nameController.text.trim(),
+                    ticker: tickerController.text.trim().toUpperCase(),
+                    shares:
+                        double.tryParse(sharesController.text) ??
+                        investment.shares,
+                    avgCost:
+                        double.tryParse(avgCostController.text) ??
+                        investment.avgCost,
+                    currentPrice:
+                        double.tryParse(priceController.text) ??
+                        investment.currentPrice,
+                  ),
                 ),
-              ));
+              );
               Navigator.of(context).pop();
             },
             child: const Text('Save'),
@@ -282,10 +345,15 @@ class _InvestmentTile extends StatelessWidget {
         title: const Text('Delete Investment'),
         content: Text('Delete "${investment.name}" (${investment.ticker})?'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () {
-              context.read<InvestmentBloc>().add(DeleteInvestmentEvent(investment.id));
+              context.read<InvestmentBloc>().add(
+                DeleteInvestmentEvent(investment.id),
+              );
               Navigator.of(context).pop();
             },
             child: const Text('Delete'),

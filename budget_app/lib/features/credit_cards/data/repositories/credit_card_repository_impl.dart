@@ -17,7 +17,11 @@ class CreditCardRepositoryImpl implements CreditCardRepository {
   @override
   Future<CreditCard?> getCreditCardById(String id) async {
     final db = await _localDatabase.database;
-    final maps = await db.query('credit_cards', where: 'id = ?', whereArgs: [id]);
+    final maps = await db.query(
+      'credit_cards',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (maps.isEmpty) return null;
     return CreditCard.fromMap(maps.first);
   }
@@ -32,7 +36,12 @@ class CreditCardRepositoryImpl implements CreditCardRepository {
   @override
   Future<void> updateCreditCard(CreditCard card) async {
     final db = await _localDatabase.database;
-    await db.update('credit_cards', card.toMap(), where: 'id = ?', whereArgs: [card.id]);
+    await db.update(
+      'credit_cards',
+      card.toMap(),
+      where: 'id = ?',
+      whereArgs: [card.id],
+    );
   }
 
   @override

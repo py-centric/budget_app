@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../data/repositories/app_lock_repository_impl.dart';
+import '../../domain/repositories/app_lock_repository.dart';
 import '../../domain/entities/app_lock_settings.dart';
 import 'app_lock_event.dart';
 import 'app_lock_state.dart';

@@ -6,6 +6,7 @@ import '../../domain/entities/financial_tool_entry.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../widgets/net_worth_chart.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class NetWorthCalculatorPage extends StatefulWidget {
@@ -39,6 +40,7 @@ class _NetWorthCalculatorPageState extends State<NetWorthCalculatorPage> {
                 labelText: 'Name (e.g. Cash, Loan)',
               ),
             ),
+            const SizedBox(height: 12),
             TextField(
               controller: _valueController,
               decoration: const InputDecoration(labelText: 'Value'),
@@ -90,7 +92,7 @@ class _NetWorthCalculatorPageState extends State<NetWorthCalculatorPage> {
   }
 
   void _saveSnapshot() {
-    final TextEditingController snapshotNameController = TextEditingController(
+    final snapshotNameController = TextEditingController(
       text: 'Snapshot ${DateTime.now().toString().split('.')[0]}',
     );
     showDialog(
@@ -128,13 +130,10 @@ class _NetWorthCalculatorPageState extends State<NetWorthCalculatorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final currencyCode = context
-        .watch<SettingsBloc>()
-        .state
-        .settings
-        .currencyCode;
+    final currencyCode = context.watch<SettingsBloc>().state.settings.currencyCode;
 
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(
         title: const Text('Net Worth Calculator'),
         actions: [
@@ -147,10 +146,11 @@ class _NetWorthCalculatorPageState extends State<NetWorthCalculatorPage> {
       ),
       body: BlocBuilder<FinancialBloc, FinancialState>(
         builder: (context, state) {
-          final netWorthHistory = state.savedCalculations
-              .where((calc) => calc.type == 'NET_WORTH')
-              .toList()
-              ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+          final netWorthHistory =
+              state.savedCalculations
+                  .where((calc) => calc.type == 'NET_WORTH')
+                  .toList()
+                ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -199,27 +199,22 @@ class _NetWorthCalculatorPageState extends State<NetWorthCalculatorPage> {
                         Icon(
                           Icons.show_chart,
                           size: 48,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: 0.6),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.6),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'Track Your Net Worth Over Time',
                           textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Save at least 2 snapshots using the save icon at the top to generate your historical trend chart showing peaks and troughs.',
                           textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
+                          style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(color: Colors.grey[600]),
                         ),
                       ],
@@ -272,15 +267,16 @@ class _NetWorthCalculatorPageState extends State<NetWorthCalculatorPage> {
                     ),
                     Text(
                       '${netWorthHistory.length} Saved',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey[600],
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
                     ),
                   ],
                 ),
                 const Divider(),
                 ...netWorthHistory.reversed.map((snapshot) {
-                  final total = (snapshot.data['total'] as num?)?.toDouble() ?? 0.0;
+                  final total =
+                      (snapshot.data['total'] as num?)?.toDouble() ?? 0.0;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Container(
@@ -297,24 +293,31 @@ class _NetWorthCalculatorPageState extends State<NetWorthCalculatorPage> {
                     ),
                     title: Text(snapshot.name),
                     subtitle: Text(
-                      DateFormat('MMM d, yyyy • h:mm a').format(snapshot.createdAt),
+                      DateFormat(
+                        'MMM d, yyyy • h:mm a',
+                      ).format(snapshot.createdAt),
                       style: TextStyle(fontSize: 11, color: Colors.grey[600]),
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          CurrencyFormatter.format(total, currencyCode: currencyCode),
+                          CurrencyFormatter.format(
+                            total,
+                            currencyCode: currencyCode,
+                          ),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(width: 8),
                         IconButton(
-                          icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                          onPressed: () {
-                            context.read<FinancialBloc>().add(
-                              DeleteSavedCalculationEvent(snapshot.id),
-                            );
-                          },
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            size: 20,
+                            color: Colors.red,
+                          ),
+                          onPressed: () => context.read<FinancialBloc>().add(
+                            DeleteSavedCalculationEvent(snapshot.id),
+                          ),
                         ),
                       ],
                     ),

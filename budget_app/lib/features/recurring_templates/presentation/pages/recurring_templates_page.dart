@@ -4,8 +4,9 @@ import 'package:uuid/uuid.dart';
 import 'package:budget_app/features/budget/domain/entities/recurring_transaction.dart';
 import 'package:budget_app/features/budget/presentation/bloc/budget_bloc.dart';
 import 'package:budget_app/features/budget/presentation/bloc/budget_event.dart';
-import '../../data/recurring_template_presets.dart';
+import '../../domain/entities/recurring_template_presets.dart';
 import '../../domain/entities/recurring_template.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class RecurringTemplatesPage extends StatelessWidget {
   const RecurringTemplatesPage({super.key});
@@ -13,7 +14,8 @@ class RecurringTemplatesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const presets = RecurringTemplatePresets.presets;
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 4,
       appBar: AppBar(title: const Text('Quick Add Templates')),
       body: ListView.builder(
         itemCount: presets.length,
@@ -22,7 +24,9 @@ class RecurringTemplatesPage extends StatelessWidget {
           return ListTile(
             leading: CircleAvatar(
               child: Icon(
-                template.type == 'income' ? Icons.arrow_downward : Icons.arrow_upward,
+                template.type == 'income'
+                    ? Icons.arrow_downward
+                    : Icons.arrow_upward,
               ),
             ),
             title: Text(template.name),
@@ -39,9 +43,13 @@ class RecurringTemplatesPage extends StatelessWidget {
   }
 
   void _showQuickAddDialog(BuildContext context, RecurringTemplate template) {
-    final amountController = TextEditingController(text: template.defaultAmount.toString());
+    final amountController = TextEditingController(
+      text: template.defaultAmount.toString(),
+    );
     final descController = TextEditingController(text: template.name);
-    final intervalController = TextEditingController(text: template.defaultInterval.toString());
+    final intervalController = TextEditingController(
+      text: template.defaultInterval.toString(),
+    );
     DateTime startDate = DateTime.now();
 
     showDialog(
@@ -54,7 +62,10 @@ class RecurringTemplatesPage extends StatelessWidget {
             children: [
               TextField(
                 controller: amountController,
-                decoration: const InputDecoration(labelText: 'Amount', prefixText: '\$'),
+                decoration: const InputDecoration(
+                  labelText: 'Amount',
+                  prefixText: '\$',
+                ),
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
@@ -72,7 +83,9 @@ class RecurringTemplatesPage extends StatelessWidget {
               ListTile(
                 dense: true,
                 title: const Text('Start Date'),
-                subtitle: Text('${startDate.month}/${startDate.day}/${startDate.year}'),
+                subtitle: Text(
+                  '${startDate.month}/${startDate.day}/${startDate.year}',
+                ),
                 trailing: const Icon(Icons.calendar_today),
                 onTap: () async {
                   final picked = await showDatePicker(
@@ -107,7 +120,9 @@ class RecurringTemplatesPage extends StatelessWidget {
                   interval: interval,
                   unit: RecurrenceUnit.months,
                 );
-                context.read<BudgetBloc>().add(SaveRecurringTransactionEvent(recurring));
+                context.read<BudgetBloc>().add(
+                  SaveRecurringTransactionEvent(recurring),
+                );
                 Navigator.of(context).pop();
               },
               child: const Text('Add'),

@@ -28,7 +28,10 @@ void main() {
     testWidgets('green color when under 80%', (tester) async {
       await tester.pumpWidget(buildWidget(spent: 50, limit: 100));
       final container = tester.widget<Container>(
-        find.descendant(of: find.byType(FractionallySizedBox), matching: find.byType(Container)),
+        find.descendant(
+          of: find.byType(FractionallySizedBox),
+          matching: find.byType(Container),
+        ),
       );
       final decoration = container.decoration as BoxDecoration;
       expect(decoration.color, Colors.green);
@@ -37,7 +40,10 @@ void main() {
     testWidgets('orange color when over 80%', (tester) async {
       await tester.pumpWidget(buildWidget(spent: 85, limit: 100));
       final container = tester.widget<Container>(
-        find.descendant(of: find.byType(FractionallySizedBox), matching: find.byType(Container)),
+        find.descendant(
+          of: find.byType(FractionallySizedBox),
+          matching: find.byType(Container),
+        ),
       );
       final decoration = container.decoration as BoxDecoration;
       expect(decoration.color, Colors.orange);
@@ -46,37 +52,51 @@ void main() {
     testWidgets('red color when over budget', (tester) async {
       await tester.pumpWidget(buildWidget(spent: 120, limit: 100));
       final container = tester.widget<Container>(
-        find.descendant(of: find.byType(FractionallySizedBox), matching: find.byType(Container)),
+        find.descendant(
+          of: find.byType(FractionallySizedBox),
+          matching: find.byType(Container),
+        ),
       );
       final decoration = container.decoration as BoxDecoration;
       expect(decoration.color, Colors.red);
     });
 
-    testWidgets('FractionallySizedBox clamps at 1.0 when over budget', (tester) async {
+    testWidgets('FractionallySizedBox clamps at 1.0 when over budget', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildWidget(spent: 200, limit: 100));
-      final sizedBox = tester.widget<FractionallySizedBox>(find.byType(FractionallySizedBox));
+      final sizedBox = tester.widget<FractionallySizedBox>(
+        find.byType(FractionallySizedBox),
+      );
       expect(sizedBox.widthFactor, 1.0);
     });
 
     testWidgets('widthFactor is 0 when limit is 0', (tester) async {
       await tester.pumpWidget(buildWidget(spent: 0, limit: 0));
-      final sizedBox = tester.widget<FractionallySizedBox>(find.byType(FractionallySizedBox));
+      final sizedBox = tester.widget<FractionallySizedBox>(
+        find.byType(FractionallySizedBox),
+      );
       expect(sizedBox.widthFactor, 0);
     });
 
     testWidgets('uses custom colors when provided', (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: CategoryLimitProgressBar(
-            spentAmount: 50,
-            limitAmount: 100,
-            progressColor: Colors.purple,
-            backgroundColor: Colors.grey[400],
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CategoryLimitProgressBar(
+              spentAmount: 50,
+              limitAmount: 100,
+              progressColor: Colors.purple,
+              backgroundColor: Colors.grey[400],
+            ),
           ),
         ),
-      ));
+      );
       final container = tester.widget<Container>(
-        find.descendant(of: find.byType(FractionallySizedBox), matching: find.byType(Container)),
+        find.descendant(
+          of: find.byType(FractionallySizedBox),
+          matching: find.byType(Container),
+        ),
       );
       final decoration = container.decoration as BoxDecoration;
       expect(decoration.color, Colors.purple);
@@ -84,9 +104,9 @@ void main() {
 
     testWidgets('custom height is applied', (tester) async {
       await tester.pumpWidget(buildWidget(height: 16));
-      final outerContainer = tester.widgetList<Container>(
-        find.byType(Container),
-      ).first;
+      final outerContainer = tester
+          .widgetList<Container>(find.byType(Container))
+          .first;
       expect(outerContainer.constraints?.maxHeight, 16);
     });
   });

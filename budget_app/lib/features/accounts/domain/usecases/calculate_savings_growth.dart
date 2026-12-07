@@ -14,10 +14,10 @@ class SavingsProjection extends Equatable {
 
   @override
   List<Object?> get props => [
-        finalBalance,
-        totalContributions,
-        totalInterestEarned,
-      ];
+    finalBalance,
+    totalContributions,
+    totalInterestEarned,
+  ];
 }
 
 class SavingsGrowthCalculator {

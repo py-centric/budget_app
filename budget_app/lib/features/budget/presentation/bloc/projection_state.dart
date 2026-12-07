@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/projection_point.dart';
-import '../../data/models/user_settings.dart';
+import '../../domain/entities/user_settings.dart';
 
 abstract class ProjectionState extends Equatable {
   const ProjectionState();

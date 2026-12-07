@@ -1,5 +1,7 @@
+import 'migrations/migrations_v30.dart';
+
 class DatabaseIndices {
-  static const List<String> allIndices = [
+  static List<String> get allIndices => [
     idxIncomePeriod,
     idxIncomeDate,
     idxIncomeBudget,
@@ -29,6 +31,7 @@ class DatabaseIndices {
     idxTemplateAllocationsTemplate,
     idxNetWorthDate,
     idxAccountTransactionsAcc,
+    ...MigrationsV30.v30Indices,
   ];
 
   static const String idxIncomePeriod =

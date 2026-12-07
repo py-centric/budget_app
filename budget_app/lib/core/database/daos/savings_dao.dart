@@ -59,8 +59,10 @@ class SavingsDao extends BaseDao {
       );
 
       if (goalMaps.isNotEmpty) {
-        final currentAmount = (goalMaps.first['current_amount'] as num?)?.toDouble() ?? 0.0;
-        final targetAmount = (goalMaps.first['target_amount'] as num?)?.toDouble() ?? 0.0;
+        final currentAmount =
+            (goalMaps.first['current_amount'] as num?)?.toDouble() ?? 0.0;
+        final targetAmount =
+            (goalMaps.first['target_amount'] as num?)?.toDouble() ?? 0.0;
         final newCurrentAmount = currentAmount + amount;
         final isCompleted = newCurrentAmount >= targetAmount;
 
@@ -78,7 +80,9 @@ class SavingsDao extends BaseDao {
     });
   }
 
-  Future<List<Map<String, dynamic>>> getContributionsForGoal(String goalId) async {
+  Future<List<Map<String, dynamic>>> getContributionsForGoal(
+    String goalId,
+  ) async {
     final database = await db;
     return await database.query(
       'savings_contributions',
@@ -90,6 +94,10 @@ class SavingsDao extends BaseDao {
 
   Future<void> deleteContribution(String id) async {
     final database = await db;
-    await database.delete('savings_contributions', where: 'id = ?', whereArgs: [id]);
+    await database.delete(
+      'savings_contributions',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

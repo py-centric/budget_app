@@ -19,7 +19,7 @@ class DatabaseTablesCore {
   ];
 
   static const String budgets = '''
-    CREATE TABLE budgets (
+    CREATE TABLE IF NOT EXISTS budgets (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
       period_month INTEGER NOT NULL,
@@ -37,7 +37,7 @@ class DatabaseTablesCore {
   ''';
 
   static const String incomeEntries = '''
-    CREATE TABLE income_entries (
+    CREATE TABLE IF NOT EXISTS income_entries (
       id TEXT PRIMARY KEY,
       budget_id TEXT NOT NULL,
       amount REAL NOT NULL,
@@ -53,7 +53,7 @@ class DatabaseTablesCore {
   ''';
 
   static const String expenseEntries = '''
-    CREATE TABLE expense_entries (
+    CREATE TABLE IF NOT EXISTS expense_entries (
       id TEXT PRIMARY KEY,
       budget_id TEXT NOT NULL,
       amount REAL NOT NULL,
@@ -69,7 +69,7 @@ class DatabaseTablesCore {
   ''';
 
   static const String budgetGoals = '''
-    CREATE TABLE budget_goals (
+    CREATE TABLE IF NOT EXISTS budget_goals (
       id TEXT PRIMARY KEY,
       budget_id TEXT NOT NULL,
       category_id TEXT NOT NULL,
@@ -81,7 +81,7 @@ class DatabaseTablesCore {
   ''';
 
   static const String categories = '''
-    CREATE TABLE categories (
+    CREATE TABLE IF NOT EXISTS categories (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
       icon TEXT,
@@ -91,7 +91,7 @@ class DatabaseTablesCore {
   ''';
 
   static const String recurringTransactions = '''
-    CREATE TABLE recurring_transactions (
+    CREATE TABLE IF NOT EXISTS recurring_transactions (
       id TEXT PRIMARY KEY,
       budget_id TEXT NOT NULL,
       type TEXT NOT NULL,
@@ -106,7 +106,7 @@ class DatabaseTablesCore {
   ''';
 
   static const String recurringOverrides = '''
-    CREATE TABLE recurring_overrides (
+    CREATE TABLE IF NOT EXISTS recurring_overrides (
       id TEXT PRIMARY KEY,
       recurring_transaction_id TEXT NOT NULL,
       target_date TEXT NOT NULL,

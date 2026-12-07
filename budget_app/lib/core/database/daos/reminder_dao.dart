@@ -55,7 +55,9 @@ class ReminderDao extends BaseDao {
     );
   }
 
-  Future<List<Map<String, dynamic>>> getUpcomingReminders({int days = 7}) async {
+  Future<List<Map<String, dynamic>>> getUpcomingReminders({
+    int days = 7,
+  }) async {
     final database = await db;
     final now = DateTime.now();
     final endDate = now.add(Duration(days: days));

@@ -9,6 +9,7 @@ import 'package:budget_app/features/loans/presentation/bloc/loan_event.dart';
 import 'package:budget_app/features/loans/presentation/bloc/loan_state.dart';
 import 'package:budget_app/features/loans/presentation/pages/add_loan_page.dart';
 import 'package:budget_app/features/loans/presentation/widgets/add_payment_dialog.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class LoanDetailPage extends StatefulWidget {
@@ -28,7 +29,31 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
   @override
   void initState() {
     super.initState();
-    _loadLoanData();
+    final hasFullState = _syncFromBlocState();
+    if (!hasFullState) {
+      _loadLoanData();
+    }
+  }
+
+  bool _syncFromBlocState() {
+    try {
+      final blocState = context.read<LoanBloc>().state;
+      if (blocState is LoanLoaded) {
+        for (final item in blocState.loans) {
+          if (item.id == widget.loanId) {
+            _loan = item;
+            break;
+          }
+        }
+        if (blocState.currentLoanId == widget.loanId &&
+            blocState.currentPayments != null) {
+          _payments = blocState.currentPayments!;
+          _totalPaid = _payments.fold(0.0, (sum, p) => sum + p.amount);
+          return _loan != null;
+        }
+      }
+    } catch (_) {}
+    return false;
   }
 
   Future<void> _loadLoanData() async {
@@ -50,7 +75,8 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
   @override
   Widget build(BuildContext context) {
     if (_loan == null) {
-      return Scaffold(
+      return AdaptiveWorkspaceShell(
+        selectedIndex: 2,
         appBar: AppBar(title: const Text('Loan Details')),
         body: const Center(child: CircularProgressIndicator.adaptive()),
       );
@@ -72,7 +98,8 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
         break;
     }
 
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 2,
       appBar: AppBar(
         title: const Text('Loan Details'),
         actions: [

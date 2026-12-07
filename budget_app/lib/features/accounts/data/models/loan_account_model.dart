@@ -19,7 +19,9 @@ class LoanAccountModel extends LoanAccount {
       currentPrincipal: (map['current_principal'] as num).toDouble(),
       interestRateApr: (map['interest_rate_apr'] as num).toDouble(),
       minimumMonthlyPayment: (map['minimum_monthly_payment'] as num).toDouble(),
-      originationDate: DateTime.fromMillisecondsSinceEpoch(map['origination_date'] as int),
+      originationDate: DateTime.fromMillisecondsSinceEpoch(
+        map['origination_date'] as int,
+      ),
       isPaidOff: (map['is_paid_off'] as int) == 1,
     );
   }

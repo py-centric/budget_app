@@ -19,7 +19,9 @@ void main() {
 
   group('FeatureGateServiceImpl tests', () {
     test('evaluates flags and editions correctly', () {
-      final bloc = FeatureFlagsBloc(initialDefaultEdition: ReleaseEdition.business);
+      final bloc = FeatureFlagsBloc(
+        initialDefaultEdition: ReleaseEdition.business,
+      );
       final service = FeatureGateServiceImpl(bloc);
 
       expect(service.effectiveEdition, ReleaseEdition.business);

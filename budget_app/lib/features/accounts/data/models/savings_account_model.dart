@@ -10,13 +10,21 @@ class SavingsAccountModel extends SavingsAccount {
     super.totalContributions,
   });
 
-  factory SavingsAccountModel.fromMap(Account account, Map<String, dynamic> map) {
+  factory SavingsAccountModel.fromMap(
+    Account account,
+    Map<String, dynamic> map,
+  ) {
     return SavingsAccountModel(
       account: account,
       interestRateApy: (map['interest_rate_apy'] as num).toDouble(),
-      compoundingFrequency: CompoundingFrequency.fromString(map['compounding_frequency'] as String? ?? 'monthly'),
-      targetGoalAmount: map['target_goal_amount'] != null ? (map['target_goal_amount'] as num).toDouble() : null,
-      totalContributions: (map['total_contributions'] as num? ?? 0.0).toDouble(),
+      compoundingFrequency: CompoundingFrequency.fromString(
+        map['compounding_frequency'] as String? ?? 'monthly',
+      ),
+      targetGoalAmount: map['target_goal_amount'] != null
+          ? (map['target_goal_amount'] as num).toDouble()
+          : null,
+      totalContributions: (map['total_contributions'] as num? ?? 0.0)
+          .toDouble(),
     );
   }
 

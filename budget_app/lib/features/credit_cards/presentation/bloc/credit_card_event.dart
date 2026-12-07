@@ -33,7 +33,16 @@ class CreateCreditCardEvent extends CreditCardEvent {
   });
 
   @override
-  List<Object?> get props => [name, lastFour, creditLimit, currentBalance, apr, billingDay, paymentDueDay, minimumPaymentPercent];
+  List<Object?> get props => [
+    name,
+    lastFour,
+    creditLimit,
+    currentBalance,
+    apr,
+    billingDay,
+    paymentDueDay,
+    minimumPaymentPercent,
+  ];
 }
 
 class UpdateCreditCardEvent extends CreditCardEvent {

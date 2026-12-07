@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../bloc/net_worth_bloc.dart';
 import '../bloc/net_worth_event.dart';
 import '../bloc/net_worth_state.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class NetWorthPage extends StatefulWidget {
   const NetWorthPage({super.key});
@@ -21,7 +22,8 @@ class _NetWorthPageState extends State<NetWorthPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(title: const Text('Net Worth Over Time')),
       body: BlocBuilder<NetWorthBloc, NetWorthState>(
         builder: (context, state) {
@@ -34,14 +36,22 @@ class _NetWorthPageState extends State<NetWorthPage> {
                   _buildCurrentNetWorth(state.currentNetWorth),
                   const SizedBox(height: 24),
                   if (state.snapshots.isNotEmpty) ...[
-                    const Text('Trend', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Trend',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     SizedBox(height: 200, child: _buildChart(state)),
                   ] else
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.all(32),
-                        child: Text('No snapshots yet. Tap + to record your first net worth.'),
+                        child: Text(
+                          'No snapshots yet. Tap + to record your first net worth.',
+                        ),
                       ),
                     ),
                 ],
@@ -66,11 +76,18 @@ class _NetWorthPageState extends State<NetWorthPage> {
         child: Center(
           child: Column(
             children: [
-              const Text('Current Net Worth', style: TextStyle(color: Colors.grey)),
+              const Text(
+                'Current Net Worth',
+                style: TextStyle(color: Colors.grey),
+              ),
               const SizedBox(height: 8),
               Text(
                 '\$${netWorth.toStringAsFixed(2)}',
-                style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: color),
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
               ),
             ],
           ),
@@ -119,13 +136,19 @@ class _NetWorthPageState extends State<NetWorthPage> {
           children: [
             TextField(
               controller: assetsController,
-              decoration: const InputDecoration(labelText: 'Total Assets', prefixText: '\$'),
+              decoration: const InputDecoration(
+                labelText: 'Total Assets',
+                prefixText: '\$',
+              ),
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 8),
             TextField(
               controller: liabilitiesController,
-              decoration: const InputDecoration(labelText: 'Total Liabilities', prefixText: '\$'),
+              decoration: const InputDecoration(
+                labelText: 'Total Liabilities',
+                prefixText: '\$',
+              ),
               keyboardType: TextInputType.number,
             ),
           ],
@@ -138,11 +161,14 @@ class _NetWorthPageState extends State<NetWorthPage> {
           FilledButton(
             onPressed: () {
               final assets = double.tryParse(assetsController.text) ?? 0;
-              final liabilities = double.tryParse(liabilitiesController.text) ?? 0;
-              context.read<NetWorthBloc>().add(AddNetWorthSnapshotEvent(
-                totalAssets: assets,
-                totalLiabilities: liabilities,
-              ));
+              final liabilities =
+                  double.tryParse(liabilitiesController.text) ?? 0;
+              context.read<NetWorthBloc>().add(
+                AddNetWorthSnapshotEvent(
+                  totalAssets: assets,
+                  totalLiabilities: liabilities,
+                ),
+              );
               Navigator.of(context).pop();
             },
             child: const Text('Save'),

@@ -40,5 +40,12 @@ class TaxEstimate extends Equatable {
   }
 
   @override
-  List<Object?> get props => [income, deductions, taxableIncome, effectiveRate, totalTax, takeHome];
+  List<Object?> get props => [
+    income,
+    deductions,
+    taxableIncome,
+    effectiveRate,
+    totalTax,
+    takeHome,
+  ];
 }

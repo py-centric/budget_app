@@ -6,6 +6,7 @@ import '../bloc/projection_state.dart';
 import '../widgets/projection_table.dart';
 import '../widgets/projection_chart.dart';
 import '../widgets/recurring_instance_edit_dialog.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class ProjectionPage extends StatelessWidget {
@@ -13,7 +14,8 @@ class ProjectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 1,
       appBar: AppBar(
         title: const Text('Projections'),
         actions: [
@@ -45,81 +47,93 @@ class ProjectionPage extends StatelessWidget {
                 if (state is ProjectionLoaded) {
                   return Column(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            const Text('Granularity:'),
-                            Switch.adaptive(
-                              value: state.isWeekly,
-                              onChanged: (_) {
-                                context.read<ProjectionBloc>().add(
-                                  const ToggleProjectionGranularity(),
-                                );
-                              },
-                            ),
-                            Text(state.isWeekly ? 'Weekly' : 'Daily'),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            const Text('Horizon:'),
-                            DropdownButton<String>(
-                              value: state.settings.defaultProjectionHorizon,
-                              items: const [
-                                DropdownMenuItem(
-                                  value: 'MONTH',
-                                  child: Text('Current Month'),
-                                ),
-                                DropdownMenuItem(
-                                  value: '30_DAYS',
-                                  child: Text('30 Days'),
-                                ),
-                                DropdownMenuItem(
-                                  value: '90_DAYS',
-                                  child: Text('90 Days'),
-                                ),
-                              ],
-                              onChanged: (val) {
-                                if (val != null) {
-                                  context.read<ProjectionBloc>().add(
-                                    ChangeProjectionHorizon(val),
-                                  );
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            const Text('Show Actuals:'),
-                            Switch.adaptive(
-                              value: state.showActuals,
-                              onChanged: (_) {
-                                context.read<ProjectionBloc>().add(
-                                  const ToggleShowActuals(),
-                                );
-                              },
-                            ),
-                            const Text('Show Potential:'),
-                            Switch.adaptive(
-                              value: state.showPotential,
-                              onChanged: (_) {
-                                context.read<ProjectionBloc>().add(
-                                  const ToggleShowPotential(),
-                                );
-                              },
-                            ),
-                          ],
+                      Card(
+                        margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          child: Wrap(
+                            spacing: 24,
+                            runSpacing: 8,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text('Granularity:'),
+                                  const SizedBox(width: 8),
+                                  Switch.adaptive(
+                                    value: state.isWeekly,
+                                    onChanged: (_) {
+                                      context.read<ProjectionBloc>().add(
+                                        const ToggleProjectionGranularity(),
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(state.isWeekly ? 'Weekly' : 'Daily'),
+                                ],
+                              ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text('Horizon:'),
+                                  const SizedBox(width: 8),
+                                  DropdownButton<String>(
+                                    value: state.settings.defaultProjectionHorizon,
+                                    items: const [
+                                      DropdownMenuItem(
+                                        value: 'MONTH',
+                                        child: Text('Current Month'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: '30_DAYS',
+                                        child: Text('30 Days'),
+                                      ),
+                                      DropdownMenuItem(
+                                        value: '90_DAYS',
+                                        child: Text('90 Days'),
+                                      ),
+                                    ],
+                                    onChanged: (val) {
+                                      if (val != null) {
+                                        context.read<ProjectionBloc>().add(
+                                          ChangeProjectionHorizon(val),
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text('Show Actuals:'),
+                                  Switch.adaptive(
+                                    value: state.showActuals,
+                                    onChanged: (_) {
+                                      context.read<ProjectionBloc>().add(
+                                        const ToggleShowActuals(),
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Text('Show Potential:'),
+                                  Switch.adaptive(
+                                    value: state.showPotential,
+                                    onChanged: (_) {
+                                      context.read<ProjectionBloc>().add(
+                                        const ToggleShowPotential(),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       Expanded(

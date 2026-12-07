@@ -7,6 +7,7 @@ import '../bloc/business_bloc.dart';
 import '../bloc/business_event.dart';
 import '../bloc/business_state.dart';
 import '../utils/logo_picker.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class ProfileSettingsPage extends StatelessWidget {
@@ -14,7 +15,8 @@ class ProfileSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 4,
       appBar: AppBar(title: const Text('Business Profiles')),
       body: BlocBuilder<BusinessBloc, BusinessState>(
         builder: (context, state) {
@@ -193,35 +195,41 @@ class ProfileSettingsPage extends StatelessWidget {
                         content: Wrap(
                           spacing: 8,
                           runSpacing: 8,
-                          children: [
-                            (Colors.blue, 'Blue'),
-                            (Colors.red, 'Red'),
-                            (Colors.green, 'Green'),
-                            (Colors.orange, 'Orange'),
-                            (Colors.purple, 'Purple'),
-                            (Colors.black, 'Black'),
-                          ].map(
-                            (item) => Semantics(
-                              button: true,
-                              label: 'Select ${item.$2} color',
-                              child: SizedBox(
-                                width: 48,
-                                height: 48,
-                                child: InkWell(
-                                  customBorder: const CircleBorder(),
-                                  onTap: () {
-                                    setState(
-                                      () => primaryColor = item.$1.toARGB32(),
-                                    );
-                                    Navigator.pop(context);
-                                  },
-                                  child: Center(
-                                    child: CircleAvatar(backgroundColor: item.$1),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ).toList(),
+                          children:
+                              [
+                                    (Colors.blue, 'Blue'),
+                                    (Colors.red, 'Red'),
+                                    (Colors.green, 'Green'),
+                                    (Colors.orange, 'Orange'),
+                                    (Colors.purple, 'Purple'),
+                                    (Colors.black, 'Black'),
+                                  ]
+                                  .map(
+                                    (item) => Semantics(
+                                      button: true,
+                                      label: 'Select ${item.$2} color',
+                                      child: SizedBox(
+                                        width: 48,
+                                        height: 48,
+                                        child: InkWell(
+                                          customBorder: const CircleBorder(),
+                                          onTap: () {
+                                            setState(
+                                              () => primaryColor = item.$1
+                                                  .toARGB32(),
+                                            );
+                                            Navigator.pop(context);
+                                          },
+                                          child: Center(
+                                            child: CircleAvatar(
+                                              backgroundColor: item.$1,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
                         ),
                       ),
                     );

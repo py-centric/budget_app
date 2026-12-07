@@ -41,7 +41,9 @@ void main() {
     );
   }
 
-  testWidgets('renders NetWorthHeader and accounts list in AccountsPage', (tester) async {
+  testWidgets('renders NetWorthHeader and accounts list in AccountsPage', (
+    tester,
+  ) async {
     final now = DateTime.now();
     final checkingAcc = Account(
       id: '1',

@@ -13,12 +13,14 @@ class AccessibilityProvider extends InheritedWidget {
   });
 
   static AccessibilitySettings of(BuildContext context) {
-    final provider = context.dependOnInheritedWidgetOfExactType<AccessibilityProvider>();
+    final provider = context
+        .dependOnInheritedWidgetOfExactType<AccessibilityProvider>();
     return provider?.settings ?? const AccessibilitySettings();
   }
 
   static void update(BuildContext context, AccessibilitySettings newSettings) {
-    final provider = context.dependOnInheritedWidgetOfExactType<AccessibilityProvider>();
+    final provider = context
+        .dependOnInheritedWidgetOfExactType<AccessibilityProvider>();
     provider?.onSettingsChanged(newSettings);
   }
 

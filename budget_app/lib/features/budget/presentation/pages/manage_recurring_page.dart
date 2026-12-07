@@ -6,6 +6,7 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../bloc/budget_bloc.dart';
 import '../bloc/budget_event.dart';
 import '../../../../shared/widgets/empty_state_widget.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class ManageRecurringPage extends StatefulWidget {
@@ -22,7 +23,8 @@ class _ManageRecurringPageState extends State<ManageRecurringPage> {
   Widget build(BuildContext context) {
     final recurringRepo = context.read<RecurringRepository>();
 
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 0,
       appBar: AppBar(
         title: const Text('Recurring Transactions'),
         actions: [
@@ -84,8 +86,10 @@ class _ManageRecurringPageState extends State<ManageRecurringPage> {
                   children: [
                     Text(CurrencyFormatter.format(item.amount)),
                     IconButton(
-                      icon: Icon(Icons.delete,
-                          color: Theme.of(context).colorScheme.error),
+                      icon: Icon(
+                        Icons.delete,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                       onPressed: () => _confirmDelete(context, item),
                     ),
                   ],
@@ -114,7 +118,8 @@ class _ManageRecurringPageState extends State<ManageRecurringPage> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error),
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () async {
               final navigator = Navigator.of(context);
               final budgetBloc = context.read<BudgetBloc>();

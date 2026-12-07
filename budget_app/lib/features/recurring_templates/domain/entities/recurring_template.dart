@@ -22,5 +22,14 @@ class RecurringTemplate extends Equatable {
   });
 
   @override
-  List<Object?> get props => [id, name, description, type, defaultAmount, defaultCategoryId, defaultInterval, defaultUnit];
+  List<Object?> get props => [
+    id,
+    name,
+    description,
+    type,
+    defaultAmount,
+    defaultCategoryId,
+    defaultInterval,
+    defaultUnit,
+  ];
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:budget_app/core/widgets/adaptive_date_picker.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/math_expression_parser.dart';
@@ -17,6 +17,7 @@ import '../../domain/entities/recurring_transaction.dart';
 import '../bloc/navigation_bloc.dart';
 import 'category_dropdown.dart';
 import 'split_transaction_dialog.dart';
+import 'transaction_form_shared_fields.dart';
 
 class TransactionForm extends StatefulWidget {
   final bool isIncome;
@@ -76,31 +77,24 @@ class _TransactionFormState extends State<TransactionForm> {
   void initState() {
     super.initState();
     _selectedDate = DateTime(widget.periodYear, widget.periodMonth, 1);
-    if (widget.existingEntry != null) {
-      if (widget.existingEntry is IncomeEntry) {
-        final entry = widget.existingEntry as IncomeEntry;
-        _selectedAccountId = entry.accountId;
-        _selectedCategoryId = entry.categoryId;
-        _amountController.text = entry.amount.toString();
-        _descriptionController.text = entry.description ?? '';
-        _selectedDate = entry.date;
-        _isPotential = entry.isPotential;
-      } else if (widget.existingEntry is ExpenseEntry) {
-        final entry = widget.existingEntry as ExpenseEntry;
-        _selectedAccountId = entry.accountId;
-        _selectedCategoryId = entry.categoryId;
-        _amountController.text = entry.amount.toString();
-        _descriptionController.text = entry.description ?? '';
-        _selectedDate = entry.date;
-        _isPotential = entry.isPotential;
-      }
+    final entry = widget.existingEntry;
+    if (entry is IncomeEntry) {
+      _selectedAccountId = entry.accountId;
+      _selectedCategoryId = entry.categoryId;
+      _amountController.text = entry.amount.toString();
+      _descriptionController.text = entry.description ?? '';
+      _selectedDate = entry.date;
+      _isPotential = entry.isPotential;
+    } else if (entry is ExpenseEntry) {
+      _selectedAccountId = entry.accountId;
+      _selectedCategoryId = entry.categoryId;
+      _amountController.text = entry.amount.toString();
+      _descriptionController.text = entry.description ?? '';
+      _selectedDate = entry.date;
+      _isPotential = entry.isPotential;
     } else {
-      final matching = widget.categories
-          .where((c) => c.type == _categoryType)
-          .toList();
-      if (matching.isNotEmpty) {
-        _selectedCategoryId = matching.first.id;
-      }
+      final matching = widget.categories.where((c) => c.type == _categoryType).toList();
+      if (matching.isNotEmpty) _selectedCategoryId = matching.first.id;
     }
   }
 
@@ -122,116 +116,84 @@ class _TransactionFormState extends State<TransactionForm> {
 
   String get _submitLabel => widget.isIncome ? 'Add Income' : 'Add Expense';
 
-  String get _successMessage => widget.isIncome
-      ? 'Income added successfully!'
-      : 'Expense added successfully!';
+  String get _successMessage =>
+      widget.isIncome ? 'Income added successfully!' : 'Expense added successfully!';
 
   CategoryType get _categoryType =>
       widget.isIncome ? CategoryType.income : CategoryType.expense;
 
   Future<void> _submit() async {
-    if (_formKey.currentState!.validate()) {
-      final amount = MathExpressionParser.evaluate(_amountController.text);
-      if (amount != null && amount > 0) {
-        String? targetBudgetId;
+    if (!_formKey.currentState!.validate()) return;
+    final amount = MathExpressionParser.evaluate(_amountController.text);
+    if (amount == null || amount <= 0) return;
 
-        if (_selectedDate.year != widget.periodYear ||
-            _selectedDate.month != widget.periodMonth) {
-          final choice = await _showDateOutsidePeriodDialog();
-          if (choice == _DateChoice.cancel) return;
-          if (choice == _DateChoice.move && mounted) {
-            final newPeriod = BudgetPeriod.fromDate(_selectedDate);
-            final newBudgetId =
-                'default_${newPeriod.year}_${newPeriod.month}';
-            targetBudgetId = newBudgetId;
-            final navBloc = context.read<NavigationBloc>();
-            final budgets =
-                await navBloc.budgetRepository.getBudgetsForPeriod(
-                  newPeriod,
-                );
-            if (budgets.isEmpty) {
-              await navBloc.budgetRepository.addBudget(
-                Budget(
-                  id: newBudgetId,
-                  name: 'Main Budget',
-                  periodMonth: newPeriod.month,
-                  periodYear: newPeriod.year,
-                  isActive: true,
-                ),
-              );
-            }
-            navBloc.add(ChangePeriod(newPeriod));
-          }
-        }
-
-        if (_isSplit && _splits != null && _splits!.isNotEmpty) {
-          widget.onSubmit(
-            '',
-            amount,
-            _selectedCategoryId ?? widget.categories.first.id,
-            _descriptionController.text.isEmpty
-                ? null
-                : _descriptionController.text,
-            _selectedDate,
-            isRecurring: _isRecurring,
-            interval: _isRecurring
-                ? int.tryParse(_intervalController.text)
-                : null,
-            unit: _isRecurring ? _selectedUnit : null,
-            endDate: _isRecurring ? _endDate : null,
-            isPotential: _isPotential,
-            splits: _splits,
-            targetBudgetId: targetBudgetId,
-            accountId: _selectedAccountId,
-          );
-        } else if (_selectedCategoryId != null) {
-          widget.onSubmit(
-            '',
-            amount,
-            _selectedCategoryId!,
-            _descriptionController.text.isEmpty
-                ? null
-                : _descriptionController.text,
-            _selectedDate,
-            isRecurring: _isRecurring,
-            interval: _isRecurring
-                ? int.tryParse(_intervalController.text)
-                : null,
-            unit: _isRecurring ? _selectedUnit : null,
-            endDate: _isRecurring ? _endDate : null,
-            isPotential: _isPotential,
-            targetBudgetId: targetBudgetId,
-            accountId: _selectedAccountId,
+    String? targetBudgetId;
+    if (_selectedDate.year != widget.periodYear ||
+        _selectedDate.month != widget.periodMonth) {
+      final choice = await _showDateOutsidePeriodDialog();
+      if (choice == _DateChoice.cancel) return;
+      if (choice == _DateChoice.move && mounted) {
+        final newPeriod = BudgetPeriod.fromDate(_selectedDate);
+        final newBudgetId = 'default_${newPeriod.year}_${newPeriod.month}';
+        targetBudgetId = newBudgetId;
+        final navBloc = context.read<NavigationBloc>();
+        final budgets = await navBloc.budgetRepository.getBudgetsForPeriod(newPeriod);
+        if (budgets.isEmpty) {
+          await navBloc.budgetRepository.addBudget(
+            Budget(
+              id: newBudgetId,
+              name: 'Main Budget',
+              periodMonth: newPeriod.month,
+              periodYear: newPeriod.year,
+              isActive: true,
+            ),
           );
         }
-        if (!mounted) return;
-        _amountController.clear();
-        _descriptionController.clear();
-        setState(() {
-          _selectedDate = DateTime(widget.periodYear, widget.periodMonth, 1);
-          _selectedAccountId = null;
-          _isRecurring = false;
-          _isPotential = false;
-          _endDate = null;
-          _intervalController.text = '1';
-          _isSplit = false;
-          _splits = null;
-        });
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_successMessage)));
+        navBloc.add(ChangePeriod(newPeriod));
       }
     }
+
+    final hasSplits = _isSplit && _splits != null && _splits!.isNotEmpty;
+    final effectiveCategoryId = hasSplits
+        ? (_selectedCategoryId ?? widget.categories.first.id)
+        : _selectedCategoryId;
+    if (effectiveCategoryId != null) {
+      widget.onSubmit(
+        '',
+        amount,
+        effectiveCategoryId,
+        _descriptionController.text.isEmpty ? null : _descriptionController.text,
+        _selectedDate,
+        isRecurring: _isRecurring,
+        interval: _isRecurring ? int.tryParse(_intervalController.text) : null,
+        unit: _isRecurring ? _selectedUnit : null,
+        endDate: _isRecurring ? _endDate : null,
+        isPotential: _isPotential,
+        splits: hasSplits ? _splits : null,
+        targetBudgetId: targetBudgetId,
+        accountId: _selectedAccountId,
+      );
+    }
+    if (!mounted) return;
+    _amountController.clear();
+    _descriptionController.clear();
+    setState(() {
+      _selectedDate = DateTime(widget.periodYear, widget.periodMonth, 1);
+      _selectedAccountId = null;
+      _isRecurring = false;
+      _isPotential = false;
+      _endDate = null;
+      _intervalController.text = '1';
+      _isSplit = false;
+      _splits = null;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_successMessage)));
   }
 
   Future<_DateChoice> _showDateOutsidePeriodDialog() async {
-    final currentMonthName = DateFormat('MMMM').format(
-      DateTime(widget.periodYear, widget.periodMonth, 1),
-    );
+    final currentMonthName = DateFormat('MMMM').format(DateTime(widget.periodYear, widget.periodMonth, 1));
     final entryMonthName = DateFormat('MMMM').format(_selectedDate);
-    final formattedDate = DateFormat('EEEE, MMMM d, yyyy').format(
-      _selectedDate,
-    );
+    final formattedDate = DateFormat('EEEE, MMMM d, yyyy').format(_selectedDate);
     return await showDialog<_DateChoice>(
       context: context,
       builder: (context) => AlertDialog(
@@ -241,18 +203,12 @@ class _TransactionFormState extends State<TransactionForm> {
         ),
         actions: [
           TextButton(
-            onPressed: () =>
-                Navigator.pop(context, _DateChoice.keep),
-            child: Text(
-              'Keep in $currentMonthName ${widget.periodYear}',
-            ),
+            onPressed: () => Navigator.pop(context, _DateChoice.keep),
+            child: Text('Keep in $currentMonthName ${widget.periodYear}'),
           ),
           TextButton(
-            onPressed: () =>
-                Navigator.pop(context, _DateChoice.move),
-            child: Text(
-              'Move to $entryMonthName ${_selectedDate.year}',
-            ),
+            onPressed: () => Navigator.pop(context, _DateChoice.move),
+            child: Text('Move to $entryMonthName ${_selectedDate.year}'),
           ),
         ],
       ),
@@ -268,17 +224,12 @@ class _TransactionFormState extends State<TransactionForm> {
       return;
     }
 
-    final filteredCategories = widget.categories
-        .where((c) => c.type == _categoryType)
-        .toList();
-
+    final filteredCategories = widget.categories.where((c) => c.type == _categoryType).toList();
     if (filteredCategories.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            widget.isIncome
-                ? 'No income categories available'
-                : 'No expense categories available',
+            widget.isIncome ? 'No income categories available' : 'No expense categories available',
           ),
         ),
       );
@@ -291,28 +242,20 @@ class _TransactionFormState extends State<TransactionForm> {
         totalAmount: amount,
         categories: filteredCategories,
         existingSplits: _splits,
-        onSave: (splits) {
-          setState(() {
-            _splits = splits;
-            _isSplit = splits.isNotEmpty;
-            if (_isSplit) {
-              _selectedCategoryId = splits.first.categoryId;
-            }
-          });
-        },
+        onSave: (splits) => setState(() {
+          _splits = splits;
+          _isSplit = splits.isNotEmpty;
+          if (_isSplit) _selectedCategoryId = splits.first.categoryId;
+        }),
       ),
     );
   }
 
   List<Account> _resolveAccounts(BuildContext context) {
-    if (widget.accounts != null) {
-      return widget.accounts!;
-    }
+    if (widget.accounts != null) return widget.accounts!;
     try {
       final accountState = context.read<AccountBloc>().state;
-      if (accountState is AccountLoaded) {
-        return accountState.accounts;
-      }
+      if (accountState is AccountLoaded) return accountState.accounts;
     } catch (_) {}
     return <Account>[];
   }
@@ -320,7 +263,6 @@ class _TransactionFormState extends State<TransactionForm> {
   @override
   Widget build(BuildContext context) {
     final availableAccounts = _resolveAccounts(context);
-    final splitColor = Theme.of(context).colorScheme.tertiary;
 
     return Card(
       child: Padding(
@@ -332,17 +274,13 @@ class _TransactionFormState extends State<TransactionForm> {
             children: [
               Text(
                 _title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               BlocBuilder<SettingsBloc, SettingsState>(
                 builder: (context, state) {
                   final currencyCode = state.settings.currencyCode;
-                  final currencySymbol = CurrencyFormatter.getSymbol(
-                    currencyCode: currencyCode,
-                  );
+                  final currencySymbol = CurrencyFormatter.getSymbol(currencyCode: currencyCode);
 
                   return TextFormField(
                     controller: _amountController,
@@ -351,14 +289,9 @@ class _TransactionFormState extends State<TransactionForm> {
                       prefixText: '$currencySymbol ',
                       helperText: 'You can enter math like 10+5*2',
                     ),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                      signed: false,
-                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: false),
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter an amount';
-                      }
+                      if (value == null || value.isEmpty) return 'Please enter an amount';
                       final parsed = MathExpressionParser.evaluate(value);
                       if (parsed == null || parsed <= 0) {
                         return 'Please enter a valid positive amount or expression';
@@ -374,11 +307,7 @@ class _TransactionFormState extends State<TransactionForm> {
                 filterType: _categoryType,
                 initialValue: _selectedCategoryId,
                 labelText: 'Category',
-                onChanged: (value) {
-                  setState(() {
-                    _selectedCategoryId = value;
-                  });
-                },
+                onChanged: (value) => setState(() => _selectedCategoryId = value),
                 validator: (value) {
                   if ((value == null || value.isEmpty) && !_isSplit) {
                     return 'Please select a category';
@@ -387,112 +316,41 @@ class _TransactionFormState extends State<TransactionForm> {
                 },
               ),
               const SizedBox(height: 8),
-              if (!_isSplit)
-                OutlinedButton.icon(
-                  onPressed: _showSplitDialog,
-                  icon: const Icon(Icons.call_split, size: 18),
-                  label: const Text('Split Transaction'),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: splitColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: splitColor.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.check_circle, color: splitColor, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Split into ${_splits?.length ?? 0} categories',
-                          style: TextStyle(color: splitColor),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _isSplit = false;
-                            _splits = null;
-                          });
-                        },
-                        child: const Text('Cancel'),
-                      ),
-                    ],
-                  ),
-                ),
+              TransactionSplitSection(
+                isSplit: _isSplit,
+                splitCount: _splits?.length ?? 0,
+                onShowSplitDialog: _showSplitDialog,
+                onCancelSplit: () => setState(() {
+                  _isSplit = false;
+                  _splits = null;
+                }),
+              ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String?>(
-                key: const Key('transaction_account_dropdown'),
-                initialValue: _selectedAccountId,
-                decoration: InputDecoration(
-                  labelText: 'Account (optional)',
-                  prefixIcon: Icon(
-                    Icons.account_balance,
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                ),
-                items: [
-                  const DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('None (Unassigned)'),
-                  ),
-                  ...availableAccounts.map(
-                    (acc) => DropdownMenuItem<String?>(
-                      value: acc.id,
-                      child: Row(
-                        children: [
-                          Text(acc.name),
-                          const SizedBox(width: 8),
-                          Text(
-                            '(${acc.type.displayName})',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.outline,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                onChanged: (value) {
-                  setState(() {
-                    _selectedAccountId = value;
-                  });
-                },
+              TransactionAccountDropdown(
+                dropdownKey: const Key('transaction_account_dropdown'),
+                selectedAccountId: _selectedAccountId,
+                availableAccounts: availableAccounts,
+                onChanged: (value) => setState(() => _selectedAccountId = value),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description (optional)',
-                ),
+                decoration: const InputDecoration(labelText: 'Description (optional)'),
                 maxLength: 200,
               ),
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.calendar_today),
-                title: Text(
-                  'Date: ${_selectedDate.toLocal().toString().split(' ')[0]}',
-                ),
+                title: Text('Date: ${_selectedDate.toLocal().toString().split(' ')[0]}'),
                 onTap: () async {
-                  final picked = await showDatePicker(
+                  final picked = await showAdaptiveDatePicker(
                     context: context,
                     initialDate: _selectedDate,
                     firstDate: DateTime(2000),
                     lastDate: DateTime(2100),
                   );
-                  if (picked != null) {
-                    setState(() {
-                      _selectedDate = picked;
-                    });
-                  }
+                  if (picked != null) setState(() => _selectedDate = picked);
                 },
               ),
               const Divider(),
@@ -500,111 +358,24 @@ class _TransactionFormState extends State<TransactionForm> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(_potentialLabel),
                 value: _isPotential,
-                onChanged: (value) {
-                  setState(() {
-                    _isPotential = value;
-                  });
-                },
+                onChanged: (value) => setState(() => _isPotential = value),
               ),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Recurring Transaction'),
-                value: _isRecurring,
-                onChanged: (value) {
-                  setState(() {
-                    _isRecurring = value;
-                  });
-                },
+              TransactionRecurrenceSection(
+                isRecurring: _isRecurring,
+                onRecurringChanged: (value) => setState(() => _isRecurring = value),
+                intervalController: _intervalController,
+                selectedUnit: _selectedUnit,
+                onUnitChanged: (value) => setState(() => _selectedUnit = value),
+                selectedDate: _selectedDate,
+                endDate: _endDate,
+                onEndDateChanged: (value) => setState(() => _endDate = value),
               ),
-              if (_isRecurring) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: TextFormField(
-                        controller: _intervalController,
-                        decoration: const InputDecoration(labelText: 'Every'),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        validator: (value) {
-                          if (_isRecurring &&
-                              (value == null || value.isEmpty)) {
-                            return 'Required';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      flex: 2,
-                      child: DropdownButtonFormField<RecurrenceUnit>(
-                        initialValue: _selectedUnit,
-                        decoration: const InputDecoration(labelText: 'Unit'),
-                        items: RecurrenceUnit.values.map((unit) {
-                          return DropdownMenuItem(
-                            value: unit,
-                            child: Text(
-                              unit.toString().split('.').last.toUpperCase(),
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedUnit = value;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.event_busy),
-                  title: Text(
-                    _endDate == null
-                        ? 'No End Date (Never expires)'
-                        : 'End Date: ${_endDate!.toLocal().toString().split(' ')[0]}',
-                  ),
-                  trailing: _endDate != null
-                      ? IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            setState(() {
-                              _endDate = null;
-                            });
-                          },
-                        )
-                      : null,
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: _endDate ?? _selectedDate,
-                      firstDate: _selectedDate,
-                      lastDate: DateTime(2100),
-                    );
-                    if (picked != null) {
-                      setState(() {
-                        _endDate = picked;
-                      });
-                    }
-                  },
-                ),
-              ],
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: _submit,
                 icon: Icon(_submitIcon),
                 label: Text(_submitLabel),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
+                style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
               ),
             ],
           ),

@@ -17,7 +17,8 @@ void main() {
 
     test('copyWith creates new instance', () {
       final streak = SavingsStreak(
-        currentStreak: 15, longestStreak: 30,
+        currentStreak: 15,
+        longestStreak: 30,
         lastSavingsDate: DateTime(2024, 6, 15),
       );
       final updated = streak.copyWith(currentStreak: 16);
@@ -28,7 +29,8 @@ void main() {
 
     test('copyWith with no args returns equal instance', () {
       final streak = SavingsStreak(
-        currentStreak: 15, longestStreak: 30,
+        currentStreak: 15,
+        longestStreak: 30,
         lastSavingsDate: DateTime(2024, 6, 15),
       );
       expect(streak.copyWith(), equals(streak));
@@ -42,10 +44,7 @@ void main() {
     });
 
     test('fromMap with null and missing fields uses defaults', () {
-      final map = <String, dynamic>{
-        'current_streak': 5,
-        'longest_streak': 10,
-      };
+      final map = <String, dynamic>{'current_streak': 5, 'longest_streak': 10};
       final result = SavingsStreak.fromMap(map);
       expect(result.currentStreak, 5);
       expect(result.longestStreak, 10);
@@ -54,11 +53,13 @@ void main() {
 
     test('equality works', () {
       final s1 = SavingsStreak(
-        currentStreak: 15, longestStreak: 30,
+        currentStreak: 15,
+        longestStreak: 30,
         lastSavingsDate: DateTime(2024, 6, 15),
       );
       final s2 = SavingsStreak(
-        currentStreak: 15, longestStreak: 30,
+        currentStreak: 15,
+        longestStreak: 30,
         lastSavingsDate: DateTime(2024, 6, 15),
       );
       expect(s1, equals(s2));

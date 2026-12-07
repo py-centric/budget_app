@@ -44,15 +44,17 @@ class CalculateDebtPayoff {
       totalMonths = totalMonths > months ? totalMonths : months;
       totalInterest += interest;
 
-      items.add(DebtPayoffItem(
-        name: debt.name,
-        balance: debt.balance,
-        apr: debt.apr,
-        minimumPayment: debt.minimumPayment,
-        payoffOrder: order + 1,
-        monthsToPayoff: months,
-        interestPaid: interest,
-      ));
+      items.add(
+        DebtPayoffItem(
+          name: debt.name,
+          balance: debt.balance,
+          apr: debt.apr,
+          minimumPayment: debt.minimumPayment,
+          payoffOrder: order + 1,
+          monthsToPayoff: months,
+          interestPaid: interest,
+        ),
+      );
 
       if (order == 0) {
         remainingPayment += items.first.minimumPayment;

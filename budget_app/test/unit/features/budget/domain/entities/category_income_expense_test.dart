@@ -6,7 +6,12 @@ import 'package:budget_app/features/budget/domain/entities/income_entry.dart';
 void main() {
   group('Category', () {
     test('props are correct', () {
-      const cat = Category(id: 'c-1', name: 'Food', type: CategoryType.expense, icon: '🍔');
+      const cat = Category(
+        id: 'c-1',
+        name: 'Food',
+        type: CategoryType.expense,
+        icon: '🍔',
+      );
       expect(cat.props, ['c-1', 'Food', CategoryType.expense, '🍔']);
     });
 
@@ -29,21 +34,40 @@ void main() {
   group('ExpenseEntry', () {
     final date = DateTime(2024, 6, 15);
     final entry = ExpenseEntry(
-      id: 'e-1', budgetId: 'b1', amount: 50, categoryId: 'food',
-      description: 'Lunch', date: date,
+      id: 'e-1',
+      budgetId: 'b1',
+      amount: 50,
+      categoryId: 'food',
+      description: 'Lunch',
+      date: date,
     );
 
     test('props are correct', () {
       expect(entry.props, [
-        'e-1', 'b1', 50, 'food', 'Lunch', date,
-        null, null, null, null, null, null, false,
+        'e-1',
+        'b1',
+        50,
+        'food',
+        'Lunch',
+        date,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false,
       ]);
     });
 
     test('copyWith not available - create new entry', () {
       final updated = ExpenseEntry(
-        id: 'e-1', budgetId: 'b1', amount: 75, categoryId: 'food',
-        description: 'Lunch', date: date,
+        id: 'e-1',
+        budgetId: 'b1',
+        amount: 75,
+        categoryId: 'food',
+        description: 'Lunch',
+        date: date,
       );
       expect(updated.amount, 75);
       expect(entry.amount, 50);
@@ -51,7 +75,10 @@ void main() {
 
     test('default isPotential is false', () {
       final entry = ExpenseEntry(
-        id: 'e-1', budgetId: 'b1', amount: 50, categoryId: 'food',
+        id: 'e-1',
+        budgetId: 'b1',
+        amount: 50,
+        categoryId: 'food',
         date: date,
       );
       expect(entry.isPotential, isFalse);
@@ -70,10 +97,14 @@ void main() {
 
     test('fromMap deserializes correctly', () {
       final map = {
-        'id': 'e-1', 'budget_id': 'b1', 'amount': 50.0,
-        'category_id': 'food', 'description': 'Lunch',
+        'id': 'e-1',
+        'budget_id': 'b1',
+        'amount': 50.0,
+        'category_id': 'food',
+        'description': 'Lunch',
         'date': date.toIso8601String(),
-        'period_month': 6, 'period_year': 2024,
+        'period_month': 6,
+        'period_year': 2024,
         'is_potential': 0,
       };
       final result = ExpenseEntry.fromMap(map);
@@ -86,9 +117,13 @@ void main() {
 
     test('fromMap with legacy category field', () {
       final map = {
-        'id': 'e-1', 'budget_id': 'b1', 'amount': 50.0,
-        'category': 'food', 'description': null,
-        'date': date.toIso8601String(), 'is_potential': 1,
+        'id': 'e-1',
+        'budget_id': 'b1',
+        'amount': 50.0,
+        'category': 'food',
+        'description': null,
+        'date': date.toIso8601String(),
+        'is_potential': 1,
       };
       final result = ExpenseEntry.fromMap(map);
       expect(result.categoryId, 'food');
@@ -97,7 +132,9 @@ void main() {
 
     test('fromMap with null budget_id defaults to default', () {
       final map = {
-        'id': 'e-1', 'amount': 50.0, 'category_id': 'food',
+        'id': 'e-1',
+        'amount': 50.0,
+        'category_id': 'food',
         'date': date.toIso8601String(),
       };
       final result = ExpenseEntry.fromMap(map);
@@ -106,8 +143,11 @@ void main() {
 
     test('fromMap with null optional fields', () {
       final map = {
-        'id': 'e-1', 'budget_id': 'b1', 'amount': 50.0,
-        'category_id': 'food', 'date': date.toIso8601String(),
+        'id': 'e-1',
+        'budget_id': 'b1',
+        'amount': 50.0,
+        'category_id': 'food',
+        'date': date.toIso8601String(),
       };
       final result = ExpenseEntry.fromMap(map);
       expect(result.description, isNull);
@@ -117,16 +157,24 @@ void main() {
 
     test('equality works', () {
       final e2 = ExpenseEntry(
-        id: 'e-1', budgetId: 'b1', amount: 50, categoryId: 'food',
-        description: 'Lunch', date: date,
+        id: 'e-1',
+        budgetId: 'b1',
+        amount: 50,
+        categoryId: 'food',
+        description: 'Lunch',
+        date: date,
       );
       expect(entry, equals(e2));
     });
 
     test('isPotential entry', () {
       final potential = ExpenseEntry(
-        id: 'e-2', budgetId: 'b1', amount: 100, categoryId: 'travel',
-        date: date, isPotential: true,
+        id: 'e-2',
+        budgetId: 'b1',
+        amount: 100,
+        categoryId: 'travel',
+        date: date,
+        isPotential: true,
       );
       expect(potential.isPotential, isTrue);
       expect(potential.toMap()['is_potential'], 1);
@@ -136,20 +184,37 @@ void main() {
   group('IncomeEntry', () {
     final date = DateTime(2024, 6, 15);
     final entry = IncomeEntry(
-      id: 'i-1', budgetId: 'b1', amount: 3000, description: 'Salary',
+      id: 'i-1',
+      budgetId: 'b1',
+      amount: 3000,
+      description: 'Salary',
       date: date,
     );
 
     test('props are correct', () {
       expect(entry.props, [
-        'i-1', 'b1', 3000, 'Salary', date,
-        null, null, null, null, null, null, null, false,
+        'i-1',
+        'b1',
+        3000,
+        'Salary',
+        date,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false,
       ]);
     });
 
     test('default isPotential is false', () {
       final entry = IncomeEntry(
-        id: 'i-1', budgetId: 'b1', amount: 3000, date: date,
+        id: 'i-1',
+        budgetId: 'b1',
+        amount: 3000,
+        date: date,
       );
       expect(entry.isPotential, isFalse);
     });
@@ -166,10 +231,15 @@ void main() {
 
     test('fromMap deserializes correctly', () {
       final map = {
-        'id': 'i-1', 'budget_id': 'b1', 'amount': 3000.0,
-        'description': 'Salary', 'date': date.toIso8601String(),
-        'period_month': 6, 'period_year': 2024,
-        'category_id': 'salary', 'is_potential': 0,
+        'id': 'i-1',
+        'budget_id': 'b1',
+        'amount': 3000.0,
+        'description': 'Salary',
+        'date': date.toIso8601String(),
+        'period_month': 6,
+        'period_year': 2024,
+        'category_id': 'salary',
+        'is_potential': 0,
       };
       final result = IncomeEntry.fromMap(map);
       expect(result.id, 'i-1');
@@ -181,7 +251,8 @@ void main() {
 
     test('fromMap with null budget_id defaults to default', () {
       final map = {
-        'id': 'i-1', 'amount': 3000.0,
+        'id': 'i-1',
+        'amount': 3000.0,
         'date': date.toIso8601String(),
       };
       final result = IncomeEntry.fromMap(map);
@@ -190,7 +261,9 @@ void main() {
 
     test('fromMap with null optional fields', () {
       final map = {
-        'id': 'i-1', 'budget_id': 'b1', 'amount': 3000.0,
+        'id': 'i-1',
+        'budget_id': 'b1',
+        'amount': 3000.0,
         'date': date.toIso8601String(),
       };
       final result = IncomeEntry.fromMap(map);
@@ -201,7 +274,10 @@ void main() {
 
     test('equality works', () {
       final i2 = IncomeEntry(
-        id: 'i-1', budgetId: 'b1', amount: 3000, description: 'Salary',
+        id: 'i-1',
+        budgetId: 'b1',
+        amount: 3000,
+        description: 'Salary',
         date: date,
       );
       expect(entry, equals(i2));
@@ -209,7 +285,11 @@ void main() {
 
     test('isPotential entry', () {
       final potential = IncomeEntry(
-        id: 'i-2', budgetId: 'b1', amount: 500, date: date, isPotential: true,
+        id: 'i-2',
+        budgetId: 'b1',
+        amount: 500,
+        date: date,
+        isPotential: true,
       );
       expect(potential.isPotential, isTrue);
       expect(potential.toMap()['is_potential'], 1);

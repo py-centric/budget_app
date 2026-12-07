@@ -1,0 +1,10 @@
+# Rootless multi-stage Containerfile for budget_app Flutter Web bundle
+FROM docker.io/nginxinc/nginx-unprivileged:1.27-alpine
+
+USER 101
+WORKDIR /usr/share/nginx/html
+COPY --chown=101:101 build/web/ /usr/share/nginx/html/
+
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/ >/dev/null 2>&1 || exit 1

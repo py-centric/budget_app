@@ -16,7 +16,13 @@ class SpendingTrend extends Equatable {
   });
 
   @override
-  List<Object?> get props => [categoryId, categoryName, monthlyData, averageMonthly, trendPercentage];
+  List<Object?> get props => [
+    categoryId,
+    categoryName,
+    monthlyData,
+    averageMonthly,
+    trendPercentage,
+  ];
 }
 
 class MonthlySpending extends Equatable {
@@ -24,7 +30,11 @@ class MonthlySpending extends Equatable {
   final int month;
   final double amount;
 
-  const MonthlySpending({required this.year, required this.month, required this.amount});
+  const MonthlySpending({
+    required this.year,
+    required this.month,
+    required this.amount,
+  });
 
   @override
   List<Object?> get props => [year, month, amount];

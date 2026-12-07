@@ -17,7 +17,9 @@ class InvestmentPortfolioCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final formatter = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
-    final netReturn = portfolio.totalMarketValue - (portfolio.totalDeposited - portfolio.totalWithdrawn);
+    final netReturn =
+        portfolio.totalMarketValue -
+        (portfolio.totalDeposited - portfolio.totalWithdrawn);
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -29,7 +31,9 @@ class InvestmentPortfolioCard extends StatelessWidget {
         ),
         title: Text(
           portfolio.account.name,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         subtitle: Text(
           'Target Return: ${portfolio.targetAnnualReturnRate.toStringAsFixed(1)}% | Net Return: ${formatter.format(netReturn)}',

@@ -10,7 +10,11 @@ class CreditCardDao extends BaseDao {
 
   Future<Map<String, dynamic>?> getCreditCardById(String id) async {
     final database = await db;
-    final maps = await database.query('credit_cards', where: 'id = ?', whereArgs: [id]);
+    final maps = await database.query(
+      'credit_cards',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (maps.isEmpty) return null;
     return maps.first;
   }

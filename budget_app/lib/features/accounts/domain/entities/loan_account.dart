@@ -34,7 +34,8 @@ class LoanAccount extends Equatable {
       originalPrincipal: originalPrincipal ?? this.originalPrincipal,
       currentPrincipal: currentPrincipal ?? this.currentPrincipal,
       interestRateApr: interestRateApr ?? this.interestRateApr,
-      minimumMonthlyPayment: minimumMonthlyPayment ?? this.minimumMonthlyPayment,
+      minimumMonthlyPayment:
+          minimumMonthlyPayment ?? this.minimumMonthlyPayment,
       originationDate: originationDate ?? this.originationDate,
       isPaidOff: isPaidOff ?? this.isPaidOff,
     );
@@ -42,12 +43,12 @@ class LoanAccount extends Equatable {
 
   @override
   List<Object?> get props => [
-        account,
-        originalPrincipal,
-        currentPrincipal,
-        interestRateApr,
-        minimumMonthlyPayment,
-        originationDate,
-        isPaidOff,
-      ];
+    account,
+    originalPrincipal,
+    currentPrincipal,
+    interestRateApr,
+    minimumMonthlyPayment,
+    originationDate,
+    isPaidOff,
+  ];
 }

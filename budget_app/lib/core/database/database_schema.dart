@@ -2,10 +2,12 @@ import 'package:sqflite/sqflite.dart';
 import 'package:budget_app/core/constants/app_constants.dart';
 import 'database_tables.dart';
 import 'database_indices.dart';
+import 'migrations/migrations_v30.dart';
 
 class DatabaseSchema {
   static Future<void> onCreate(Database db, int version) async {
     await createTables(db);
+    await MigrationsV30.migrate(db, 29);
     await createIndices(db);
     await seedInitialData(db);
   }

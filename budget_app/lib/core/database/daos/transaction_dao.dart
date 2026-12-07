@@ -21,7 +21,11 @@ class TransactionDao extends BaseDao {
 
   Future<int> deleteIncome(String id) async {
     final database = await db;
-    return await database.delete('income_entries', where: 'id = ?', whereArgs: [id]);
+    return await database.delete(
+      'income_entries',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<int> insertExpense(Map<String, dynamic> expense) async {
@@ -41,7 +45,11 @@ class TransactionDao extends BaseDao {
 
   Future<int> deleteExpense(String id) async {
     final database = await db;
-    return await database.delete('expense_entries', where: 'id = ?', whereArgs: [id]);
+    return await database.delete(
+      'expense_entries',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<List<Map<String, dynamic>>> getAllIncome() async {
@@ -210,7 +218,11 @@ class TransactionDao extends BaseDao {
 
   Future<void> deleteRecurringTransaction(String id) async {
     final database = await db;
-    await database.delete('recurring_transactions', where: 'id = ?', whereArgs: [id]);
+    await database.delete(
+      'recurring_transactions',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<List<Map<String, dynamic>>> getAllRecurringTransactions() async {
@@ -241,7 +253,11 @@ class TransactionDao extends BaseDao {
 
   Future<void> deleteRecurringOverride(String id) async {
     final database = await db;
-    await database.delete('recurring_overrides', where: 'id = ?', whereArgs: [id]);
+    await database.delete(
+      'recurring_overrides',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<List<Map<String, dynamic>>> getOverridesForTemplate(
@@ -284,7 +300,11 @@ class TransactionDao extends BaseDao {
 
   Future<void> deleteSplit(String id) async {
     final database = await db;
-    await database.delete('transaction_splits', where: 'id = ?', whereArgs: [id]);
+    await database.delete(
+      'transaction_splits',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<void> deleteSplitsForTransaction(String parentId) async {

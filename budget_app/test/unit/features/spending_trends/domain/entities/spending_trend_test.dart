@@ -35,28 +35,31 @@ void main() {
     );
 
     test('props are correct', () {
-      expect(trend.props, [
-        'cat-1', 'Food', trend.monthlyData, 450, 12.5,
-      ]);
+      expect(trend.props, ['cat-1', 'Food', trend.monthlyData, 450, 12.5]);
     });
 
     test('equality works', () {
       const trend2 = SpendingTrend(
-        categoryId: 'cat-1', categoryName: 'Food',
+        categoryId: 'cat-1',
+        categoryName: 'Food',
         monthlyData: [
           MonthlySpending(year: 2024, month: 1, amount: 400),
           MonthlySpending(year: 2024, month: 2, amount: 450),
           MonthlySpending(year: 2024, month: 3, amount: 500),
         ],
-        averageMonthly: 450, trendPercentage: 12.5,
+        averageMonthly: 450,
+        trendPercentage: 12.5,
       );
       expect(trend, equals(trend2));
     });
 
     test('empty monthlyData', () {
       const empty = SpendingTrend(
-        categoryId: 'cat-1', categoryName: 'Food',
-        monthlyData: [], averageMonthly: 0, trendPercentage: 0,
+        categoryId: 'cat-1',
+        categoryName: 'Food',
+        monthlyData: [],
+        averageMonthly: 0,
+        trendPercentage: 0,
       );
       expect(empty.monthlyData, isEmpty);
       expect(empty.averageMonthly, 0);

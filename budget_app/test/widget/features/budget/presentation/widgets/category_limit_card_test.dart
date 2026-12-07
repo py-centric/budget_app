@@ -20,9 +20,12 @@ void main() {
   });
 
   final limit = CategoryLimit(
-    id: 'cl-1', categoryId: 'food', amount: 500,
+    id: 'cl-1',
+    categoryId: 'food',
+    amount: 500,
     period: LimitPeriod.monthly,
-    createdAt: DateTime(2024, 6, 1), updatedAt: DateTime(2024, 6, 1),
+    createdAt: DateTime(2024, 6, 1),
+    updatedAt: DateTime(2024, 6, 1),
   );
 
   Widget buildCard({
@@ -35,12 +38,14 @@ void main() {
         body: BlocProvider<SettingsBloc>.value(
           value: mockSettingsBloc,
           child: CategoryLimitCard(
-            limitWithSpending: data ?? CategoryLimitWithSpending(
-              limit: limit,
-              spentAmount: 300,
-              categoryName: 'Food',
-              categoryIcon: 'restaurant',
-            ),
+            limitWithSpending:
+                data ??
+                CategoryLimitWithSpending(
+                  limit: limit,
+                  spentAmount: 300,
+                  categoryName: 'Food',
+                  categoryIcon: 'restaurant',
+                ),
             onEdit: onEdit,
             onDelete: onDelete,
           ),
@@ -62,15 +67,22 @@ void main() {
 
     testWidgets('shows weekly label for weekly limit', (tester) async {
       final weeklyLimit = CategoryLimit(
-        id: 'cl-2', categoryId: 'food', amount: 100,
+        id: 'cl-2',
+        categoryId: 'food',
+        amount: 100,
         period: LimitPeriod.weekly,
-        createdAt: DateTime.now(), updatedAt: DateTime.now(),
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
       );
-      await tester.pumpWidget(buildCard(
-        data: CategoryLimitWithSpending(
-          limit: weeklyLimit, spentAmount: 50, categoryName: 'Food',
+      await tester.pumpWidget(
+        buildCard(
+          data: CategoryLimitWithSpending(
+            limit: weeklyLimit,
+            spentAmount: 50,
+            categoryName: 'Food',
+          ),
         ),
-      ));
+      );
       expect(find.text('Weekly'), findsOneWidget);
     });
 
@@ -80,11 +92,15 @@ void main() {
     });
 
     testWidgets('shows over budget message', (tester) async {
-      await tester.pumpWidget(buildCard(
-        data: CategoryLimitWithSpending(
-          limit: limit, spentAmount: 600, categoryName: 'Food',
+      await tester.pumpWidget(
+        buildCard(
+          data: CategoryLimitWithSpending(
+            limit: limit,
+            spentAmount: 600,
+            categoryName: 'Food',
+          ),
         ),
-      ));
+      );
       expect(find.textContaining('Over by'), findsOneWidget);
     });
 
@@ -111,11 +127,15 @@ void main() {
     });
 
     testWidgets('renders with null icon uses default', (tester) async {
-      await tester.pumpWidget(buildCard(
-        data: CategoryLimitWithSpending(
-          limit: limit, spentAmount: 50, categoryName: 'Other',
+      await tester.pumpWidget(
+        buildCard(
+          data: CategoryLimitWithSpending(
+            limit: limit,
+            spentAmount: 50,
+            categoryName: 'Other',
+          ),
         ),
-      ));
+      );
       expect(find.byIcon(Icons.category), findsOneWidget);
     });
 

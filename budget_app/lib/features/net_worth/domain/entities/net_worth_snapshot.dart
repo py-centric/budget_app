@@ -36,5 +36,11 @@ class NetWorthSnapshot extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, date, totalAssets, totalLiabilities, netWorth];
+  List<Object?> get props => [
+    id,
+    date,
+    totalAssets,
+    totalLiabilities,
+    netWorth,
+  ];
 }

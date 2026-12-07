@@ -20,8 +20,18 @@ class _CreateBudgetDialogState extends State<CreateBudgetDialog> {
   String? _appliedPreset;
 
   static const _monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   @override
@@ -72,10 +82,7 @@ class _CreateBudgetDialogState extends State<CreateBudgetDialog> {
 
   List<int> _getMonthsList() {
     if (!_isMultiMonth) return <int>[_selectedMonth];
-    return List.generate(
-      _endMonth - _startMonth + 1,
-      (i) => _startMonth + i,
-    );
+    return List.generate(_endMonth - _startMonth + 1, (i) => _startMonth + i);
   }
 
   void _onCreate() {
@@ -104,9 +111,9 @@ class _CreateBudgetDialogState extends State<CreateBudgetDialog> {
     );
 
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Budget created for $name')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Budget created for $name')));
   }
 
   @override
@@ -239,10 +246,7 @@ class _CreateBudgetDialogState extends State<CreateBudgetDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        ElevatedButton(
-          onPressed: _onCreate,
-          child: const Text('Create'),
-        ),
+        ElevatedButton(onPressed: _onCreate, child: const Text('Create')),
       ],
     );
   }

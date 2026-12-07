@@ -7,6 +7,7 @@ import 'package:budget_app/features/accounts/domain/entities/account_transaction
 import 'package:budget_app/features/accounts/domain/usecases/calculate_loan_amortization.dart';
 import 'package:budget_app/features/accounts/presentation/bloc/account_bloc.dart';
 import 'package:budget_app/features/accounts/presentation/bloc/account_event.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class LoanDetailPage extends StatelessWidget {
   final LoanAccount loanAccount;
@@ -26,8 +27,12 @@ class LoanDetailPage extends StatelessWidget {
           children: [
             TextField(
               controller: amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Repayment Amount (\$)'),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Repayment Amount (\$)',
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -51,7 +56,9 @@ class LoanDetailPage extends StatelessWidget {
                   type: AccountTransactionType.repayment,
                   amount: amount,
                   date: DateTime.now(),
-                  note: noteController.text.isNotEmpty ? noteController.text : null,
+                  note: noteController.text.isNotEmpty
+                      ? noteController.text
+                      : null,
                 );
                 context.read<AccountBloc>().add(LogAccountTransactionEvent(tx));
                 Navigator.pop(ctx);
@@ -74,10 +81,9 @@ class LoanDetailPage extends StatelessWidget {
       monthlyPayment: loanAccount.minimumMonthlyPayment,
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(loanAccount.account.name),
-      ),
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 2,
+      appBar: AppBar(title: Text(loanAccount.account.name)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -88,7 +94,10 @@ class LoanDetailPage extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    Text('Remaining Balance', style: theme.textTheme.labelLarge),
+                    Text(
+                      'Remaining Balance',
+                      style: theme.textTheme.labelLarge,
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       formatter.format(loanAccount.currentPrincipal),
@@ -104,13 +113,23 @@ class LoanDetailPage extends StatelessWidget {
                         Column(
                           children: [
                             const Text('APR Rate'),
-                            Text('${loanAccount.interestRateApr}%', style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              '${loanAccount.interestRateApr}%',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                         Column(
                           children: [
                             const Text('Est. Months to Payoff'),
-                            Text('${schedule.totalMonthsToPayoff} months', style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              '${schedule.totalMonthsToPayoff} months',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ],

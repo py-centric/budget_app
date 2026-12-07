@@ -1,3 +1,5 @@
+import 'package:sqflite/sqflite.dart';
+import 'package:budget_app/core/database/database_tables_advanced.dart';
 import 'package:budget_app/features/budget/data/datasources/local_database.dart';
 import 'package:budget_app/features/loans/data/models/loan_model.dart';
 import 'package:budget_app/features/loans/data/models/loan_payment_model.dart';
@@ -8,19 +10,30 @@ import 'package:budget_app/features/loans/domain/repositories/loan_repository.da
 
 class LoanRepositoryImpl implements LoanRepository {
   final LocalDatabase _localDatabase;
+  bool _tablesVerified = false;
 
   LoanRepositoryImpl(this._localDatabase);
 
+  Future<Database> _getDb() async {
+    final db = await _localDatabase.database;
+    if (!_tablesVerified) {
+      await db.execute(DatabaseTablesAdvanced.loans);
+      await db.execute(DatabaseTablesAdvanced.loanPayments);
+      _tablesVerified = true;
+    }
+    return db;
+  }
+
   @override
   Future<List<Loan>> getLoans() async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final maps = await db.query('loans', orderBy: 'loan_date DESC');
     return maps.map(LoanModel.fromMap).toList();
   }
 
   @override
   Future<Loan?> getLoanById(String id) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final maps = await db.query('loans', where: 'id = ?', whereArgs: [id]);
     if (maps.isEmpty) return null;
     return LoanModel.fromMap(maps.first);
@@ -28,7 +41,7 @@ class LoanRepositoryImpl implements LoanRepository {
 
   @override
   Future<void> saveLoan(Loan loan) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final existing = await db.query(
       'loans',
       where: 'id = ?',
@@ -48,13 +61,13 @@ class LoanRepositoryImpl implements LoanRepository {
 
   @override
   Future<void> deleteLoan(String id) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     await db.delete('loans', where: 'id = ?', whereArgs: [id]);
   }
 
   @override
   Future<LoanSummary> getLoanSummary() async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
 
     final allLoans = await db.query('loans');
     final loans = allLoans.map(LoanModel.fromMap).toList();
@@ -88,7 +101,7 @@ class LoanRepositoryImpl implements LoanRepository {
 
   @override
   Future<List<Loan>> getLoansByDirection(LoanDirection direction) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final maps = await db.query(
       'loans',
       where: 'direction = ?',
@@ -100,7 +113,7 @@ class LoanRepositoryImpl implements LoanRepository {
 
   @override
   Future<List<Loan>> getLoansWithProjectionsEnabled() async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final maps = await db.query(
       'loans',
       where: 'include_in_projections = ?',
@@ -112,7 +125,7 @@ class LoanRepositoryImpl implements LoanRepository {
 
   @override
   Future<List<LoanPayment>> getPaymentsForLoan(String loanId) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final maps = await db.query(
       'loan_payments',
       where: 'loan_id = ?',
@@ -124,7 +137,7 @@ class LoanRepositoryImpl implements LoanRepository {
 
   @override
   Future<void> savePayment(LoanPayment payment) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final existing = await db.query(
       'loan_payments',
       where: 'id = ?',
@@ -146,7 +159,7 @@ class LoanRepositoryImpl implements LoanRepository {
 
   @override
   Future<void> deletePayment(String id) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final payments = await db.query(
       'loan_payments',
       where: 'id = ?',
@@ -161,7 +174,7 @@ class LoanRepositoryImpl implements LoanRepository {
 
   @override
   Future<double> getTotalPaymentsForLoan(String loanId) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final result = await db.rawQuery(
       'SELECT SUM(amount) as total FROM loan_payments WHERE loan_id = ?',
       [loanId],
@@ -170,7 +183,7 @@ class LoanRepositoryImpl implements LoanRepository {
   }
 
   Future<void> _updateLoanBalanceAndStatus(String loanId) async {
-    final db = await _localDatabase.database;
+    final db = await _getDb();
     final loanMaps = await db.query(
       'loans',
       where: 'id = ?',

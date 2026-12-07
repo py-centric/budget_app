@@ -41,8 +41,14 @@ import '../../features/financial_tools/domain/usecases/calculate_amortization.da
 import '../../features/financial_tools/domain/usecases/calculate_compound_interest.dart';
 import '../../features/financial_tools/presentation/bloc/financial_bloc.dart';
 
-// Settings
+// Settings & Backup & Export
 import '../../features/settings/presentation/bloc/settings_bloc.dart';
+import '../../features/backup/domain/services/backup_service.dart';
+import '../../features/backup/data/services/backup_service_impl.dart';
+import '../../features/export/domain/services/export_service.dart';
+import '../../features/export/presentation/bloc/export_bloc.dart';
+import 'app_module_export_helper.dart';
+import 'app_module_v30_providers.dart';
 
 // Emergency Fund
 import '../../features/emergency_fund/domain/repositories/emergency_fund_repository.dart';
@@ -56,59 +62,54 @@ import '../../features/business_tools/data/repositories/business_repository_impl
 import '../../features/business_tools/presentation/bloc/business_bloc.dart';
 import '../../features/business_tools/presentation/bloc/business_event.dart';
 
-// Accounts
+// Accounts, Credit Cards, Investments, Loans
 import '../../features/accounts/domain/repositories/account_repository.dart';
 import '../../features/accounts/data/repositories/account_repository_impl.dart';
 import '../../features/accounts/presentation/bloc/account_bloc.dart';
 import '../../features/accounts/presentation/bloc/account_event.dart';
+import '../../features/credit_cards/domain/repositories/credit_card_repository.dart';
+import '../../features/credit_cards/data/repositories/credit_card_repository_impl.dart';
+import '../../features/credit_cards/presentation/bloc/credit_card_bloc.dart';
+import '../../features/credit_cards/presentation/bloc/credit_card_event.dart';
+import '../../features/investments/domain/repositories/investment_repository.dart';
+import '../../features/investments/data/repositories/investment_repository_impl.dart';
+import '../../features/investments/presentation/bloc/investment_bloc.dart';
+import '../../features/investments/presentation/bloc/investment_event.dart';
+import '../../features/loans/domain/repositories/loan_repository.dart';
+import '../../features/loans/data/repositories/loan_repository_impl.dart';
+import '../../features/loans/presentation/bloc/loan_bloc.dart';
+import '../../features/loans/presentation/bloc/loan_event.dart';
 
-// Savings
+// Savings & Reminders & Notifications & Calendar
 import '../../features/savings/domain/repositories/savings_repository.dart';
 import '../../features/savings/data/repositories/savings_repository_impl.dart';
 import '../../features/savings/presentation/bloc/savings_bloc.dart';
 import '../../features/savings/presentation/bloc/savings_event.dart';
-
-// Reminders
 import '../../features/reminders/domain/repositories/reminder_repository.dart';
 import '../../features/reminders/data/repositories/reminder_repository_impl.dart';
 import '../../features/reminders/presentation/bloc/reminder_bloc.dart';
 import '../../features/reminders/presentation/bloc/reminder_event.dart';
-
-// Notifications
 import '../notifications/notification_service.dart';
-
-// Calendar
 import '../../features/budget/domain/usecases/get_calendar_data.dart';
 import '../../features/calendar/presentation/bloc/calendar_bloc.dart';
 
-// Tags
+// Tags, Attachments, Budget Templates, Feature Flags, Financial Health, Net Worth
 import '../../features/tags/domain/repositories/tags_repository.dart';
 import '../../features/tags/data/repositories/tags_repository_impl.dart';
 import '../../features/tags/presentation/bloc/tags_bloc.dart';
 import '../../features/tags/presentation/bloc/tags_event.dart';
-
-// Attachments
 import '../../features/attachments/domain/repositories/attachments_repository.dart';
 import '../../features/attachments/data/repositories/attachments_repository_impl.dart';
 import '../../features/attachments/presentation/bloc/attachments_bloc.dart';
-
-// Budget Templates
 import '../../features/budget_templates/domain/repositories/budget_templates_repository.dart';
 import '../../features/budget_templates/data/repositories/budget_templates_repository_impl.dart';
 import '../../features/budget_templates/presentation/bloc/budget_templates_bloc.dart';
 import '../../features/budget_templates/presentation/bloc/budget_templates_event.dart';
-
-// Feature Flags
 import '../feature_flags/presentation/bloc/feature_flags_bloc.dart';
 import '../feature_flags/services/feature_gate_service.dart';
 import '../feature_flags/services/feature_gate_service_impl.dart';
-
-
-// Financial Health
 import '../../features/financial_health/domain/usecases/calculate_financial_health.dart';
 import '../../features/financial_health/presentation/bloc/financial_health_bloc.dart';
-
-// Net Worth
 import '../../features/net_worth/domain/repositories/net_worth_repository.dart';
 import '../../features/net_worth/data/repositories/net_worth_repository_impl.dart';
 import '../../features/net_worth/presentation/bloc/net_worth_bloc.dart';
@@ -116,13 +117,15 @@ import '../../features/net_worth/presentation/bloc/net_worth_event.dart';
 
 /// Holds all lazily-created repository and use-case instances.
 class AppModule {
-  // Repositories
   late final BudgetRepository budgetRepository;
   late final RecurringRepository recurringRepository;
   late final FinancialRepository financialRepository;
   late final EmergencyFundRepository emergencyFundRepository;
   late final BusinessRepository businessRepository;
   late final AccountRepository accountRepository;
+  late final CreditCardRepository creditCardRepository;
+  late final InvestmentRepository investmentRepository;
+  late final LoanRepository loanRepository;
   late final CategoryLimitRepository categoryLimitRepository;
   late final SavingsRepository savingsRepository;
   late final ReminderRepository reminderRepository;
@@ -131,7 +134,6 @@ class AppModule {
   late final BudgetTemplatesRepository budgetTemplatesRepository;
   late final NetWorthRepository netWorthRepository;
 
-  // Use cases
   late final AddIncome addIncomeUseCase;
   late final AddExpense addExpenseUseCase;
   late final CalculateSummary calculateSummaryUseCase;
@@ -151,28 +153,30 @@ class AppModule {
   late final CalculateCompoundInterest calculateCompoundInterestUseCase;
   late final CalculateFinancialHealth calculateFinancialHealthUseCase;
 
-  // Services
   late final NotificationService notificationService;
   late final FeatureFlagsBloc featureFlagsBloc;
   late final FeatureGateService featureGateService;
+  late final BackupService backupService;
+  late final ExportService exportService;
+  final AppModuleV30Providers v30Providers = AppModuleV30Providers();
 
   Future<void> init() async {
-    // Feature Flags BLoC & Service
     featureFlagsBloc = FeatureFlagsBloc();
     featureGateService = FeatureGateServiceImpl(featureFlagsBloc);
 
-    // Initialize database
     await LocalDatabase.initialize();
     final localDatabase = LocalDatabase.instance;
+    v30Providers.init(localDatabase);
 
-
-    // Repositories
     budgetRepository = BudgetRepositoryImpl(localDatabase);
     recurringRepository = RecurringRepositoryImpl(localDatabase);
     financialRepository = FinancialRepositoryImpl(localDatabase);
     emergencyFundRepository = EmergencyFundRepositoryImpl(localDatabase);
     businessRepository = BusinessRepositoryImpl(localDatabase);
     accountRepository = AccountRepositoryImpl(localDatabase);
+    creditCardRepository = CreditCardRepositoryImpl(localDatabase);
+    investmentRepository = InvestmentRepositoryImpl(localDatabase);
+    loanRepository = LoanRepositoryImpl(localDatabase);
     categoryLimitRepository = CategoryLimitRepositoryImpl(localDatabase);
     savingsRepository = SavingsRepositoryImpl(localDatabase);
     reminderRepository = ReminderRepositoryImpl(localDatabase);
@@ -181,7 +185,6 @@ class AppModule {
     budgetTemplatesRepository = BudgetTemplatesRepositoryImpl(localDatabase);
     netWorthRepository = NetWorthRepositoryImpl(localDatabase);
 
-    // Use cases
     addIncomeUseCase = AddIncome(budgetRepository);
     addExpenseUseCase = AddExpense(budgetRepository);
     calculateSummaryUseCase = CalculateSummary(
@@ -213,13 +216,24 @@ class AppModule {
     calculateCompoundInterestUseCase = CalculateCompoundInterest();
     calculateFinancialHealthUseCase = const CalculateFinancialHealth();
 
-    // Services
+    backupService = BackupServiceImpl();
+    exportService = buildAppExportService(
+      budgetRepository: budgetRepository,
+      calculateSummary: calculateSummaryUseCase,
+    );
+
     notificationService = NotificationService();
-    await notificationService.initialize();
+    try {
+      await notificationService.initialize().timeout(
+        const Duration(seconds: 2),
+      );
+    } catch (_) {
+      // Non-fatal: continue startup if notification daemon is unavailable.
+    }
   }
 
-  /// Returns the list of [RepositoryProvider]s that wrap the repositories.
   List<RepositoryProvider> get repositoryProviders => [
+    RepositoryProvider<BudgetRepository>(create: (_) => budgetRepository),
     RepositoryProvider<RecurringRepository>(create: (_) => recurringRepository),
     RepositoryProvider<EmergencyFundRepository>(
       create: (_) => emergencyFundRepository,
@@ -229,16 +243,30 @@ class AppModule {
       create: (_) => AppLockRepository(authService: AuthServiceImpl()),
     ),
     RepositoryProvider<AccountRepository>(create: (_) => accountRepository),
+    RepositoryProvider<CreditCardRepository>(
+      create: (_) => creditCardRepository,
+    ),
+    RepositoryProvider<InvestmentRepository>(
+      create: (_) => investmentRepository,
+    ),
+    RepositoryProvider<LoanRepository>(create: (_) => loanRepository),
     RepositoryProvider<CategoryLimitRepository>(
       create: (_) => categoryLimitRepository,
     ),
     RepositoryProvider<SavingsRepository>(create: (_) => savingsRepository),
     RepositoryProvider<ReminderRepository>(create: (_) => reminderRepository),
     RepositoryProvider<TagsRepository>(create: (_) => tagsRepository),
-    RepositoryProvider<AttachmentsRepository>(create: (_) => attachmentsRepository),
-    RepositoryProvider<BudgetTemplatesRepository>(create: (_) => budgetTemplatesRepository),
+    RepositoryProvider<AttachmentsRepository>(
+      create: (_) => attachmentsRepository,
+    ),
+    RepositoryProvider<BudgetTemplatesRepository>(
+      create: (_) => budgetTemplatesRepository,
+    ),
     RepositoryProvider<NetWorthRepository>(create: (_) => netWorthRepository),
     RepositoryProvider<FeatureGateService>(create: (_) => featureGateService),
+    RepositoryProvider<BackupService>(create: (_) => backupService),
+    RepositoryProvider<ExportService>(create: (_) => exportService),
+    ...v30Providers.repositoryProviders,
   ];
 
   /// Returns the list of [BlocProvider]s for the app.
@@ -306,6 +334,22 @@ class AppModule {
       create: (context) =>
           AccountBloc(context.read<AccountRepository>())..add(LoadAccounts()),
     ),
+    BlocProvider<CreditCardBloc>(
+      create: (_) =>
+          CreditCardBloc(repository: creditCardRepository)
+            ..add(const LoadAllCreditCards()),
+    ),
+    BlocProvider<InvestmentBloc>(
+      create: (_) =>
+          InvestmentBloc(repository: investmentRepository)
+            ..add(const LoadAllInvestments()),
+    ),
+    BlocProvider<LoanBloc>(
+      create: (_) => LoanBloc(loanRepository)..add(const LoadLoans()),
+    ),
+    BlocProvider<ExportBloc>(
+      create: (_) => ExportBloc(exportService: exportService),
+    ),
     BlocProvider<CategoryLimitBloc>(
       create: (context) => CategoryLimitBloc(
         repository: context.read<CategoryLimitRepository>(),
@@ -331,12 +375,11 @@ class AppModule {
       ),
     ),
     BlocProvider<CalendarBloc>(
-      create: (context) =>
+      create: (_) =>
           CalendarBloc(getCalendarData: GetCalendarData(budgetRepository)),
     ),
     BlocProvider<BusinessBloc>(
-      create: (_) =>
-          BusinessBloc(businessRepository)..add(LoadBusinessData()),
+      create: (_) => BusinessBloc(businessRepository)..add(LoadBusinessData()),
     ),
     BlocProvider<TagsBloc>(
       create: (_) =>
@@ -346,15 +389,19 @@ class AppModule {
       create: (_) => AttachmentsBloc(repository: attachmentsRepository),
     ),
     BlocProvider<BudgetTemplatesBloc>(
-      create: (_) => BudgetTemplatesBloc(repository: budgetTemplatesRepository)
-        ..add(const LoadAllTemplates()),
+      create: (_) =>
+          BudgetTemplatesBloc(repository: budgetTemplatesRepository)
+            ..add(const LoadAllTemplates()),
     ),
     BlocProvider<FinancialHealthBloc>(
-      create: (_) => FinancialHealthBloc(calculateHealth: calculateFinancialHealthUseCase),
+      create: (_) =>
+          FinancialHealthBloc(calculateHealth: calculateFinancialHealthUseCase),
     ),
     BlocProvider<NetWorthBloc>(
-      create: (_) => NetWorthBloc(repository: netWorthRepository)
-        ..add(const LoadNetWorthSnapshots()),
+      create: (_) =>
+          NetWorthBloc(repository: netWorthRepository)
+            ..add(const LoadNetWorthSnapshots()),
     ),
+    ...v30Providers.blocProviders,
   ];
 }

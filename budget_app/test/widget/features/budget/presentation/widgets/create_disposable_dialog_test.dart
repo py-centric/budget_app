@@ -11,7 +11,8 @@ import 'package:budget_app/features/budget/presentation/widgets/create_disposabl
 
 class MockBudgetBloc extends Mock implements BudgetBloc {}
 
-class FakeCreateDisposableBudgetEvent extends Fake implements CreateDisposableBudgetEvent {}
+class FakeCreateDisposableBudgetEvent extends Fake
+    implements CreateDisposableBudgetEvent {}
 
 void main() {
   late MockBudgetBloc mockBudgetBloc;
@@ -132,7 +133,9 @@ void main() {
       expect(find.text('Enter target income'), findsOneWidget);
     });
 
-    testWidgets('shows validation when target income is not positive', (tester) async {
+    testWidgets('shows validation when target income is not positive', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildDialog());
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -147,7 +150,9 @@ void main() {
       expect(find.text('Must be a positive number'), findsOneWidget);
     });
 
-    testWidgets('shows validation when source description is empty', (tester) async {
+    testWidgets('shows validation when source description is empty', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildDialog());
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -162,7 +167,9 @@ void main() {
       expect(find.text('Enter a source description'), findsOneWidget);
     });
 
-    testWidgets('dispatches CreateDisposableBudgetEvent on valid submit', (tester) async {
+    testWidgets('dispatches CreateDisposableBudgetEvent on valid submit', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildDialog());
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -185,10 +192,14 @@ void main() {
       await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
 
-      verify(() => mockBudgetBloc.add(any<CreateDisposableBudgetEvent>())).called(1);
+      verify(
+        () => mockBudgetBloc.add(any<CreateDisposableBudgetEvent>()),
+      ).called(1);
     });
 
-    testWidgets('Cancel closes dialog without dispatching Create event', (tester) async {
+    testWidgets('Cancel closes dialog without dispatching Create event', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildDialog());
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -214,11 +225,17 @@ void main() {
       expect(find.byType(DropdownMenuItem<int>), findsWidgets);
     });
 
-    testWidgets('enabling income link shows dropdown when incomes loaded', (tester) async {
+    testWidgets('enabling income link shows dropdown when incomes loaded', (
+      tester,
+    ) async {
       final stateController = StreamController<BudgetState>.broadcast();
       stateController.add(const BudgetInitial());
-      when(() => mockBudgetBloc.state).thenReturn(IncomeListLoaded(testIncomes));
-      when(() => mockBudgetBloc.stream).thenAnswer((_) => stateController.stream);
+      when(
+        () => mockBudgetBloc.state,
+      ).thenReturn(IncomeListLoaded(testIncomes));
+      when(
+        () => mockBudgetBloc.stream,
+      ).thenAnswer((_) => stateController.stream);
 
       await tester.pumpWidget(buildDialog());
       await tester.tap(find.text('Open'));
@@ -235,11 +252,15 @@ void main() {
       stateController.close();
     });
 
-    testWidgets('enabling income link shows empty message when no incomes', (tester) async {
+    testWidgets('enabling income link shows empty message when no incomes', (
+      tester,
+    ) async {
       final stateController = StreamController<BudgetState>.broadcast();
       stateController.add(const BudgetInitial());
       when(() => mockBudgetBloc.state).thenReturn(const IncomeListLoaded([]));
-      when(() => mockBudgetBloc.stream).thenAnswer((_) => stateController.stream);
+      when(
+        () => mockBudgetBloc.stream,
+      ).thenAnswer((_) => stateController.stream);
 
       await tester.pumpWidget(buildDialog());
       await tester.tap(find.text('Open'));

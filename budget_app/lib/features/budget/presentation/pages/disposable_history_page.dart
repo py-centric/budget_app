@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/features/budget/domain/entities/budget.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import '../bloc/budget_bloc.dart';
 import '../bloc/budget_event.dart';
 import '../bloc/budget_state.dart';
@@ -21,7 +22,8 @@ class _DisposableHistoryPageState extends State<DisposableHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 0,
       appBar: AppBar(title: const Text('Disposable Budget History')),
       body: BlocBuilder<BudgetBloc, BudgetState>(
         builder: (context, state) {
@@ -38,7 +40,9 @@ class _DisposableHistoryPageState extends State<DisposableHistoryPage> {
             }
             return RefreshIndicator.adaptive(
               onRefresh: () async {
-                context.read<BudgetBloc>().add(const LoadDisposableHistoryEvent());
+                context.read<BudgetBloc>().add(
+                  const LoadDisposableHistoryEvent(),
+                );
               },
               child: ListView.builder(
                 itemCount: history.length,
@@ -96,7 +100,8 @@ class _DisposableHistoryPageState extends State<DisposableHistoryPage> {
                 'Target: \$${budget.targetIncome!.toStringAsFixed(2)}',
                 style: const TextStyle(fontSize: 12),
               ),
-            if (budget.sourceDescription != null && budget.sourceDescription!.isNotEmpty)
+            if (budget.sourceDescription != null &&
+                budget.sourceDescription!.isNotEmpty)
               Text(
                 budget.sourceDescription!,
                 style: const TextStyle(fontSize: 12),
@@ -120,8 +125,18 @@ class _DisposableHistoryPageState extends State<DisposableHistoryPage> {
 
   String _monthName(int month) {
     const names = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return names[month - 1];
   }

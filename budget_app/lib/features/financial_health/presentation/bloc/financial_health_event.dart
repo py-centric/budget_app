@@ -18,5 +18,10 @@ class CalculateHealthScore extends FinancialHealthEvent {
     required this.totalSavings,
   });
   @override
-  List<Object?> get props => [monthlyIncome, monthlyExpenses, totalDebt, totalSavings];
+  List<Object?> get props => [
+    monthlyIncome,
+    monthlyExpenses,
+    totalDebt,
+    totalSavings,
+  ];
 }

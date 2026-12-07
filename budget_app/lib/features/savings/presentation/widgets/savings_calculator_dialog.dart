@@ -7,7 +7,8 @@ class SavingsCalculatorDialog extends StatefulWidget {
   const SavingsCalculatorDialog({super.key});
 
   @override
-  State<SavingsCalculatorDialog> createState() => _SavingsCalculatorDialogState();
+  State<SavingsCalculatorDialog> createState() =>
+      _SavingsCalculatorDialogState();
 }
 
 class _SavingsCalculatorDialogState extends State<SavingsCalculatorDialog> {
@@ -43,7 +44,11 @@ class _SavingsCalculatorDialogState extends State<SavingsCalculatorDialog> {
     final rate = double.tryParse(_rateController.text);
     final years = int.tryParse(_yearsController.text);
 
-    if (target != null && target > 0 && rate != null && years != null && years > 0) {
+    if (target != null &&
+        target > 0 &&
+        rate != null &&
+        years != null &&
+        years > 0) {
       final result = _calculator(
         targetAmount: target,
         currentAmount: 0,
@@ -80,7 +85,8 @@ class _SavingsCalculatorDialogState extends State<SavingsCalculatorDialog> {
               controller: _targetController,
               decoration: InputDecoration(
                 labelText: 'Target Amount',
-                prefixText: '${CurrencyFormatter.getSymbol(currencyCode: 'USD')} ',
+                prefixText:
+                    '${CurrencyFormatter.getSymbol(currencyCode: 'USD')} ',
                 border: const OutlineInputBorder(),
               ),
               keyboardType: const TextInputType.numberWithOptions(
@@ -115,7 +121,9 @@ class _SavingsCalculatorDialogState extends State<SavingsCalculatorDialog> {
                   color: Theme.of(context).colorScheme.tertiaryContainer,
                   borderRadius: BorderRadius.circular(AppSpacing.sm),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.3),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.tertiary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -131,16 +139,20 @@ class _SavingsCalculatorDialogState extends State<SavingsCalculatorDialog> {
                         const SizedBox(width: AppSpacing.sm - 2),
                         Text(
                           'Required Monthly Contribution',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.tertiary,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.tertiary,
+                                fontWeight: FontWeight.w500,
+                              ),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      CurrencyFormatter.format(_calculatedMonthly!, currencyCode: 'USD'),
+                      CurrencyFormatter.format(
+                        _calculatedMonthly!,
+                        currencyCode: 'USD',
+                      ),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.tertiary,

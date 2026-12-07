@@ -1,5 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:budget_app/core/theme/expressive_motion.dart';
+import 'package:budget_app/core/widgets/adaptive_platform.dart';
 import 'package:budget_app/features/accounts/presentation/pages/accounts_page.dart';
 import 'package:budget_app/features/budget/presentation/bloc/budget_bloc.dart';
 import 'package:budget_app/features/budget/presentation/bloc/navigation_bloc.dart';
@@ -94,7 +97,9 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
       if (nav.canPop()) {
         nav.popUntil((route) => route.isFirst);
       } else {
-        nav.pushReplacement(MaterialPageRoute(builder: (_) => const HomePage()));
+        nav.pushReplacement(
+          adaptivePageRoute(context: context, builder: (_) => const HomePage()),
+        );
       }
       return;
     }
@@ -105,7 +110,15 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
       4 => const SettingsPage(),
       _ => const HomePage(),
     };
-    nav.push(MaterialPageRoute(builder: (_) => destination));
+    final route = adaptivePageRoute(
+      context: context,
+      builder: (_) => destination,
+    );
+    if (nav.canPop()) {
+      nav.pushAndRemoveUntil(route, (r) => r.isFirst);
+    } else {
+      nav.push(route);
+    }
   }
 
   PreferredSizeWidget? _buildEffectiveAppBar({
@@ -261,8 +274,11 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
                   children: [
                     AnimatedContainer(
                       key: const ValueKey('docked_collapsible_sidebar'),
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
+                      duration: ExpressiveMotion.effectiveDuration(
+                        context,
+                        ExpressiveMotion.standardDuration,
+                      ),
+                      curve: ExpressiveMotion.standardCurve,
                       width: sidebarWidth,
                       clipBehavior: Clip.hardEdge,
                       decoration: BoxDecoration(
@@ -316,25 +332,56 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
           isCollapsed: false,
         );
 
-        // selectedIndex is required since destination tracking was made
-        // compile-enforced, so every shell instance carries an index and the
-        // compact navbar is shown unless the page supplies its own bottom bar.
         final showBottomBar =
-            tier == WorkspaceTier.compact &&
-            bottomNavigationBar == null &&
-            floatingActionButton == null;
+            tier == WorkspaceTier.compact && bottomNavigationBar == null;
+        final isApple = isCupertinoPlatform(context);
+        final scheme = Theme.of(context).colorScheme;
+        final clampedIndex = activeIndex.clamp(0, 4);
 
-        return Scaffold(
-          appBar: effectiveAppBar,
-          drawer: modalDrawer,
-          body: body,
-          floatingActionButton: floatingActionButton,
-          floatingActionButtonLocation: floatingActionButtonLocation,
-          bottomNavigationBar:
-              bottomNavigationBar ??
-              (showBottomBar
-                  ? NavigationBar(
-                      selectedIndex: activeIndex.clamp(0, 4),
+        final Widget? adaptiveBottomBar = showBottomBar
+            ? (isApple
+                  ? CupertinoTabBar(
+                      currentIndex: clampedIndex,
+                      activeColor: scheme.primary,
+                      inactiveColor: scheme.onSurfaceVariant,
+                      backgroundColor: scheme.surfaceContainer.withValues(
+                        alpha: 0.94,
+                      ),
+                      onTap: (idx) => _onDestinationSelected(
+                        context,
+                        idx,
+                        activeIndex: activeIndex,
+                      ),
+                      items: const [
+                        BottomNavigationBarItem(
+                          icon: Icon(CupertinoIcons.square_grid_2x2),
+                          activeIcon: Icon(CupertinoIcons.square_grid_2x2_fill),
+                          label: 'Overview',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: Icon(CupertinoIcons.chart_pie),
+                          activeIcon: Icon(CupertinoIcons.chart_pie_fill),
+                          label: 'Breakdown',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: Icon(CupertinoIcons.creditcard),
+                          activeIcon: Icon(CupertinoIcons.creditcard_fill),
+                          label: 'Wallet',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: Icon(CupertinoIcons.wrench),
+                          activeIcon: Icon(CupertinoIcons.wrench_fill),
+                          label: 'Tools',
+                        ),
+                        BottomNavigationBarItem(
+                          icon: Icon(CupertinoIcons.slider_horizontal_3),
+                          activeIcon: Icon(CupertinoIcons.slider_horizontal_3),
+                          label: 'Preferences',
+                        ),
+                      ],
+                    )
+                  : NavigationBar(
+                      selectedIndex: clampedIndex,
                       onDestinationSelected: (idx) => _onDestinationSelected(
                         context,
                         idx,
@@ -367,8 +414,64 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
                           label: 'Preferences',
                         ),
                       ],
-                    )
-                  : null),
+                    ))
+            : null;
+
+        final effectiveBody = tier == WorkspaceTier.medium
+            ? Row(
+                children: [
+                  NavigationRail(
+                    selectedIndex: clampedIndex,
+                    onDestinationSelected: (idx) => _onDestinationSelected(
+                      context,
+                      idx,
+                      activeIndex: activeIndex,
+                    ),
+                    destinations: const [
+                      NavigationRailDestination(
+                        icon: Icon(Icons.space_dashboard_outlined),
+                        selectedIcon: Icon(Icons.space_dashboard),
+                        label: Text('Overview'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.donut_large_outlined),
+                        selectedIcon: Icon(Icons.donut_large),
+                        label: Text('Breakdown'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.account_balance_wallet_outlined),
+                        selectedIcon: Icon(Icons.account_balance_wallet),
+                        label: Text('Wallet'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.calculate_outlined),
+                        selectedIcon: Icon(Icons.calculate),
+                        label: Text('Tools'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.tune_outlined),
+                        selectedIcon: Icon(Icons.tune),
+                        label: Text('Preferences'),
+                      ),
+                    ],
+                  ),
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: scheme.outlineVariant.withValues(alpha: 0.45),
+                  ),
+                  Expanded(child: body),
+                ],
+              )
+            : body;
+
+        return Scaffold(
+          appBar: effectiveAppBar,
+          drawer: modalDrawer,
+          body: effectiveBody,
+          floatingActionButton: floatingActionButton,
+          floatingActionButtonLocation: floatingActionButtonLocation,
+          bottomNavigationBar: bottomNavigationBar ?? adaptiveBottomBar,
         );
       },
     );
