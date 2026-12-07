@@ -165,25 +165,25 @@ tasks:
     desc: 'Build Android APK for Combined Edition (Default)'
     dir: '{{.APP_DIR}}'
     cmds:
-      - flutter build apk --release --android-skip-build-dependency-validation --dart-define=RELEASE_EDITION=combined
+      - flutter build apk --release --dart-define=RELEASE_EDITION=combined
 
   'build:apk:personal':
     desc: 'Build Android APK for Personal Edition'
     dir: '{{.APP_DIR}}'
     cmds:
-      - flutter build apk --release --android-skip-build-dependency-validation --dart-define=RELEASE_EDITION=personal
+      - flutter build apk --release --dart-define=RELEASE_EDITION=personal
 
   'build:apk:business':
     desc: 'Build Android APK for Business Edition'
     dir: '{{.APP_DIR}}'
     cmds:
-      - flutter build apk --release --android-skip-build-dependency-validation --dart-define=RELEASE_EDITION=business
+      - flutter build apk --release --dart-define=RELEASE_EDITION=business
 
   'build:apk:combined':
     desc: 'Build Android APK for Combined Edition'
     dir: '{{.APP_DIR}}'
     cmds:
-      - flutter build apk --release --android-skip-build-dependency-validation --dart-define=RELEASE_EDITION=combined
+      - flutter build apk --release --dart-define=RELEASE_EDITION=combined
 
   'build:apk:all':
     desc: 'Build Android APKs for all 3 editions (personal, business, combined)'
@@ -263,12 +263,29 @@ tasks:
     cmds:
       - flatpak-builder --force-clean --repo=dist/flatpak-repo dist/flatpak-build packaging/flatpak/za.co.pycentric.BudgetApp.yml
 
+  package:linux:
+    desc: "Build Linux release bundle into dist/linux and standalone dist/budget_app-x86_64.AppImage"
+    cmds:
+      - task: build:combined
+      - rm -rf dist/linux dist/AppDir
+      - mkdir -p dist/linux dist/AppDir/usr/bin
+      - cp -a budget_app/build/linux/x64/release/bundle/. dist/linux/
+      - cp -a budget_app/build/linux/x64/release/bundle/. dist/AppDir/usr/bin/
+      - cp packaging/appimage/budget_app.desktop dist/AppDir/budget_app.desktop
+      - cp packaging/appimage/budget_app.svg dist/AppDir/budget_app.svg
+      - cp budget_app/web/icons/Icon-512.png dist/AppDir/budget_app.png
+      - cp packaging/appimage/AppRun dist/AppDir/AppRun
+      - chmod +x dist/AppDir/AppRun dist/AppDir/usr/bin/budget_app
+      - APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 /home/v/Applications/bin/appimagetool-x86_64.AppImage --no-check-permissions dist/AppDir dist/budget_app-x86_64.AppImage
+
   package:appimage:
     desc: "Build Linux AppImage bundle for budget_app"
     cmds:
-      - APPIMAGE_EXTRACT_AND_RUN=1 /home/v/Applications/bin/appimagetool-x86_64.AppImage dist/AppDir dist/budget_app-x86_64.AppImage
+      - task: package:linux
 
   package:android:
-    desc: "Build Android APK for budget_app"
+    desc: "Build Android release APK into dist/android/budget_app-release.apk"
     cmds:
-      - cd budget_app && JAVA_HOME=${JAVA_HOME:-$HOME/Applications/android-studio/jbr} ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk} flutter build apk --release --android-skip-build-dependency-validation
+      - cd budget_app && JAVA_HOME=${JAVA_HOME:-$HOME/Applications/android-studio/jbr} ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk} flutter build apk --release --dart-define=RELEASE_EDITION=combined
+      - mkdir -p dist/android
+      - cp budget_app/build/app/outputs/flutter-apk/app-release.apk dist/android/budget_app-release.apk
