@@ -43,3 +43,22 @@ export function basisPointsOf(part: bigint, whole: bigint): number {
 export function sumCents(values: readonly bigint[]): bigint {
   return values.reduce((total, value) => total + value, 0n);
 }
+
+/** Pure BigInt decimal string without floating-point conversion. 12345n -> "123.45". */
+export function centsToDecimalString(cents: bigint): string {
+  const negative = cents < 0n;
+  const abs = negative ? -cents : cents;
+  const whole = abs / 100n;
+  const fraction = (abs % 100n).toString().padStart(2, '0');
+  return `${negative ? '-' : ''}${whole.toString()}.${fraction}`;
+}
+
+/** Parses a strict integer cent string (e.g. "100000" or "-500"), rejecting floats or non-digits. */
+export function parseStrictBigIntCents(raw: unknown): bigint | null {
+  if (typeof raw === 'bigint') return raw;
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!/^-?\d+$/.test(trimmed)) return null;
+  return BigInt(trimmed);
+}
+
