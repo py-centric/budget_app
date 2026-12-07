@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PyCentric Budget
+Comment=Offline personal, business, and stokvel finance vault
+Exec=budget_app
+Icon=budget_app
+Categories=Office;Finance;
+Terminal=false
+StartupWMClass=budget_app
