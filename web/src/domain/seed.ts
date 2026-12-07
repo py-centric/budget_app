@@ -1,10 +1,16 @@
 import { CATEGORIES, monthKey, shiftMonth, type BudgetLimit, type Category, type Transaction } from './ledger.ts';
 import type { StokvelConfig } from './stokvel.ts';
+import {
+  calculatePrepaidPurchase,
+  DEFAULT_SA_PREPAID_BLOCKS,
+  type UtilityTrackerConfig,
+} from './utilities.ts';
 
 export interface SeedLedger {
   transactions: Transaction[];
   limits: BudgetLimit[];
   stokvel: StokvelConfig;
+  utilities: UtilityTrackerConfig;
 }
 
 const tx = (
@@ -27,6 +33,7 @@ const tx = (
 export function createSeedLedger(now: Date = new Date()): SeedLedger {
   const thisMonth = monthKey(now);
   const lastMonth = shiftMonth(thisMonth, -1);
+  const twoMonthsAgo = shiftMonth(thisMonth, -2);
   const day = (month: string, d: number): string => `${month}-${String(d).padStart(2, '0')}`;
 
   const transactions: Transaction[] = [
@@ -74,7 +81,7 @@ export function createSeedLedger(now: Date = new Date()): SeedLedger {
   ];
 
   const contributions = [];
-  for (const month of [shiftMonth(thisMonth, -2), lastMonth, thisMonth]) {
+  for (const month of [twoMonthsAgo, lastMonth, thisMonth]) {
     for (const member of members) {
       contributions.push({
         id: `contrib-${member.id}-${month}`,
@@ -86,6 +93,56 @@ export function createSeedLedger(now: Date = new Date()): SeedLedger {
     }
   }
 
+  const payouts = [
+    {
+      id: `payout-${twoMonthsAgo}`,
+      month: twoMonthsAgo,
+      memberId: 'member-1',
+      amountCents: 600_000n,
+      paidAt: `${twoMonthsAgo}-05T10:00:00.000Z`,
+      reference: `Cycle ${twoMonthsAgo} EFT`,
+    },
+    {
+      id: `payout-${lastMonth}`,
+      month: lastMonth,
+      memberId: 'member-2',
+      amountCents: 600_000n,
+      paidAt: `${lastMonth}-05T10:00:00.000Z`,
+      reference: `Cycle ${lastMonth} EFT`,
+    },
+  ];
+
+  const firstTopUpEstimate = calculatePrepaidPurchase(60_000n, 0n, DEFAULT_SA_PREPAID_BLOCKS);
+  const lastMonthEstimate = calculatePrepaidPurchase(95_000n, 0n, DEFAULT_SA_PREPAID_BLOCKS);
+
+  const utilities: UtilityTrackerConfig = {
+    meterNumber: '0423-8819-410',
+    monthlyElectricityBudgetCents: 120_000n,
+    tariffBlocks: DEFAULT_SA_PREPAID_BLOCKS.map((block) => ({ ...block })),
+    topUps: [
+      {
+        id: `elec-${thisMonth}-05`,
+        date: day(thisMonth, 5),
+        amountCents: 60_000n,
+        kwhTenths: firstTopUpEstimate.totalKwhTenths,
+        meterLabel: '0423-8819-410',
+        tokenLast4: '4821',
+      },
+      {
+        id: `elec-${lastMonth}-04`,
+        date: day(lastMonth, 4),
+        amountCents: 95_000n,
+        kwhTenths: lastMonthEstimate.totalKwhTenths,
+        meterLabel: '0423-8819-410',
+        tokenLast4: '9104',
+      },
+    ],
+    loadSheddingStage: 2,
+    baseBackupReserveCents: 40_000n,
+    perStageReserveCents: 15_000n,
+    fundedReserveCents: 55_000n,
+  };
+
   return {
     transactions,
     limits,
@@ -94,7 +151,9 @@ export function createSeedLedger(now: Date = new Date()): SeedLedger {
       monthlyTargetCents: 100_000n,
       members,
       contributions,
+      payouts,
     },
+    utilities,
   };
 }
 
