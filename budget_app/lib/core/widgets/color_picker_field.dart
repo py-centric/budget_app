@@ -108,7 +108,8 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
           spacing: 4,
           runSpacing: 4,
           children: presetColors.map((color) {
-            final isSelected = color.toARGB32() == widget.selectedColor.toARGB32();
+            final isSelected =
+                color.toARGB32() == widget.selectedColor.toARGB32();
             return _buildColorItem(color, isSelected, colorScheme);
           }).toList(),
         ),
@@ -153,7 +154,11 @@ class _ColorPickerFieldState extends State<ColorPickerField> {
     );
   }
 
-  Widget _buildColorItem(Color color, bool isSelected, ColorScheme colorScheme) {
+  Widget _buildColorItem(
+    Color color,
+    bool isSelected,
+    ColorScheme colorScheme,
+  ) {
     return SizedBox(
       width: _tapTargetSize,
       height: _tapTargetSize,

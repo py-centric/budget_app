@@ -25,26 +25,27 @@ class MockSettingsBloc extends Cubit<SettingsState> implements SettingsBloc {
 
 class MockAccountBloc extends Cubit<AccountState> implements AccountBloc {
   MockAccountBloc(List<Account> accounts)
-      : super(AccountLoaded(accounts: accounts, totalBalance: 5000.0));
+    : super(AccountLoaded(accounts: accounts, totalBalance: 5000.0));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class MockNavigationBloc extends Cubit<NavigationState> implements NavigationBloc {
+class MockNavigationBloc extends Cubit<NavigationState>
+    implements NavigationBloc {
   MockNavigationBloc()
-      : super(
-          const NavigationState(
-            currentPeriod: BudgetPeriod(year: 2026, month: 4),
-            activeBudget: Budget(
-              id: 'b_1',
-              name: 'Main Budget',
-              periodMonth: 4,
-              periodYear: 2026,
-              isActive: true,
-            ),
+    : super(
+        const NavigationState(
+          currentPeriod: BudgetPeriod(year: 2026, month: 4),
+          activeBudget: Budget(
+            id: 'b_1',
+            name: 'Main Budget',
+            periodMonth: 4,
+            periodYear: 2026,
+            isActive: true,
           ),
-        );
+        ),
+      );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -159,16 +160,38 @@ void main() {
               onDeleteIncome: (_) {},
               onEditExpense: (_) {},
               onDeleteExpense: (_) {},
-              incomeListBuilder: (entries, onEdit, onDelete, onConfirm, sortField, sortOrder, groupMode) {
-                return Column(
-                  children: entries.map((e) => Text('Income: ${e.description}')).toList(),
-                );
-              },
-              expenseListBuilder: (entries, onEdit, onDelete, onConfirm, sortField, sortOrder, groupMode) {
-                return Column(
-                  children: entries.map((e) => Text('Expense: ${e.description}')).toList(),
-                );
-              },
+              incomeListBuilder:
+                  (
+                    entries,
+                    onEdit,
+                    onDelete,
+                    onConfirm,
+                    sortField,
+                    sortOrder,
+                    groupMode,
+                  ) {
+                    return Column(
+                      children: entries
+                          .map((e) => Text('Income: ${e.description}'))
+                          .toList(),
+                    );
+                  },
+              expenseListBuilder:
+                  (
+                    entries,
+                    onEdit,
+                    onDelete,
+                    onConfirm,
+                    sortField,
+                    sortOrder,
+                    groupMode,
+                  ) {
+                    return Column(
+                      children: entries
+                          .map((e) => Text('Expense: ${e.description}'))
+                          .toList(),
+                    );
+                  },
             ),
           ),
         ),
@@ -177,33 +200,34 @@ void main() {
   }
 
   group('HomePage and FilterBar Dynamic Summary Tests', () {
-    testWidgets('FilterBar header updates total dynamically when account filter applied', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createWidgetUnderTest());
+    testWidgets(
+      'FilterBar header updates total dynamically when account filter applied',
+      (tester) async {
+        await tester.pumpWidget(createWidgetUnderTest());
 
-      // Initial total headers
-      expect(find.text('Income'), findsWidgets);
-      expect(find.text('Expenses'), findsWidgets);
-      expect(find.text('Primary Salary'), findsNothing); // Listed via builder
-      expect(find.text('Income: Primary Salary'), findsOneWidget);
-      expect(find.text('Income: Interest'), findsOneWidget);
+        // Initial total headers
+        expect(find.text('Income'), findsWidgets);
+        expect(find.text('Expenses'), findsWidgets);
+        expect(find.text('Primary Salary'), findsNothing); // Listed via builder
+        expect(find.text('Income: Primary Salary'), findsOneWidget);
+        expect(find.text('Income: Interest'), findsOneWidget);
 
-      // Filter by Checking Account
-      await tester.tap(find.text('Account'));
-      await tester.pumpAndSettle();
+        // Filter by Checking Account
+        await tester.tap(find.text('Account'));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Checking Account'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Checking Account'));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Apply'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Apply'));
+        await tester.pumpAndSettle();
 
-      // Only checking entries remain
-      expect(find.text('Income: Primary Salary'), findsOneWidget);
-      expect(find.text('Expense: Rent'), findsOneWidget);
-      expect(find.text('Income: Interest'), findsNothing);
-      expect(find.text('Expense: Investment'), findsNothing);
-    });
+        // Only checking entries remain
+        expect(find.text('Income: Primary Salary'), findsOneWidget);
+        expect(find.text('Expense: Rent'), findsOneWidget);
+        expect(find.text('Income: Interest'), findsNothing);
+        expect(find.text('Expense: Investment'), findsNothing);
+      },
+    );
   });
 }

@@ -12,7 +12,7 @@ void main() {
     });
 
     test('should have correct databaseVersion', () {
-      expect(AppConstants.databaseVersion, 29);
+      expect(AppConstants.databaseVersion, 30);
     });
 
     test('should have defaultCategories list', () {

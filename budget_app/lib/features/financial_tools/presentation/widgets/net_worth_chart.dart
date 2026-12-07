@@ -21,8 +21,10 @@ class NetWorthChart extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final totals = history.map((e) => (e.data['total'] as num?)?.toDouble() ?? 0.0).toList();
-    
+    final totals = history
+        .map((e) => (e.data['total'] as num?)?.toDouble() ?? 0.0)
+        .toList();
+
     double peakValue = -double.infinity;
     double troughValue = double.infinity;
     int peakIndex = -1;
@@ -43,7 +45,7 @@ class NetWorthChart extends StatelessWidget {
     final minTotal = totals.reduce(math.min);
     final maxTotal = totals.reduce(math.max);
     final range = maxTotal - minTotal;
-    
+
     final minY = minTotal - (range > 0 ? range * 0.15 : 1000.0);
     final maxY = maxTotal + (range > 0 ? range * 0.15 : 1000.0);
 
@@ -64,9 +66,9 @@ class NetWorthChart extends StatelessWidget {
           children: [
             Text(
               'Net Worth Trend',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -88,16 +90,20 @@ class NetWorthChart extends StatelessWidget {
                             final idx = spot.x.toInt();
                             if (idx < 0 || idx >= history.length) return null;
                             final calc = history[idx];
-                            final dateStr = DateFormat.yMMMd().format(calc.createdAt);
+                            final dateStr = DateFormat.yMMMd().format(
+                              calc.createdAt,
+                            );
                             final prefix = idx == peakIndex
                                 ? '📈 Peak\n'
                                 : idx == troughIndex
-                                    ? '📉 Trough\n'
-                                    : '';
+                                ? '📉 Trough\n'
+                                : '';
                             return LineTooltipItem(
                               '$prefix${calc.name}\n${CurrencyFormatter.format(spot.y, currencyCode: currencyCode)}\n$dateStr',
                               TextStyle(
-                                color: Theme.of(context).colorScheme.onSecondaryContainer,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSecondaryContainer,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -117,8 +123,12 @@ class NetWorthChart extends StatelessWidget {
                           show: true,
                           gradient: LinearGradient(
                             colors: [
-                              Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
-                              Theme.of(context).colorScheme.primary.withValues(alpha: 0.0),
+                              Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.25),
+                              Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.0),
                             ],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
@@ -135,7 +145,8 @@ class NetWorthChart extends StatelessWidget {
                                 strokeWidth: 2.5,
                                 strokeColor: Colors.white,
                               );
-                            } else if (idx == troughIndex && !isSingleValueRange) {
+                            } else if (idx == troughIndex &&
+                                !isSingleValueRange) {
                               return FlDotCirclePainter(
                                 radius: 7,
                                 color: Colors.red,
@@ -164,7 +175,9 @@ class NetWorthChart extends StatelessWidget {
                         sideTitles: SideTitles(
                           showTitles: true,
                           reservedSize: 28,
-                          interval: math.max(1, (totals.length / 5).floor()).toDouble(),
+                          interval: math
+                              .max(1, (totals.length / 5).floor())
+                              .toDouble(),
                           getTitlesWidget: (value, meta) {
                             final idx = value.toInt();
                             if (idx >= 0 && idx < history.length) {
@@ -173,10 +186,11 @@ class NetWorthChart extends StatelessWidget {
                                 meta: meta,
                                 child: Text(
                                   DateFormat('MM/dd').format(date),
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    fontSize: 10,
-                                    color: Colors.grey[600],
-                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        fontSize: 10,
+                                        color: Colors.grey[600],
+                                      ),
                                 ),
                               );
                             }
@@ -196,10 +210,11 @@ class NetWorthChart extends StatelessWidget {
                               meta: meta,
                               child: Text(
                                 _formatCompactValue(value),
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  fontSize: 9,
-                                  color: Colors.grey[600],
-                                ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      fontSize: 9,
+                                      color: Colors.grey[600],
+                                    ),
                               ),
                             );
                           },
@@ -218,8 +233,12 @@ class NetWorthChart extends StatelessWidget {
                     borderData: FlBorderData(
                       show: true,
                       border: Border(
-                        bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
-                        left: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+                        bottom: BorderSide(
+                          color: Colors.grey.withValues(alpha: 0.3),
+                        ),
+                        left: BorderSide(
+                          color: Colors.grey.withValues(alpha: 0.3),
+                        ),
                       ),
                     ),
                   ),
@@ -236,14 +255,20 @@ class NetWorthChart extends StatelessWidget {
                     icon: Icons.trending_up,
                     color: Colors.green,
                     label: 'Peak',
-                    value: CurrencyFormatter.format(peakValue, currencyCode: currencyCode),
+                    value: CurrencyFormatter.format(
+                      peakValue,
+                      currencyCode: currencyCode,
+                    ),
                   ),
                   _buildLegendItem(
                     context,
                     icon: Icons.trending_down,
                     color: Colors.red,
                     label: 'Trough',
-                    value: CurrencyFormatter.format(troughValue, currencyCode: currencyCode),
+                    value: CurrencyFormatter.format(
+                      troughValue,
+                      currencyCode: currencyCode,
+                    ),
                   ),
                 ],
               ),

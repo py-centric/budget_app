@@ -3,7 +3,7 @@ import '../entities/expense_entry.dart';
 import '../entities/budget_period.dart';
 import '../repositories/budget_repository.dart';
 import '../repositories/recurring_repository.dart';
-import '../../presentation/widgets/filter_models.dart';
+import '../entities/account_filter.dart';
 import 'package:budget_app/core/utils/recurrence_calculator.dart';
 
 class BudgetSummary {

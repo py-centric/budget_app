@@ -1,18 +1,62 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/achievement.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class AchievementsPage extends StatelessWidget {
   final List<Achievement> achievements;
 
-  const AchievementsPage({super.key, required this.achievements});
+  static const List<Achievement> defaultAchievements = [
+    Achievement(
+      id: 'first_budget',
+      name: 'First Budget',
+      description: 'Created your first monthly budget',
+      icon: 'budget',
+      isUnlocked: true,
+    ),
+    Achievement(
+      id: 'emergency_starter',
+      name: 'Safety Net',
+      description: 'Started building an emergency fund',
+      icon: 'savings',
+      isUnlocked: true,
+    ),
+    Achievement(
+      id: 'streak_7',
+      name: '7-Day Tracker',
+      description: 'Logged transactions for 7 consecutive days',
+      icon: 'streak',
+    ),
+    Achievement(
+      id: 'debt_crusher',
+      name: 'Debt Crusher',
+      description: 'Created a structured debt payoff plan',
+      icon: 'trophy',
+    ),
+    Achievement(
+      id: 'investor_init',
+      name: 'Portfolio Builder',
+      description: 'Tracked your first investment holding',
+      icon: 'investment',
+    ),
+    Achievement(
+      id: 'goal_achiever',
+      name: 'Goal Finisher',
+      description: 'Reached 100% on a savings goal',
+      icon: 'goal',
+    ),
+  ];
+
+  const AchievementsPage({
+    super.key,
+    this.achievements = defaultAchievements,
+  });
 
   @override
   Widget build(BuildContext context) {
     final unlockedCount = achievements.where((a) => a.isUnlocked).length;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Achievements'),
-      ),
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
+      appBar: AppBar(title: const Text('Achievements')),
       body: Column(
         children: [
           Container(
@@ -27,7 +71,9 @@ class AchievementsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 LinearProgressIndicator(
-                  value: achievements.isNotEmpty ? unlockedCount / achievements.length : 0,
+                  value: achievements.isNotEmpty
+                      ? unlockedCount / achievements.length
+                      : 0,
                   minHeight: 8,
                 ),
               ],

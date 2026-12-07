@@ -665,20 +665,48 @@ erDiagram
 ```
 """
 
+
 def generate_diagram_files():
     """Create diagram directory and export Mermaid markdown assets."""
     os.makedirs(DIAGRAMS_DIR, exist_ok=True)
 
     diagram_mapping = {
-        "architecture_system.md": ("# System Architecture & Feature Gating Diagram\n\n", MERMAID_SYSTEM_ARCHITECTURE),
-        "feature_gating_sequence.md": ("# Feature Gate Execution Sequence Diagram\n\n", MERMAID_FEATURE_GATE_SEQUENCE),
-        "taskfile_workflow.md": ("# Taskfile Build & Execution Workflow Diagram\n\n", MERMAID_TASKFILE_WORKFLOW),
-        "budget_usecase_flow.md": ("# Budget Management Use Case Flow Diagram\n\n", MERMAID_BUDGET_USECASE_FLOW),
-        "transaction_usecase_flow.md": ("# Transaction Lifecycle Use Case Flow Diagram\n\n", MERMAID_TRANSACTION_USECASE_FLOW),
-        "invoice_usecase_flow.md": ("# Invoice Management Use Case Flow Diagram\n\n", MERMAID_INVOICE_USECASE_FLOW),
-        "dao_database_layout.md": ("# Refactored DAO Database Architecture Diagram\n\n", MERMAID_DAO_DATABASE_LAYOUT),
-        "bloc_state_orchestration.md": ("# BLoC State Orchestration & Data Flow Diagram\n\n", MERMAID_BLOC_STATE_ORCHESTRATION),
-        "entity_relationships.md": ("# Complete SQLite Schema v28 Entity Relationship Diagram\n\n", MERMAID_ENTITY_RELATIONSHIPS),
+        "architecture_system.md": (
+            "# System Architecture & Feature Gating Diagram\n\n",
+            MERMAID_SYSTEM_ARCHITECTURE,
+        ),
+        "feature_gating_sequence.md": (
+            "# Feature Gate Execution Sequence Diagram\n\n",
+            MERMAID_FEATURE_GATE_SEQUENCE,
+        ),
+        "taskfile_workflow.md": (
+            "# Taskfile Build & Execution Workflow Diagram\n\n",
+            MERMAID_TASKFILE_WORKFLOW,
+        ),
+        "budget_usecase_flow.md": (
+            "# Budget Management Use Case Flow Diagram\n\n",
+            MERMAID_BUDGET_USECASE_FLOW,
+        ),
+        "transaction_usecase_flow.md": (
+            "# Transaction Lifecycle Use Case Flow Diagram\n\n",
+            MERMAID_TRANSACTION_USECASE_FLOW,
+        ),
+        "invoice_usecase_flow.md": (
+            "# Invoice Management Use Case Flow Diagram\n\n",
+            MERMAID_INVOICE_USECASE_FLOW,
+        ),
+        "dao_database_layout.md": (
+            "# Refactored DAO Database Architecture Diagram\n\n",
+            MERMAID_DAO_DATABASE_LAYOUT,
+        ),
+        "bloc_state_orchestration.md": (
+            "# BLoC State Orchestration & Data Flow Diagram\n\n",
+            MERMAID_BLOC_STATE_ORCHESTRATION,
+        ),
+        "entity_relationships.md": (
+            "# Complete SQLite Schema v28 Entity Relationship Diagram\n\n",
+            MERMAID_ENTITY_RELATIONSHIPS,
+        ),
     }
 
     for filename, (header, content) in diagram_mapping.items():
@@ -687,7 +715,10 @@ def generate_diagram_files():
             f.write(header)
             f.write(content)
 
-    print(f"Successfully generated {len(diagram_mapping)} diagram assets in {DIAGRAMS_DIR}")
+    print(
+        f"Successfully generated {len(diagram_mapping)} diagram assets in {DIAGRAMS_DIR}"
+    )
+
 
 if __name__ == "__main__":
     generate_diagram_files()

@@ -35,7 +35,10 @@ class SavingsGoalCard extends StatelessWidget {
         .currencyCode;
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
       child: InkWell(
         onTap: onAddContribution,
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -74,7 +77,9 @@ class SavingsGoalCard extends StatelessWidget {
                           Text(
                             _formatDeadline(goal.deadline!),
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: isOverdue ? theme.colorScheme.error : theme.colorScheme.onSurfaceVariant,
+                              color: isOverdue
+                                  ? theme.colorScheme.error
+                                  : theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                       ],
@@ -169,7 +174,11 @@ class SavingsGoalCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
-                    Icon(Icons.link, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                    Icon(
+                      Icons.link,
+                      size: 14,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: AppSpacing.xs),
                     Text(
                       'Linked to category',

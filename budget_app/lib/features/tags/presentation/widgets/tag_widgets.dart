@@ -39,7 +39,9 @@ class TagChip extends StatelessWidget {
               label: Text(tag.name),
               backgroundColor: selected ? color.withValues(alpha: 0.2) : null,
               side: BorderSide(color: color),
-              deleteIcon: onDelete != null ? const Icon(Icons.close, size: 16) : null,
+              deleteIcon: onDelete != null
+                  ? const Icon(Icons.close, size: 16)
+                  : null,
               onDeleted: onDelete,
               materialTapTargetSize: MaterialTapTargetSize.padded,
             ),
@@ -72,11 +74,13 @@ class TagSelector extends StatelessWidget {
               return TagChip(
                 tag: tag,
                 onTap: () {
-                  context.read<TagsBloc>().add(TagTransactionEvent(
-                    transactionId: transactionId,
-                    transactionType: transactionType,
-                    tagId: tag.id,
-                  ));
+                  context.read<TagsBloc>().add(
+                    TagTransactionEvent(
+                      transactionId: transactionId,
+                      transactionType: transactionType,
+                      tagId: tag.id,
+                    ),
+                  );
                 },
               );
             }).toList(),
@@ -112,11 +116,13 @@ class TransactionTagChips extends StatelessWidget {
                 tag: tag,
                 selected: true,
                 onDelete: () {
-                  context.read<TagsBloc>().add(UntagTransactionEvent(
-                    transactionId: transactionId,
-                    transactionType: transactionType,
-                    tagId: tag.id,
-                  ));
+                  context.read<TagsBloc>().add(
+                    UntagTransactionEvent(
+                      transactionId: transactionId,
+                      transactionType: transactionType,
+                      tagId: tag.id,
+                    ),
+                  );
                 },
               );
             }).toList(),

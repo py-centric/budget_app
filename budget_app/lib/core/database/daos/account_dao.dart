@@ -11,7 +11,11 @@ class AccountDao extends BaseDao {
 
   Future<Map<String, dynamic>?> getAccount(String id) async {
     final database = await db;
-    final maps = await database.query('accounts', where: 'id = ?', whereArgs: [id]);
+    final maps = await database.query(
+      'accounts',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (maps.isEmpty) return null;
     return maps.first;
   }
@@ -42,11 +46,15 @@ class AccountDao extends BaseDao {
 
   Future<double> getTotalBalance() async {
     final database = await db;
-    final result = await database.rawQuery('SELECT SUM(balance) as total FROM accounts');
+    final result = await database.rawQuery(
+      'SELECT SUM(balance) as total FROM accounts',
+    );
     return (result.first['total'] as num?)?.toDouble() ?? 0.0;
   }
 
-  Future<List<Map<String, dynamic>>> getTransfersForAccount(String accountId) async {
+  Future<List<Map<String, dynamic>>> getTransfersForAccount(
+    String accountId,
+  ) async {
     final database = await db;
     return await database.query(
       'transfers',
@@ -78,19 +86,26 @@ class AccountDao extends BaseDao {
       );
 
       if (fromAccountMaps.isNotEmpty && toAccountMaps.isNotEmpty) {
-        final fromBalance = (fromAccountMaps.first['balance'] as num).toDouble();
+        final fromBalance = (fromAccountMaps.first['balance'] as num)
+            .toDouble();
         final toBalance = (toAccountMaps.first['balance'] as num).toDouble();
 
         await txn.update(
           'accounts',
-          {'balance': fromBalance - amount, 'updated_at': DateTime.now().millisecondsSinceEpoch},
+          {
+            'balance': fromBalance - amount,
+            'updated_at': DateTime.now().millisecondsSinceEpoch,
+          },
           where: 'id = ?',
           whereArgs: [fromAccountId],
         );
 
         await txn.update(
           'accounts',
-          {'balance': toBalance + amount, 'updated_at': DateTime.now().millisecondsSinceEpoch},
+          {
+            'balance': toBalance + amount,
+            'updated_at': DateTime.now().millisecondsSinceEpoch,
+          },
           where: 'id = ?',
           whereArgs: [toAccountId],
         );
@@ -108,24 +123,50 @@ class AccountDao extends BaseDao {
     );
   }
 
-  Future<void> saveLoanAccount(Map<String, dynamic> accountData, Map<String, dynamic> loanData) async {
+  Future<void> saveLoanAccount(
+    Map<String, dynamic> accountData,
+    Map<String, dynamic> loanData,
+  ) async {
     final database = await db;
     await database.transaction((txn) async {
-      await txn.insert('accounts', accountData, conflictAlgorithm: ConflictAlgorithm.replace);
-      await txn.insert('loan_accounts', loanData, conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.insert(
+        'accounts',
+        accountData,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'loan_accounts',
+        loanData,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     });
   }
 
-  Future<void> updateLoanAccount(Map<String, dynamic> accountData, Map<String, dynamic> loanData) async {
+  Future<void> updateLoanAccount(
+    Map<String, dynamic> accountData,
+    Map<String, dynamic> loanData,
+  ) async {
     final database = await db;
     await database.transaction((txn) async {
-      await txn.update('accounts', accountData, where: 'id = ?', whereArgs: [accountData['id']]);
-      await txn.update('loan_accounts', loanData, where: 'account_id = ?', whereArgs: [loanData['account_id']]);
+      await txn.update(
+        'accounts',
+        accountData,
+        where: 'id = ?',
+        whereArgs: [accountData['id']],
+      );
+      await txn.update(
+        'loan_accounts',
+        loanData,
+        where: 'account_id = ?',
+        whereArgs: [loanData['account_id']],
+      );
     });
   }
 
   // Savings Accounts
-  Future<List<Map<String, dynamic>>> getSavingsAccounts(String accountId) async {
+  Future<List<Map<String, dynamic>>> getSavingsAccounts(
+    String accountId,
+  ) async {
     final database = await db;
     return await database.query(
       'savings_accounts',
@@ -134,24 +175,50 @@ class AccountDao extends BaseDao {
     );
   }
 
-  Future<void> saveSavingsAccount(Map<String, dynamic> accountData, Map<String, dynamic> savingsData) async {
+  Future<void> saveSavingsAccount(
+    Map<String, dynamic> accountData,
+    Map<String, dynamic> savingsData,
+  ) async {
     final database = await db;
     await database.transaction((txn) async {
-      await txn.insert('accounts', accountData, conflictAlgorithm: ConflictAlgorithm.replace);
-      await txn.insert('savings_accounts', savingsData, conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.insert(
+        'accounts',
+        accountData,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'savings_accounts',
+        savingsData,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     });
   }
 
-  Future<void> updateSavingsAccount(Map<String, dynamic> accountData, Map<String, dynamic> savingsData) async {
+  Future<void> updateSavingsAccount(
+    Map<String, dynamic> accountData,
+    Map<String, dynamic> savingsData,
+  ) async {
     final database = await db;
     await database.transaction((txn) async {
-      await txn.update('accounts', accountData, where: 'id = ?', whereArgs: [accountData['id']]);
-      await txn.update('savings_accounts', savingsData, where: 'account_id = ?', whereArgs: [savingsData['account_id']]);
+      await txn.update(
+        'accounts',
+        accountData,
+        where: 'id = ?',
+        whereArgs: [accountData['id']],
+      );
+      await txn.update(
+        'savings_accounts',
+        savingsData,
+        where: 'account_id = ?',
+        whereArgs: [savingsData['account_id']],
+      );
     });
   }
 
   // Investment Portfolios
-  Future<List<Map<String, dynamic>>> getInvestmentPortfolios(String accountId) async {
+  Future<List<Map<String, dynamic>>> getInvestmentPortfolios(
+    String accountId,
+  ) async {
     final database = await db;
     return await database.query(
       'investment_portfolios',
@@ -160,24 +227,50 @@ class AccountDao extends BaseDao {
     );
   }
 
-  Future<void> saveInvestmentPortfolio(Map<String, dynamic> accountData, Map<String, dynamic> portfolioData) async {
+  Future<void> saveInvestmentPortfolio(
+    Map<String, dynamic> accountData,
+    Map<String, dynamic> portfolioData,
+  ) async {
     final database = await db;
     await database.transaction((txn) async {
-      await txn.insert('accounts', accountData, conflictAlgorithm: ConflictAlgorithm.replace);
-      await txn.insert('investment_portfolios', portfolioData, conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.insert(
+        'accounts',
+        accountData,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'investment_portfolios',
+        portfolioData,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     });
   }
 
-  Future<void> updateInvestmentPortfolio(Map<String, dynamic> accountData, Map<String, dynamic> portfolioData) async {
+  Future<void> updateInvestmentPortfolio(
+    Map<String, dynamic> accountData,
+    Map<String, dynamic> portfolioData,
+  ) async {
     final database = await db;
     await database.transaction((txn) async {
-      await txn.update('accounts', accountData, where: 'id = ?', whereArgs: [accountData['id']]);
-      await txn.update('investment_portfolios', portfolioData, where: 'account_id = ?', whereArgs: [portfolioData['account_id']]);
+      await txn.update(
+        'accounts',
+        accountData,
+        where: 'id = ?',
+        whereArgs: [accountData['id']],
+      );
+      await txn.update(
+        'investment_portfolios',
+        portfolioData,
+        where: 'account_id = ?',
+        whereArgs: [portfolioData['account_id']],
+      );
     });
   }
 
   // Account Transactions
-  Future<List<Map<String, dynamic>>> getAccountTransactions(String accountId) async {
+  Future<List<Map<String, dynamic>>> getAccountTransactions(
+    String accountId,
+  ) async {
     final database = await db;
     return await database.query(
       'account_transactions',
@@ -198,6 +291,10 @@ class AccountDao extends BaseDao {
 
   Future<void> deleteAccountTransaction(String id) async {
     final database = await db;
-    await database.delete('account_transactions', where: 'id = ?', whereArgs: [id]);
+    await database.delete(
+      'account_transactions',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

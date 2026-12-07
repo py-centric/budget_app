@@ -44,20 +44,27 @@ void main() {
       expect(textField.controller?.text, isEmpty);
     });
 
-    testWidgets('shows "Suggested" label when isSuggestion is true', (tester) async {
+    testWidgets('shows "Suggested" label when isSuggestion is true', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildTile(isSuggestion: true));
       expect(find.text('Suggested'), findsOneWidget);
     });
 
-    testWidgets('hides "Suggested" label when isSuggestion is false', (tester) async {
+    testWidgets('hides "Suggested" label when isSuggestion is false', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildTile(isSuggestion: false));
       expect(find.text('Suggested'), findsNothing);
     });
 
-    testWidgets('shows delete button when onDelete provided and not suggestion', (tester) async {
-      await tester.pumpWidget(buildTile(onDelete: () {}));
-      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
-    });
+    testWidgets(
+      'shows delete button when onDelete provided and not suggestion',
+      (tester) async {
+        await tester.pumpWidget(buildTile(onDelete: () {}));
+        expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+      },
+    );
 
     testWidgets('hides delete button when onDelete is null', (tester) async {
       await tester.pumpWidget(buildTile());
@@ -71,10 +78,9 @@ void main() {
 
     testWidgets('entering text calls onAmountChanged', (tester) async {
       double? changedAmount;
-      await tester.pumpWidget(buildTile(
-        amount: 0,
-        onAmountChanged: (v) => changedAmount = v,
-      ));
+      await tester.pumpWidget(
+        buildTile(amount: 0, onAmountChanged: (v) => changedAmount = v),
+      );
       await tester.enterText(find.byType(TextField), '150');
       expect(changedAmount, 150.0);
     });
@@ -88,18 +94,23 @@ void main() {
 
     testWidgets('updates controller when amount prop changes', (tester) async {
       final key = GlobalKey<State>();
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: ExpenseItemTile(
-            key: key,
-            expense: const EmergencyExpense(
-              id: 'exp-1', name: 'Test', amount: 100,
-              isSuggestion: false, sortOrder: 0,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ExpenseItemTile(
+              key: key,
+              expense: const EmergencyExpense(
+                id: 'exp-1',
+                name: 'Test',
+                amount: 100,
+                isSuggestion: false,
+                sortOrder: 0,
+              ),
+              onAmountChanged: (_) {},
             ),
-            onAmountChanged: (_) {},
           ),
         ),
-      ));
+      );
       expect(find.text('100.00'), findsOneWidget);
     });
   });

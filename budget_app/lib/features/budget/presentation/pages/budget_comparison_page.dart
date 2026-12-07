@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 import '../../domain/entities/budget_comparison.dart';
 import '../bloc/budget_comparison_bloc.dart';
@@ -14,7 +15,7 @@ class BudgetComparisonPage extends StatefulWidget {
   const BudgetComparisonPage({super.key});
 
   // TODO: Custom date range - Add a date range picker to allow comparing
-  //任意 two months or a custom date range, instead of only adjacent months.
+  // any two months or a custom date range, instead of only adjacent months.
   @override
   State<BudgetComparisonPage> createState() => _BudgetComparisonPageState();
 }
@@ -39,7 +40,8 @@ class _BudgetComparisonPageState extends State<BudgetComparisonPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 1,
       appBar: AppBar(title: const Text('Budget vs Actual'), centerTitle: true),
       body: BlocBuilder<NavigationBloc, NavigationState>(
         builder: (context, navState) {
@@ -111,7 +113,11 @@ class _BudgetComparisonPageState extends State<BudgetComparisonPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.compare_arrows, size: 80, color: Theme.of(context).colorScheme.outline),
+            Icon(
+              Icons.compare_arrows,
+              size: 80,
+              color: Theme.of(context).colorScheme.outline,
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'No Budget Comparisons',
@@ -121,9 +127,9 @@ class _BudgetComparisonPageState extends State<BudgetComparisonPage> {
             const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
             Text(
               'Set up category spending limits to see budget vs actual comparisons.',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),

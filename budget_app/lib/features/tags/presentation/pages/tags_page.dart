@@ -4,16 +4,16 @@ import '../bloc/tags_bloc.dart';
 import '../bloc/tags_event.dart';
 import '../bloc/tags_state.dart';
 import '../../domain/entities/tag.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class TagsPage extends StatelessWidget {
   const TagsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Manage Tags'),
-      ),
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 4,
+      appBar: AppBar(title: const Text('Manage Tags')),
       body: BlocBuilder<TagsBloc, TagsState>(
         builder: (context, state) {
           if (state is TagsLoading) {
@@ -27,7 +27,10 @@ class TagsPage extends StatelessWidget {
                   children: [
                     Icon(Icons.label_off, size: 64, color: Colors.grey),
                     SizedBox(height: 16),
-                    Text('No tags yet', style: TextStyle(fontSize: 18, color: Colors.grey)),
+                    Text(
+                      'No tags yet',
+                      style: TextStyle(fontSize: 18, color: Colors.grey),
+                    ),
                     SizedBox(height: 8),
                     Text('Tap + to create your first tag'),
                   ],
@@ -41,7 +44,11 @@ class TagsPage extends StatelessWidget {
                 return ListTile(
                   leading: CircleAvatar(
                     backgroundColor: tag.color != null
-                        ? Color(int.parse('0xFF${tag.color!.replaceFirst('#', '')}'))
+                        ? Color(
+                            int.parse(
+                              '0xFF${tag.color!.replaceFirst('#', '')}',
+                            ),
+                          )
                         : Theme.of(context).colorScheme.primary,
                     child: Text(
                       tag.name[0].toUpperCase(),
@@ -106,10 +113,12 @@ class TagsPage extends StatelessWidget {
           FilledButton(
             onPressed: () {
               if (nameController.text.trim().isNotEmpty) {
-                context.read<TagsBloc>().add(CreateTagEvent(
-                  name: nameController.text.trim(),
-                  color: colorController.text.trim(),
-                ));
+                context.read<TagsBloc>().add(
+                  CreateTagEvent(
+                    name: nameController.text.trim(),
+                    color: colorController.text.trim(),
+                  ),
+                );
                 Navigator.of(context).pop();
               }
             },
@@ -149,12 +158,14 @@ class TagsPage extends StatelessWidget {
           FilledButton(
             onPressed: () {
               if (nameController.text.trim().isNotEmpty) {
-                context.read<TagsBloc>().add(UpdateTagEvent(
-                  tag.copyWith(
-                    name: nameController.text.trim(),
-                    color: colorController.text.trim(),
+                context.read<TagsBloc>().add(
+                  UpdateTagEvent(
+                    tag.copyWith(
+                      name: nameController.text.trim(),
+                      color: colorController.text.trim(),
+                    ),
                   ),
-                ));
+                );
                 Navigator.of(context).pop();
               }
             },
@@ -170,7 +181,9 @@ class TagsPage extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete Tag'),
-        content: Text('Delete "${tag.name}"? This will remove it from all transactions.'),
+        content: Text(
+          'Delete "${tag.name}"? This will remove it from all transactions.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),

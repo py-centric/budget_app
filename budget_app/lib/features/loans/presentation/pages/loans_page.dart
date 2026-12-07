@@ -7,6 +7,7 @@ import 'package:budget_app/features/loans/presentation/bloc/loan_bloc.dart';
 import 'package:budget_app/features/loans/presentation/bloc/loan_state.dart';
 import 'package:budget_app/features/loans/presentation/pages/loan_detail_page.dart';
 import 'package:budget_app/features/loans/presentation/pages/add_loan_page.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class LoansPage extends StatelessWidget {
@@ -14,7 +15,8 @@ class LoansPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 2,
       appBar: AppBar(title: const Text('Loans')),
       body: Column(
         children: [

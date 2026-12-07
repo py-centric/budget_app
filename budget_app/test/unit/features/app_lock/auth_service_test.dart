@@ -126,7 +126,9 @@ void main() {
       late String expectedHash;
 
       setUp(() {
-        expectedHash = sha256.convert(utf8.encode('$testPin$testSalt')).toString();
+        expectedHash = sha256
+            .convert(utf8.encode('$testPin$testSalt'))
+            .toString();
       });
 
       test('returns true when PIN matches', () async {
@@ -136,10 +138,22 @@ void main() {
         when(
           () => mockStorage.read(key: 'app_lock_pin_salt'),
         ).thenAnswer((_) async => testSalt);
+        when(
+          () => mockStorage.write(
+            key: any(named: 'key'),
+            value: any(named: 'value'),
+          ),
+        ).thenAnswer((_) async {});
 
         final result = await authService.verifyPin(testPin);
 
         expect(result, true);
+        verify(
+          () => mockStorage.write(
+            key: 'app_lock_pin_hash',
+            value: any(named: 'value'),
+          ),
+        ).called(1);
       });
 
       test('returns false when PIN does not match', () async {
@@ -181,10 +195,16 @@ void main() {
         await authService.savePin('1234');
 
         verify(
-          () => mockStorage.write(key: 'app_lock_pin_hash', value: any(named: 'value')),
+          () => mockStorage.write(
+            key: 'app_lock_pin_hash',
+            value: any(named: 'value'),
+          ),
         ).called(1);
         verify(
-          () => mockStorage.write(key: 'app_lock_pin_salt', value: any(named: 'value')),
+          () => mockStorage.write(
+            key: 'app_lock_pin_salt',
+            value: any(named: 'value'),
+          ),
         ).called(1);
       });
     });

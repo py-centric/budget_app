@@ -7,6 +7,7 @@ import 'package:budget_app/features/accounts/domain/entities/account_transaction
 import 'package:budget_app/features/accounts/domain/usecases/calculate_savings_growth.dart';
 import 'package:budget_app/features/accounts/presentation/bloc/account_bloc.dart';
 import 'package:budget_app/features/accounts/presentation/bloc/account_event.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class SavingsDetailPage extends StatelessWidget {
   final SavingsAccount savingsAccount;
@@ -26,8 +27,12 @@ class SavingsDetailPage extends StatelessWidget {
           children: [
             TextField(
               controller: amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Contribution Amount (\$)'),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Contribution Amount (\$)',
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -51,7 +56,9 @@ class SavingsDetailPage extends StatelessWidget {
                   type: AccountTransactionType.contribution,
                   amount: amount,
                   date: DateTime.now(),
-                  note: noteController.text.isNotEmpty ? noteController.text : null,
+                  note: noteController.text.isNotEmpty
+                      ? noteController.text
+                      : null,
                 );
                 context.read<AccountBloc>().add(LogAccountTransactionEvent(tx));
                 Navigator.pop(ctx);
@@ -75,10 +82,9 @@ class SavingsDetailPage extends StatelessWidget {
       durationInMonths: 12,
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(savingsAccount.account.name),
-      ),
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 2,
+      appBar: AppBar(title: Text(savingsAccount.account.name)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -89,7 +95,10 @@ class SavingsDetailPage extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    Text('Current Savings Balance', style: theme.textTheme.labelLarge),
+                    Text(
+                      'Current Savings Balance',
+                      style: theme.textTheme.labelLarge,
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       formatter.format(savingsAccount.account.balance),
@@ -105,13 +114,23 @@ class SavingsDetailPage extends StatelessWidget {
                         Column(
                           children: [
                             const Text('APY Rate'),
-                            Text('${savingsAccount.interestRateApy}%', style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              '${savingsAccount.interestRateApy}%',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                         Column(
                           children: [
                             const Text('1-Yr Est. Interest'),
-                            Text(formatter.format(projection.totalInterestEarned), style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              formatter.format(projection.totalInterestEarned),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ],

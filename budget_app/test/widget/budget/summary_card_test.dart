@@ -62,10 +62,9 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest(summary));
 
-      expect(find.text('Budget Summary'), findsOneWidget);
+      expect(find.text('Net Balance'), findsOneWidget);
       expect(find.text('Income'), findsOneWidget);
       expect(find.text('Expenses'), findsOneWidget);
-      expect(find.text('Balance'), findsOneWidget);
       expect(find.text('\$1,000.00'), findsOneWidget);
       expect(find.text('\$300.00'), findsOneWidget);
       expect(find.text('\$700.00'), findsOneWidget);

@@ -1,0 +1,8 @@
+name: "Budget App CLI & SQLite Runner"
+type: CLI
+command: "flutter"
+working_dir: "./budget_app"
+security_allowlist:
+  allowed_commands:
+    - "flutter"
+    - "dart"

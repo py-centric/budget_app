@@ -11,6 +11,7 @@ import '../widgets/savings_goal_card.dart';
 import '../widgets/savings_goal_dialog.dart';
 import '../widgets/add_contribution_dialog.dart';
 import '../widgets/savings_calculator_dialog.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class SavingsGoalsPage extends StatelessWidget {
@@ -18,7 +19,8 @@ class SavingsGoalsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 2,
       appBar: AppBar(
         title: const Text('Savings Goals'),
         centerTitle: true,
@@ -41,7 +43,11 @@ class SavingsGoalsPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline, size: 64, color: Theme.of(context).colorScheme.outline),
+                  Icon(
+                    Icons.error_outline,
+                    size: 64,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'Error loading savings goals',
@@ -91,7 +97,11 @@ class SavingsGoalsPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.savings_outlined, size: 80, color: Theme.of(context).colorScheme.outline),
+            Icon(
+              Icons.savings_outlined,
+              size: 80,
+              color: Theme.of(context).colorScheme.outline,
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'No Savings Goals Yet',
@@ -101,9 +111,9 @@ class SavingsGoalsPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
             Text(
               'Start saving for your dreams! Create a goal to track your progress.',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -303,7 +313,8 @@ class SavingsGoalsPage extends StatelessWidget {
       context: context,
       builder: (dialogContext) => ConfirmActionDialog(
         title: 'Delete Goal?',
-        message: 'Are you sure you want to delete "${goal.name}"? This action cannot be undone.',
+        message:
+            'Are you sure you want to delete "${goal.name}"? This action cannot be undone.',
         confirmLabel: 'Delete',
         isDestructive: true,
         onConfirm: () {

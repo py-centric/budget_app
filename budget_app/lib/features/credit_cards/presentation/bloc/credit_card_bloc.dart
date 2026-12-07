@@ -10,21 +10,27 @@ class CreditCardBloc extends Bloc<CreditCardEvent, CreditCardState> {
   final _uuid = const Uuid();
 
   CreditCardBloc({required CreditCardRepository repository})
-      : _repository = repository,
-        super(const CreditCardInitial()) {
+    : _repository = repository,
+      super(const CreditCardInitial()) {
     on<LoadAllCreditCards>(_onLoadAllCreditCards);
     on<CreateCreditCardEvent>(_onCreateCreditCard);
     on<UpdateCreditCardEvent>(_onUpdateCreditCard);
     on<DeleteCreditCardEvent>(_onDeleteCreditCard);
   }
 
-  Future<void> _onLoadAllCreditCards(LoadAllCreditCards event, Emitter<CreditCardState> emit) async {
+  Future<void> _onLoadAllCreditCards(
+    LoadAllCreditCards event,
+    Emitter<CreditCardState> emit,
+  ) async {
     emit(const CreditCardLoading());
     final cards = await _repository.getAllCreditCards();
     emit(CreditCardLoaded(cards));
   }
 
-  Future<void> _onCreateCreditCard(CreateCreditCardEvent event, Emitter<CreditCardState> emit) async {
+  Future<void> _onCreateCreditCard(
+    CreateCreditCardEvent event,
+    Emitter<CreditCardState> emit,
+  ) async {
     final card = CreditCard(
       id: _uuid.v4(),
       name: event.name,
@@ -42,13 +48,21 @@ class CreditCardBloc extends Bloc<CreditCardEvent, CreditCardState> {
     emit(CreditCardLoaded(cards));
   }
 
-  Future<void> _onUpdateCreditCard(UpdateCreditCardEvent event, Emitter<CreditCardState> emit) async {
-    await _repository.updateCreditCard(event.card.copyWith(lastUpdated: DateTime.now()));
+  Future<void> _onUpdateCreditCard(
+    UpdateCreditCardEvent event,
+    Emitter<CreditCardState> emit,
+  ) async {
+    await _repository.updateCreditCard(
+      event.card.copyWith(lastUpdated: DateTime.now()),
+    );
     final cards = await _repository.getAllCreditCards();
     emit(CreditCardLoaded(cards));
   }
 
-  Future<void> _onDeleteCreditCard(DeleteCreditCardEvent event, Emitter<CreditCardState> emit) async {
+  Future<void> _onDeleteCreditCard(
+    DeleteCreditCardEvent event,
+    Emitter<CreditCardState> emit,
+  ) async {
     await _repository.deleteCreditCard(event.cardId);
     final cards = await _repository.getAllCreditCards();
     emit(CreditCardLoaded(cards));

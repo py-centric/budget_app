@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/tax_estimate.dart';
 import '../../domain/usecases/calculate_tax.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class TaxEstimationPage extends StatefulWidget {
   const TaxEstimationPage({super.key});
@@ -32,10 +33,9 @@ class _TaxEstimationPageState extends State<TaxEstimationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tax Estimation'),
-      ),
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
+      appBar: AppBar(title: const Text('Tax Estimation')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -60,10 +60,7 @@ class _TaxEstimationPageState extends State<TaxEstimationPage> {
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _calculate,
-              child: const Text('Calculate'),
-            ),
+            FilledButton(onPressed: _calculate, child: const Text('Calculate')),
             if (_estimate != null) ...[
               const SizedBox(height: 24),
               Card(
@@ -72,16 +69,45 @@ class _TaxEstimationPageState extends State<TaxEstimationPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text('Tax Estimate', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Tax Estimate',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const Divider(),
-                      _ResultRow(label: 'Gross Income', value: '\$${_estimate!.income.toStringAsFixed(2)}'),
-                      _ResultRow(label: 'Deductions', value: '\$${_estimate!.deductions.toStringAsFixed(2)}'),
-                      _ResultRow(label: 'Taxable Income', value: '\$${_estimate!.taxableIncome.toStringAsFixed(2)}'),
+                      _ResultRow(
+                        label: 'Gross Income',
+                        value: '\$${_estimate!.income.toStringAsFixed(2)}',
+                      ),
+                      _ResultRow(
+                        label: 'Deductions',
+                        value: '\$${_estimate!.deductions.toStringAsFixed(2)}',
+                      ),
+                      _ResultRow(
+                        label: 'Taxable Income',
+                        value:
+                            '\$${_estimate!.taxableIncome.toStringAsFixed(2)}',
+                      ),
                       const Divider(),
-                      _ResultRow(label: 'Total Tax', value: '\$${_estimate!.totalTax.toStringAsFixed(2)}', highlighted: true),
-                      _ResultRow(label: 'Effective Rate', value: '${_estimate!.effectiveRate.toStringAsFixed(2)}%', highlighted: true),
+                      _ResultRow(
+                        label: 'Total Tax',
+                        value: '\$${_estimate!.totalTax.toStringAsFixed(2)}',
+                        highlighted: true,
+                      ),
+                      _ResultRow(
+                        label: 'Effective Rate',
+                        value:
+                            '${_estimate!.effectiveRate.toStringAsFixed(2)}%',
+                        highlighted: true,
+                      ),
                       const Divider(),
-                      _ResultRow(label: 'Take Home', value: '\$${_estimate!.takeHome.toStringAsFixed(2)}', highlighted: true),
+                      _ResultRow(
+                        label: 'Take Home',
+                        value: '\$${_estimate!.takeHome.toStringAsFixed(2)}',
+                        highlighted: true,
+                      ),
                     ],
                   ),
                 ),
@@ -93,7 +119,13 @@ class _TaxEstimationPageState extends State<TaxEstimationPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('2024 Tax Brackets', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                      Text(
+                        '2024 Tax Brackets',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       SizedBox(height: 8),
                       _BracketRow(rate: '10%', range: 'Up to \$11,600'),
                       _BracketRow(rate: '12%', range: '\$11,601 - \$47,150'),

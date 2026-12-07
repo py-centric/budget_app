@@ -16,6 +16,8 @@ class DatabaseTablesAdvanced {
     creditCards,
     investments,
     loanAccounts,
+    loans,
+    loanPayments,
     savingsAccounts,
     investmentPortfolios,
     accountTransactions,
@@ -248,6 +250,33 @@ class DatabaseTablesAdvanced {
       date INTEGER NOT NULL,
       note TEXT,
       FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+    )
+  ''';
+
+  static const String loans = '''
+    CREATE TABLE IF NOT EXISTS loans (
+      id TEXT PRIMARY KEY,
+      borrower_name TEXT NOT NULL,
+      loan_amount REAL NOT NULL,
+      loan_date TEXT NOT NULL,
+      status TEXT NOT NULL,
+      remaining_balance REAL NOT NULL,
+      notes TEXT,
+      direction TEXT NOT NULL DEFAULT 'lent',
+      include_in_projections INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+  ''';
+
+  static const String loanPayments = '''
+    CREATE TABLE IF NOT EXISTS loan_payments (
+      id TEXT PRIMARY KEY,
+      loan_id TEXT NOT NULL,
+      amount REAL NOT NULL,
+      payment_date TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (loan_id) REFERENCES loans(id) ON DELETE CASCADE
     )
   ''';
 }

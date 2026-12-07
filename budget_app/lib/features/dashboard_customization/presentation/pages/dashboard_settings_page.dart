@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/dashboard_config.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
 class DashboardSettingsPage extends StatefulWidget {
   const DashboardSettingsPage({super.key});
@@ -22,10 +23,9 @@ class _DashboardSettingsPageState extends State<DashboardSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dashboard Settings'),
-      ),
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 4,
+      appBar: AppBar(title: const Text('Dashboard Settings')),
       body: ReorderableListView.builder(
         padding: const EdgeInsets.all(8),
         itemCount: _config.widgetOrder.length,

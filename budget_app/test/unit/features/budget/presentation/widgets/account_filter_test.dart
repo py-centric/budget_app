@@ -22,23 +22,29 @@ void main() {
       expect(filter.matches(null), isFalse);
     });
 
-    test('AccountFilter matches unassigned transactions when includeUnassigned is true', () {
-      const filter = AccountFilter(
-        selectedAccountIds: {'acc_1'},
-        includeUnassigned: true,
-      );
-      expect(filter.isActive, isTrue);
-      expect(filter.matches('acc_1'), isTrue);
-      expect(filter.matches('acc_2'), isFalse);
-      expect(filter.matches(null), isTrue);
-    });
+    test(
+      'AccountFilter matches unassigned transactions when includeUnassigned is true',
+      () {
+        const filter = AccountFilter(
+          selectedAccountIds: {'acc_1'},
+          includeUnassigned: true,
+        );
+        expect(filter.isActive, isTrue);
+        expect(filter.matches('acc_1'), isTrue);
+        expect(filter.matches('acc_2'), isFalse);
+        expect(filter.matches(null), isTrue);
+      },
+    );
 
-    test('AccountFilter matches only unassigned when selectedAccountIds is empty but includeUnassigned is true', () {
-      const filter = AccountFilter(includeUnassigned: true);
-      expect(filter.isActive, isTrue);
-      expect(filter.matches(null), isTrue);
-      expect(filter.matches('acc_1'), isFalse);
-    });
+    test(
+      'AccountFilter matches only unassigned when selectedAccountIds is empty but includeUnassigned is true',
+      () {
+        const filter = AccountFilter(includeUnassigned: true);
+        expect(filter.isActive, isTrue);
+        expect(filter.matches(null), isTrue);
+        expect(filter.matches('acc_1'), isFalse);
+      },
+    );
 
     test('toggleAccount adds and removes account IDs', () {
       var filter = const AccountFilter();
@@ -113,7 +119,11 @@ void main() {
 
     test('filterIncomeEntries returns all when accountFilter is inactive', () {
       const state = FilterState();
-      final result = filterIncomeEntries([income1, income2, incomeUnassigned], state);
+      final result = filterIncomeEntries([
+        income1,
+        income2,
+        incomeUnassigned,
+      ], state);
       expect(result.length, equals(3));
     });
 
@@ -124,18 +134,24 @@ void main() {
           includeUnassigned: true,
         ),
       );
-      final result = filterIncomeEntries([income1, income2, incomeUnassigned], state);
+      final result = filterIncomeEntries([
+        income1,
+        income2,
+        incomeUnassigned,
+      ], state);
       expect(result.length, equals(2));
       expect(result.map((e) => e.id), containsAll(['inc_1', 'inc_3']));
     });
 
     test('filterExpenseEntries filters by selected accounts', () {
       final state = const FilterState().copyWith(
-        accountFilter: const AccountFilter(
-          selectedAccountIds: {'acc_2'},
-        ),
+        accountFilter: const AccountFilter(selectedAccountIds: {'acc_2'}),
       );
-      final result = filterExpenseEntries([expense1, expense2, expenseUnassigned], state);
+      final result = filterExpenseEntries([
+        expense1,
+        expense2,
+        expenseUnassigned,
+      ], state);
       expect(result.length, equals(1));
       expect(result.first.id, equals('exp_2'));
     });

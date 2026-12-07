@@ -25,17 +25,15 @@ void main() {
   }) {
     return BlocProvider<FeatureFlagsBloc>.value(
       value: bloc,
-      child: MaterialApp(
-        home: Scaffold(
-          body: child,
-        ),
-      ),
+      child: MaterialApp(home: Scaffold(body: child)),
     );
   }
 
   group('FeatureGate widget tests', () {
     testWidgets('renders child when flag is enabled', (tester) async {
-      final bloc = FeatureFlagsBloc(initialDefaultEdition: ReleaseEdition.personal);
+      final bloc = FeatureFlagsBloc(
+        initialDefaultEdition: ReleaseEdition.personal,
+      );
 
       await tester.pumpWidget(
         makeTestableWidget(
@@ -51,7 +49,9 @@ void main() {
     });
 
     testWidgets('renders fallback when flag is disabled', (tester) async {
-      final bloc = FeatureFlagsBloc(initialDefaultEdition: ReleaseEdition.personal);
+      final bloc = FeatureFlagsBloc(
+        initialDefaultEdition: ReleaseEdition.personal,
+      );
 
       await tester.pumpWidget(
         makeTestableWidget(

@@ -14,7 +14,10 @@ class NetWorthInitial extends NetWorthState {
 class NetWorthLoaded extends NetWorthState {
   final List<NetWorthSnapshot> snapshots;
   final double currentNetWorth;
-  const NetWorthLoaded({required this.snapshots, required this.currentNetWorth});
+  const NetWorthLoaded({
+    required this.snapshots,
+    required this.currentNetWorth,
+  });
   @override
   List<Object?> get props => [snapshots, currentNetWorth];
 }

@@ -1,6 +1,6 @@
 # Original User Request
 
-## Initial Request — 2026-08-20T00:23:21Z
+## Initial Request -- 2026-08-20T00:23:21Z
 
 Execute comprehensive codebase remediation and constitutional alignment for the Budget App project across architecture, code quality, accessibility, test discipline, task runner infrastructure, and code-based documentation.
 
@@ -10,7 +10,7 @@ Integrity mode: development
 ## Requirements
 
 ### R1. Zero Static Analysis Issues & Typography Enforcement
-Resolve all 116 linter and static analysis issues reported by `flutter analyze` across `lib/` and `test/` (including deprecated color member accessors, missing flow control braces, unnecessary string interpolations, unused imports, and missing const declarations). Eliminate all em-dashes (`—`) and en-dashes (`–`) across the entire repository, substituting them with standard hyphens, colons, or parentheses in compliance with the Constitution.
+Resolve all 116 linter and static analysis issues reported by `flutter analyze` across `lib/` and `test/` (including deprecated color member accessors, missing flow control braces, unnecessary string interpolations, unused imports, and missing const declarations). Eliminate all em-dashes (` -- `) and en-dashes (`-`) across the entire repository, substituting them with standard hyphens, colons, or parentheses in compliance with the Constitution.
 
 ### R2. Architectural Decomposition of LocalDatabase
 Refactor the monolithic `lib/features/budget/data/datasources/local_database.dart` (1,950 lines) into modular, single-responsibility Data Access Objects (DAOs) and table delegates (such as `BudgetDao`, `TransactionDao`, `LoanDao`, `InvoiceDao`, `AccountDao`, `CategoryDao`) under `lib/core/database/` or domain features. Ensure no single database file exceeds 400 lines while preserving 100% database schema compatibility and migration integrity.
@@ -31,7 +31,7 @@ Update Sphinx documentation configuration (`docs/conf.py`) to enable `sphinxcont
 
 ### Static Analysis & Linter Gates
 - [ ] `flutter analyze` runs cleanly with 0 errors, 0 warnings, and 0 infos across the entire workspace.
-- [ ] `grep -r "—" lib/ test/ docs/` and `grep -r "–" lib/ test/ docs/` return 0 matches.
+- [ ] `grep -r " -- " lib/ test/ docs/` and `grep -r "-" lib/ test/ docs/` return 0 matches.
 
 ### Architecture & Cohesion
 - [ ] `LocalDatabase` is cleanly decomposed into domain-specific DAOs/delegates with zero circular dependencies.

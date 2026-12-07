@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:csv/csv.dart';
 import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -114,10 +115,15 @@ class ExportServiceImpl implements ExportService {
             children: [
               pw.Text('Balance:'),
               pw.Text(
-                currencyFormat.format(summary['balance'] ?? 0),
+                currencyFormat.format(
+                  summary['balance'] ?? summary['netBalance'] ?? 0,
+                ),
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
-                  color: (summary['balance'] ?? 0) >= 0
+                  color:
+                      ((summary['balance'] ?? summary['netBalance'] ?? 0)
+                              as num) >=
+                          0
                       ? PdfColors.green
                       : PdfColors.red,
                 ),
@@ -182,7 +188,11 @@ class ExportServiceImpl implements ExportService {
     ]);
     summarySheet.appendRow([
       TextCellValue('Balance'),
-      TextCellValue(currencyFormat.format(summary['balance'] ?? 0)),
+      TextCellValue(
+        currencyFormat.format(
+          summary['balance'] ?? summary['netBalance'] ?? 0,
+        ),
+      ),
     ]);
     summarySheet.appendRow([]);
 
@@ -225,7 +235,8 @@ class ExportServiceImpl implements ExportService {
   Future<String> saveFile(String sourcePath, String fileName) async {
     final sourceFile = File(sourcePath);
     final dir = await getApplicationDocumentsDirectory();
-    final destPath = '${dir.path}/$fileName';
+    final safeName = p.basename(fileName);
+    final destPath = p.join(dir.path, safeName);
     await sourceFile.copy(destPath);
     return destPath;
   }
@@ -278,10 +289,18 @@ class ExportServiceImpl implements ExportService {
   }
 
   String _escapeCsvField(String field) {
-    if (field.contains(',') || field.contains('"') || field.contains('\n')) {
-      return '"${field.replaceAll('"', '""')}"';
+    var sanitized = field;
+    if (sanitized.isNotEmpty &&
+        const ['=', '+', '-', '@', '\t', '\r'].contains(sanitized[0])) {
+      sanitized = "'$sanitized";
     }
-    return field;
+    if (sanitized.contains(',') ||
+        sanitized.contains('"') ||
+        sanitized.contains('\n') ||
+        sanitized.contains('\r')) {
+      return '"${sanitized.replaceAll('"', '""')}"';
+    }
+    return sanitized;
   }
 
   Future<String> _saveToFile(String fileName, String content) async {

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://design-tokens.org/schema/2025.10/tokens.json",
+  "brand": {
+    "accentSeeds": {
+      "cobalt": { "$value": "#2554C7", "$type": "color" },
+      "emerald": { "$value": "#0F766E", "$type": "color" },
+      "slate": { "$value": "#334155", "$type": "color" },
+      "amber": { "$value": "#B45309", "$type": "color" },
+      "burgundy": { "$value": "#9F1239", "$type": "color" }
+    }
+  },
+  "surface": {
+    "light": {
+      "canvas": { "$value": "#F7F9FF", "$type": "color" },
+      "card": { "$value": "#FFFFFF", "$type": "color" },
+      "container": { "$value": "#EAEEF9", "$type": "color" },
+      "outlineVariant": { "$value": "#D5DBE8", "$type": "color" }
+    },
+    "dark": {
+      "canvas": { "$value": "#0B0F19", "$type": "color" },
+      "card": { "$value": "#111827", "$type": "color" },
+      "container": { "$value": "#1E293B", "$type": "color" },
+      "outlineVariant": { "$value": "#334155", "$type": "color" }
+    }
+  },
+  "density": {
+    "compact": {
+      "cardPadding": { "$value": "12px", "$type": "dimension" },
+      "gridGap": { "$value": "8px", "$type": "dimension" },
+      "outerRadius": { "$value": "14px", "$type": "dimension" }
+    },
+    "balanced": {
+      "cardPadding": { "$value": "16px", "$type": "dimension" },
+      "gridGap": { "$value": "12px", "$type": "dimension" },
+      "outerRadius": { "$value": "18px", "$type": "dimension" }
+    },
+    "comfortable": {
+      "cardPadding": { "$value": "20px", "$type": "dimension" },
+      "gridGap": { "$value": "16px", "$type": "dimension" },
+      "outerRadius": { "$value": "22px", "$type": "dimension" }
+    }
+  },
+  "accessibility": {
+    "minTouchTarget": { "$value": "48px", "$type": "dimension" },
+    "minContrastNormal": { "$value": "4.5", "$type": "number" },
+    "minContrastHighContrast": { "$value": "7.0", "$type": "number" }
+  }
+}

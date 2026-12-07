@@ -8,6 +8,7 @@ import '../widgets/invoice_dashboard.dart';
 import '../bloc/business_bloc.dart';
 import '../bloc/business_event.dart';
 import '../bloc/business_state.dart';
+import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 class InvoicesPage extends StatefulWidget {
@@ -38,7 +39,8 @@ class _InvoicesPageState extends State<InvoicesPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveWorkspaceShell(
+      selectedIndex: 3,
       appBar: AppBar(
         title: const Text('Invoices'),
         bottom: TabBar(

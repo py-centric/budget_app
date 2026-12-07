@@ -75,17 +75,20 @@ class ProjectionTable extends StatelessWidget {
                           children: [
                             Tooltip(
                               message: data.recurringSummary,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.repeat,
                                 size: 16,
-                                color: Colors.blue,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                             ),
                             if (!isWeekly && onEditInstance != null)
                               IconButton(
-                                icon: const Icon(Icons.edit, size: 16),
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
+                                icon: const Icon(Icons.edit, size: 18),
+                                tooltip: 'Edit recurring instance',
+                                constraints: const BoxConstraints(
+                                  minWidth: 48,
+                                  minHeight: 48,
+                                ),
                                 onPressed: () {
                                   final point = points.firstWhere(
                                     (p) => p.date == data.originalDate,

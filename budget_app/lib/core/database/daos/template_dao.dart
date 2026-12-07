@@ -5,12 +5,19 @@ class TemplateDao extends BaseDao {
 
   Future<List<Map<String, dynamic>>> getAllTemplates() async {
     final database = await db;
-    return await database.query('budget_templates', orderBy: 'is_preset DESC, name ASC');
+    return await database.query(
+      'budget_templates',
+      orderBy: 'is_preset DESC, name ASC',
+    );
   }
 
   Future<Map<String, dynamic>?> getTemplateById(String id) async {
     final database = await db;
-    final maps = await database.query('budget_templates', where: 'id = ?', whereArgs: [id]);
+    final maps = await database.query(
+      'budget_templates',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (maps.isEmpty) return null;
     return maps.first;
   }
@@ -32,7 +39,11 @@ class TemplateDao extends BaseDao {
 
   Future<void> deleteTemplate(String id) async {
     final database = await db;
-    await database.delete('budget_template_allocations', where: 'template_id = ?', whereArgs: [id]);
+    await database.delete(
+      'budget_template_allocations',
+      where: 'template_id = ?',
+      whereArgs: [id],
+    );
     await database.delete('budget_templates', where: 'id = ?', whereArgs: [id]);
   }
 

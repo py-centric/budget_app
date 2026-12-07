@@ -13,6 +13,7 @@ class MockBudgetBloc extends Mock implements BudgetBloc {}
 class FakeBudgetEvent extends Fake implements BudgetEvent {}
 
 class FakeDisposeBudgetEvent extends Fake implements DisposeBudgetEvent {}
+
 class FakePersistBudgetEvent extends Fake implements PersistBudgetEvent {}
 
 void main() {
@@ -69,39 +70,57 @@ void main() {
       expect(find.text('Target: \$5000.00'), findsOneWidget);
     });
 
-    testWidgets('shows remaining balance when totalExpenses provided', (tester) async {
-      await tester.pumpWidget(buildSheet(disposableBudget, totalExpenses: 1200));
+    testWidgets('shows remaining balance when totalExpenses provided', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSheet(disposableBudget, totalExpenses: 1200),
+      );
 
       expect(find.text('Remaining: \$3800.00'), findsOneWidget);
     });
 
-    testWidgets('shows remaining equal to target when no expenses', (tester) async {
+    testWidgets('shows remaining equal to target when no expenses', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildSheet(disposableBudget));
 
       expect(find.text('Remaining: \$5000.00'), findsOneWidget);
     });
 
     testWidgets('shows warning banner when remaining > 0', (tester) async {
-      await tester.pumpWidget(buildSheet(disposableBudget, totalExpenses: 2000));
+      await tester.pumpWidget(
+        buildSheet(disposableBudget, totalExpenses: 2000),
+      );
 
       expect(find.textContaining('unspent funds'), findsOneWidget);
       expect(find.byIcon(Icons.warning_amber), findsOneWidget);
     });
 
-    testWidgets('does not show warning banner when remaining is 0', (tester) async {
-      await tester.pumpWidget(buildSheet(disposableBudget, totalExpenses: 5000));
+    testWidgets('does not show warning banner when remaining is 0', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSheet(disposableBudget, totalExpenses: 5000),
+      );
 
       expect(find.textContaining('unspent funds'), findsNothing);
     });
 
-    testWidgets('does not show warning banner when remaining is negative', (tester) async {
-      await tester.pumpWidget(buildSheet(disposableBudget, totalExpenses: 6000));
+    testWidgets('does not show warning banner when remaining is negative', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSheet(disposableBudget, totalExpenses: 6000),
+      );
 
       expect(find.textContaining('unspent funds'), findsNothing);
     });
 
     testWidgets('shows LinearProgressIndicator', (tester) async {
-      await tester.pumpWidget(buildSheet(disposableBudget, totalExpenses: 2500));
+      await tester.pumpWidget(
+        buildSheet(disposableBudget, totalExpenses: 2500),
+      );
 
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
     });
@@ -115,8 +134,12 @@ void main() {
       expect(find.byIcon(Icons.save), findsOneWidget);
     });
 
-    testWidgets('tapping Dispose dispatches DisposeBudgetEvent', (tester) async {
-      await tester.pumpWidget(buildSheet(disposableBudget, totalExpenses: 5000));
+    testWidgets('tapping Dispose dispatches DisposeBudgetEvent', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSheet(disposableBudget, totalExpenses: 5000),
+      );
 
       await tester.tap(find.text('Dispose'));
       await tester.pumpAndSettle();
@@ -124,8 +147,12 @@ void main() {
       verify(() => mockBudgetBloc.add(any<DisposeBudgetEvent>())).called(1);
     });
 
-    testWidgets('tapping Persist dispatches PersistBudgetEvent', (tester) async {
-      await tester.pumpWidget(buildSheet(disposableBudget, totalExpenses: 5000));
+    testWidgets('tapping Persist dispatches PersistBudgetEvent', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildSheet(disposableBudget, totalExpenses: 5000),
+      );
 
       await tester.tap(find.text('Persist'));
       await tester.pumpAndSettle();

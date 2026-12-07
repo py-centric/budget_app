@@ -19,8 +19,14 @@ void main() {
 
     test('props are correct', () {
       expect(card.props, [
-        'cc-1', 'Visa Platinum', '1234', 10000, 2500,
-        18.99, 15, 25,
+        'cc-1',
+        'Visa Platinum',
+        '1234',
+        10000,
+        2500,
+        18.99,
+        15,
+        25,
       ]);
     });
 
@@ -65,9 +71,14 @@ void main() {
 
     test('fromMap deserializes correctly', () {
       final map = {
-        'id': 'cc-1', 'name': 'Visa Platinum', 'last_four': '1234',
-        'credit_limit': 10000, 'current_balance': 2500,
-        'apr': 18.99, 'billing_day': 15, 'payment_due_day': 25,
+        'id': 'cc-1',
+        'name': 'Visa Platinum',
+        'last_four': '1234',
+        'credit_limit': 10000,
+        'current_balance': 2500,
+        'apr': 18.99,
+        'billing_day': 15,
+        'payment_due_day': 25,
         'minimum_payment_percent': 2.0,
         'last_updated': now.toIso8601String(),
       };
@@ -80,11 +91,16 @@ void main() {
 
     test('fromMap with null optional fields', () {
       final map = {
-        'id': 'cc-1', 'name': 'Test Card',
-        'last_four': null, 'credit_limit': 5000,
-        'current_balance': null, 'apr': null,
-        'billing_day': null, 'payment_due_day': null,
-        'minimum_payment_percent': null, 'last_updated': null,
+        'id': 'cc-1',
+        'name': 'Test Card',
+        'last_four': null,
+        'credit_limit': 5000,
+        'current_balance': null,
+        'apr': null,
+        'billing_day': null,
+        'payment_due_day': null,
+        'minimum_payment_percent': null,
+        'last_updated': null,
       };
       final result = CreditCard.fromMap(map);
       expect(result.lastFour, isNull);

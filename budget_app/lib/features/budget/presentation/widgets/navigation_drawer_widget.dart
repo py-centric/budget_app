@@ -38,6 +38,7 @@ import 'create_budget_dialog.dart';
 import 'create_disposable_dialog.dart';
 import 'package:budget_app/shared/widgets/workspace_destination.dart';
 import 'navigation_drawer_sections.dart';
+import 'navigation_drawer_v30_section.dart';
 
 class NavigationDrawerWidget extends StatefulWidget {
   final VoidCallback? onToggleCollapse;
@@ -392,7 +393,10 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
               _navTile(context, Icons.autorenew, 'Recurring Transactions', const ManageRecurringPage()),
               _navTile(context, Icons.calculate, 'Financial Tools', const ToolsHubPage()),
               _navTile(context, Icons.account_balance_wallet, 'Accounts', const AccountsPage()),
-              _navTile(context, Icons.savings, 'Savings Goals', const SavingsGoalsPage()),
+              FeatureGate(
+                flag: FeatureFlag.savingsGoals,
+                child: _navTile(context, Icons.savings, 'Savings Goals', const SavingsGoalsPage()),
+              ),
               _buildReminderTile(context),
               _navTile(context, Icons.compare_arrows, 'Budget Comparison', const BudgetComparisonPage()),
               _navTile(context, Icons.calendar_month, 'Calendar View', const CalendarViewPage()),
@@ -404,7 +408,6 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                   children: [
                     _navTile(context, Icons.receipt_long, 'Invoices', const InvoicesPage()),
                     _navTile(context, Icons.people, 'Clients', const ClientsPage()),
-                    _navTile(context, Icons.real_estate_agent_outlined, 'Loans', const LoansPage()),
                     _navTile(context, Icons.person, 'Business Profile', const ProfileSettingsPage()),
                   ],
                 ),
@@ -440,7 +443,10 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                 children: [
                   _navTile(context, Icons.credit_card, 'Credit Cards', const CreditCardsPage()),
                   _navTile(context, Icons.candlestick_chart_outlined, 'Investments', const InvestmentsPage()),
-                  _navTile(context, Icons.real_estate_agent_outlined, 'Loans Tracker', const LoansPage()),
+                  FeatureGate(
+                    flag: FeatureFlag.personalLoans,
+                    child: _navTile(context, Icons.real_estate_agent_outlined, 'Loans Tracker', const LoansPage()),
+                  ),
                   _navTile(context, Icons.copy_all_outlined, 'Budget Templates', const BudgetTemplatesPage()),
                   _navTile(context, Icons.playlist_add_check, 'Quick Add Templates', const RecurringTemplatesPage()),
                   _navTile(context, Icons.label_outline, 'Manage Tags', const TagsPage()),
@@ -530,6 +536,8 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                   ],
                 );
               }),
+              const Divider(),
+              const NavigationDrawerV30Section(),
               const Divider(),
               const PyCentricFooterWidget(compact: true),
             ],

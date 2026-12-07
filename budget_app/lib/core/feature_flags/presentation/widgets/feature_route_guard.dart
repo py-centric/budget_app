@@ -8,11 +8,7 @@ class FeatureRouteGuard extends StatelessWidget {
   final FeatureFlag flag;
   final Widget child;
 
-  const FeatureRouteGuard({
-    super.key,
-    required this.flag,
-    required this.child,
-  });
+  const FeatureRouteGuard({super.key, required this.flag, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +19,7 @@ class FeatureRouteGuard extends StatelessWidget {
         }
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Feature Unavailable'),
-          ),
+          appBar: AppBar(title: const Text('Feature Unavailable')),
           body: Center(
             child: Padding(
               padding: const EdgeInsets.all(24.0),

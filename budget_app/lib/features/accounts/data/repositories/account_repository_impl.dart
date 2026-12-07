@@ -18,9 +18,12 @@ class AccountRepositoryImpl implements AccountRepository {
   final LocalDatabase _localDatabase;
   final AccountLocalDataSource _dataSource;
 
-  AccountRepositoryImpl(LocalDatabase localDatabase, {AccountLocalDataSource? dataSource})
-      : _localDatabase = localDatabase,
-        _dataSource = dataSource ?? AccountLocalDataSource(localDb: localDatabase);
+  AccountRepositoryImpl(
+    LocalDatabase localDatabase, {
+    AccountLocalDataSource? dataSource,
+  }) : _localDatabase = localDatabase,
+       _dataSource =
+           dataSource ?? AccountLocalDataSource(localDb: localDatabase);
 
   @override
   Future<List<Account>> getAllAccounts() async {
@@ -213,7 +216,9 @@ class AccountRepositoryImpl implements AccountRepository {
   }
 
   @override
-  Future<List<AccountTransaction>> getTransactionsForAccount(String accountId) async {
+  Future<List<AccountTransaction>> getTransactionsForAccount(
+    String accountId,
+  ) async {
     return _dataSource.getTransactionsForAccount(accountId);
   }
 

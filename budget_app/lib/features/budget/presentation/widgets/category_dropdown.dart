@@ -120,9 +120,9 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
                         _pendingNewCategoryType = selectedType;
                       });
                       try {
-                        context
-                            .read<CategoryBloc>()
-                            .add(CreateCategory(name: name, type: selectedType));
+                        context.read<CategoryBloc>().add(
+                          CreateCategory(name: name, type: selectedType),
+                        );
                       } catch (_) {}
                       Navigator.pop(dialogContext);
                     }
@@ -187,9 +187,12 @@ class _CategoryDropdownState extends State<CategoryDropdown> {
           current is CategoriesLoadedState && _pendingNewCategoryName != null,
       listener: (context, state) {
         if (state is CategoriesLoadedState) {
-          final matching = state.categories.where((c) =>
-              c.name.toLowerCase() == _pendingNewCategoryName!.toLowerCase() &&
-              c.type == _pendingNewCategoryType);
+          final matching = state.categories.where(
+            (c) =>
+                c.name.toLowerCase() ==
+                    _pendingNewCategoryName!.toLowerCase() &&
+                c.type == _pendingNewCategoryType,
+          );
           if (matching.isNotEmpty) {
             final newId = matching.first.id;
             _pendingNewCategoryName = null;

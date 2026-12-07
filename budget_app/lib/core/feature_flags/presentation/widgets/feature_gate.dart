@@ -17,10 +17,22 @@ class FeatureGate extends StatelessWidget {
     this.edition,
     required this.child,
     this.fallback = const SizedBox.shrink(),
-  }) : assert(flag != null || edition != null, 'Must specify either flag or edition');
+  }) : assert(
+         flag != null || edition != null,
+         'Must specify either flag or edition',
+       );
 
   @override
   Widget build(BuildContext context) {
+    FeatureFlagsBloc? bloc;
+    try {
+      bloc = context.read<FeatureFlagsBloc>();
+    } catch (_) {
+      bloc = null;
+    }
+    if (bloc == null) {
+      return child;
+    }
     return BlocBuilder<FeatureFlagsBloc, FeatureFlagsState>(
       builder: (context, state) {
         final isEnabled = flag != null

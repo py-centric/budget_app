@@ -3,6 +3,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:budget_app/core/database/database_schema.dart';
 import 'package:budget_app/features/budget/data/datasources/local_database.dart';
 import 'package:budget_app/core/constants/app_constants.dart';
+import 'package:budget_app/features/loans/data/repositories/loan_repository_impl.dart';
+import 'package:budget_app/features/loans/domain/entities/loan.dart';
+import 'package:budget_app/features/loans/domain/entities/loan_payment.dart';
 
 void main() {
   setUpAll(() {
@@ -55,7 +58,10 @@ void main() {
         'icon': 'category',
       });
       final updated = await localDatabase.categoryDao.getCategories();
-      expect(updated.firstWhere((c) => c['id'] == 'cat_custom')['name'], 'Updated Category');
+      expect(
+        updated.firstWhere((c) => c['id'] == 'cat_custom')['name'],
+        'Updated Category',
+      );
 
       await localDatabase.deleteCategory('cat_custom');
       final afterDelete = await localDatabase.getCategories();
@@ -110,8 +116,14 @@ void main() {
 
       await localDatabase.deleteIncome('inc_1');
       await localDatabase.deleteExpense('exp_1');
-      expect((await localDatabase.getAllIncome()).any((i) => i['id'] == 'inc_1'), isFalse);
-      expect((await localDatabase.getAllExpenses()).any((e) => e['id'] == 'exp_1'), isFalse);
+      expect(
+        (await localDatabase.getAllIncome()).any((i) => i['id'] == 'inc_1'),
+        isFalse,
+      );
+      expect(
+        (await localDatabase.getAllExpenses()).any((e) => e['id'] == 'exp_1'),
+        isFalse,
+      );
     });
 
     test('BudgetDao and Budget Forwarding', () async {
@@ -129,7 +141,10 @@ void main() {
       expect(fetched?['name'], 'August 2026');
 
       final periods = await localDatabase.getAvailablePeriods();
-      expect(periods.any((p) => p['period_month'] == 8 && p['period_year'] == 2026), isTrue);
+      expect(
+        periods.any((p) => p['period_month'] == 8 && p['period_year'] == 2026),
+        isTrue,
+      );
 
       await localDatabase.deleteBudget('b_1');
       expect(await localDatabase.getBudget('b_1'), isNull);
@@ -245,7 +260,57 @@ void main() {
       final calcs = await localDatabase.getSavedCalculations();
       expect(calcs.any((c) => c['id'] == 'calc_1'), isTrue);
       await localDatabase.deleteSavedCalculation('calc_1');
-      expect((await localDatabase.getSavedCalculations()).any((c) => c['id'] == 'calc_1'), isFalse);
+      expect(
+        (await localDatabase.getSavedCalculations()).any(
+          (c) => c['id'] == 'calc_1',
+        ),
+        isFalse,
+      );
+    });
+
+    test('LoanDao and LoanRepositoryImpl CRUD and Self-Healing', () async {
+      final repo = LoanRepositoryImpl(localDatabase);
+      final now = DateTime(2026, 8, 20);
+      final loan = Loan(
+        id: 'loan_1',
+        borrowerName: 'Apex Logistics Ltd',
+        loanAmount: 25000.0,
+        loanDate: now,
+        status: LoanStatus.outstanding,
+        remainingBalance: 25000.0,
+        notes: 'Working capital bridge facility',
+        direction: LoanDirection.lent,
+        includeInProjections: true,
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      await repo.saveLoan(loan);
+      final loans = await repo.getLoans();
+      expect(loans.length, 1);
+      expect(loans.first.borrowerName, 'Apex Logistics Ltd');
+
+      final projectionLoans = await repo.getLoansWithProjectionsEnabled();
+      expect(projectionLoans.length, 1);
+
+      final payment = LoanPayment(
+        id: 'pay_1',
+        loanId: 'loan_1',
+        amount: 5000.0,
+        paymentDate: now,
+        createdAt: now,
+      );
+      await repo.savePayment(payment);
+      final payments = await repo.getPaymentsForLoan('loan_1');
+      expect(payments.length, 1);
+      expect(payments.first.amount, 5000.0);
+
+      final summary = await repo.getLoanSummary();
+      expect(summary.totalOutstanding, 20000.0);
+      expect(summary.partialCount, 1);
+
+      await repo.deleteLoan('loan_1');
+      expect(await repo.getLoans(), isEmpty);
     });
   });
 }

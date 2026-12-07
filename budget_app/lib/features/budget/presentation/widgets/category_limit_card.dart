@@ -33,7 +33,10 @@ class CategoryLimitCard extends StatelessWidget {
         .currencyCode;
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
       child: InkWell(
         onTap: onEdit,
         borderRadius: BorderRadius.circular(AppRadius.md),

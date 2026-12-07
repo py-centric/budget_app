@@ -27,10 +27,7 @@ class DisposePersistSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Manage Budget',
-            style: theme.textTheme.titleLarge,
-          ),
+          Text('Manage Budget', style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
             budget.name,
@@ -72,13 +69,15 @@ class DisposePersistSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.amber.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Colors.amber.withValues(alpha: 0.3),
-                ),
+                border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber, color: Colors.amber.shade700, size: 20),
+                  Icon(
+                    Icons.warning_amber,
+                    color: Colors.amber.shade700,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -95,7 +94,9 @@ class DisposePersistSheet extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () {
-                    context.read<BudgetBloc>().add(DisposeBudgetEvent(budget.id));
+                    context.read<BudgetBloc>().add(
+                      DisposeBudgetEvent(budget.id),
+                    );
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('"${budget.name}" disposed')),
@@ -109,10 +110,14 @@ class DisposePersistSheet extends StatelessWidget {
               Expanded(
                 child: FilledButton.icon(
                   onPressed: () {
-                    context.read<BudgetBloc>().add(PersistBudgetEvent(budget.id));
+                    context.read<BudgetBloc>().add(
+                      PersistBudgetEvent(budget.id),
+                    );
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('"${budget.name}" converted to regular')),
+                      SnackBar(
+                        content: Text('"${budget.name}" converted to regular'),
+                      ),
                     );
                   },
                   icon: const Icon(Icons.save),

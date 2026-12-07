@@ -12,15 +12,22 @@ void main() {
 
     test('AddCategoryLimit props', () {
       const event = AddCategoryLimit(
-        categoryId: 'food', amount: 100, period: LimitPeriod.weekly, budgetId: 'b1',
+        categoryId: 'food',
+        amount: 100,
+        period: LimitPeriod.weekly,
+        budgetId: 'b1',
       );
       expect(event.props, ['food', 100, LimitPeriod.weekly, 'b1']);
     });
 
     test('UpdateCategoryLimit props', () {
       final limit = CategoryLimit(
-        id: 'cl-1', categoryId: 'food', amount: 100,
-        period: LimitPeriod.monthly, createdAt: DateTime.now(), updatedAt: DateTime.now(),
+        id: 'cl-1',
+        categoryId: 'food',
+        amount: 100,
+        period: LimitPeriod.monthly,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
       );
       final event = UpdateCategoryLimit(limit);
       expect(event.props, [limit]);
@@ -54,69 +61,92 @@ void main() {
 
   group('CategoryLimitWithSpending', () {
     CategoryLimit makeLimit(double amount) => CategoryLimit(
-      id: 'cl-1', categoryId: 'food', amount: amount,
-      period: LimitPeriod.monthly, createdAt: DateTime.now(), updatedAt: DateTime.now(),
+      id: 'cl-1',
+      categoryId: 'food',
+      amount: amount,
+      period: LimitPeriod.monthly,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
     );
 
     test('progressPercentage calculates correctly', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(100), spentAmount: 50, categoryName: 'Food',
+        limit: makeLimit(100),
+        spentAmount: 50,
+        categoryName: 'Food',
       );
       expect(spending.progressPercentage, 50.0);
     });
 
     test('progressPercentage clamps to 100', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(100), spentAmount: 200, categoryName: 'Food',
+        limit: makeLimit(100),
+        spentAmount: 200,
+        categoryName: 'Food',
       );
       expect(spending.progressPercentage, 100.0);
     });
 
     test('progressPercentage returns 0 when amount is 0', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(0), spentAmount: 50, categoryName: 'Food',
+        limit: makeLimit(0),
+        spentAmount: 50,
+        categoryName: 'Food',
       );
       expect(spending.progressPercentage, 0);
     });
 
     test('remainingAmount clamps to 0 when over budget', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(100), spentAmount: 150, categoryName: 'Food',
+        limit: makeLimit(100),
+        spentAmount: 150,
+        categoryName: 'Food',
       );
       expect(spending.remainingAmount, 0);
     });
 
     test('remainingAmount calculates correctly', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(100), spentAmount: 30, categoryName: 'Food',
+        limit: makeLimit(100),
+        spentAmount: 30,
+        categoryName: 'Food',
       );
       expect(spending.remainingAmount, 70);
     });
 
     test('isOverBudget returns true when spent > limit', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(100), spentAmount: 150, categoryName: 'Food',
+        limit: makeLimit(100),
+        spentAmount: 150,
+        categoryName: 'Food',
       );
       expect(spending.isOverBudget, isTrue);
     });
 
     test('isOverBudget returns false when spent <= limit', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(100), spentAmount: 100, categoryName: 'Food',
+        limit: makeLimit(100),
+        spentAmount: 100,
+        categoryName: 'Food',
       );
       expect(spending.isOverBudget, isFalse);
     });
 
     test('categoryIcon is nullable', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(100), spentAmount: 50, categoryName: 'Food',
+        limit: makeLimit(100),
+        spentAmount: 50,
+        categoryName: 'Food',
       );
       expect(spending.categoryIcon, isNull);
     });
 
     test('categoryIcon can be set', () {
       final spending = CategoryLimitWithSpending(
-        limit: makeLimit(100), spentAmount: 50, categoryName: 'Food', categoryIcon: '🍔',
+        limit: makeLimit(100),
+        spentAmount: 50,
+        categoryName: 'Food',
+        categoryIcon: '🍔',
       );
       expect(spending.categoryIcon, '🍔');
     });

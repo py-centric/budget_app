@@ -3,12 +3,13 @@ import '../../domain/usecases/calculate_financial_health.dart';
 import 'financial_health_event.dart';
 import 'financial_health_state.dart';
 
-class FinancialHealthBloc extends Bloc<FinancialHealthEvent, FinancialHealthState> {
+class FinancialHealthBloc
+    extends Bloc<FinancialHealthEvent, FinancialHealthState> {
   final CalculateFinancialHealth _calculateHealth;
 
   FinancialHealthBloc({required CalculateFinancialHealth calculateHealth})
-      : _calculateHealth = calculateHealth,
-        super(const FinancialHealthInitial()) {
+    : _calculateHealth = calculateHealth,
+      super(const FinancialHealthInitial()) {
     on<CalculateHealthScore>(_onCalculateHealthScore);
   }
 

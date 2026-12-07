@@ -5,12 +5,18 @@ enum FeatureFlag {
   debtPayoff,
   personalLoans,
   savingsGoals,
+  dividendTracking,
+  portfolioRebalancer,
 
   // Business Features
   invoicingPayables,
   bankReconciliation,
   taxEstimation,
   billSplitting,
+  payrollManagement,
+  inventoryCatalog,
+  invoicePipelineAndSchedules,
+  accountingExports,
 
   // Universal Features
   multiBankAccounts,
@@ -18,7 +24,13 @@ enum FeatureFlag {
   backupRestore,
   dataExport,
   financialCalculators,
-  settingsAndTheme;
+  settingsAndTheme,
+  cashFlowForecast,
+  budgetAlerts,
+  budgetMilestones,
+  recurringBills,
+  localAutoCategorizer,
+  physicalAssets;
 
   String get key => name;
 }

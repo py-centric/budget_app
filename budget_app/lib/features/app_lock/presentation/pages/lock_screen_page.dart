@@ -95,76 +95,79 @@ class _LockScreenPageState extends State<LockScreenPage>
         }
       },
       child: Scaffold(
-      body: Column(
-        children: [
-          Expanded(
-            child: SafeArea(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: BlocBuilder<AppLockBloc, AppLockState>(
-                    builder: (context, state) {
-                      if (state.status == AppLockStatus.lockedOut) {
-                        return _buildLockoutMessage(state);
-                      }
+        body: Column(
+          children: [
+            Expanded(
+              child: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: BlocBuilder<AppLockBloc, AppLockState>(
+                      builder: (context, state) {
+                        if (state.status == AppLockStatus.lockedOut) {
+                          return _buildLockoutMessage(state);
+                        }
 
-                      return Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.lock_outline,
-                            size: 64,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            'Budget App is Locked',
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _showPinInput
-                                ? 'Enter your PIN to unlock'
-                                : 'Use biometrics or PIN to unlock',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.lock_outline,
+                              size: 64,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 32),
-                          if (_showPinInput || !state.isBiometricAvailable)
-                            _buildPinInput()
-                          else
-                            BiometricButtonWidget(
-                              onPressed: _tryBiometric,
-                              isAvailable: state.isBiometricAvailable,
+                            const SizedBox(height: 24),
+                            Text(
+                              'Budget App is Locked',
+                              style: Theme.of(context).textTheme.headlineSmall,
                             ),
-                          if (state.isBiometricAvailable) ...[
-                            const SizedBox(height: 16),
-                            if (_showPinInput)
-                              TextButton.icon(
-                                onPressed: _switchToBiometrics,
-                                icon: const Icon(Icons.fingerprint),
-                                label: const Text('Use Biometrics'),
-                              )
+                            const SizedBox(height: 8),
+                            Text(
+                              _showPinInput
+                                  ? 'Enter your PIN to unlock'
+                                  : 'Use biometrics or PIN to unlock',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 32),
+                            if (_showPinInput || !state.isBiometricAvailable)
+                              _buildPinInput()
                             else
-                              TextButton.icon(
-                                onPressed: _switchToPin,
-                                icon: const Icon(Icons.pin),
-                                label: const Text('Use PIN instead'),
+                              BiometricButtonWidget(
+                                onPressed: _tryBiometric,
+                                isAvailable: state.isBiometricAvailable,
                               ),
+                            if (state.isBiometricAvailable) ...[
+                              const SizedBox(height: 16),
+                              if (_showPinInput)
+                                TextButton.icon(
+                                  onPressed: _switchToBiometrics,
+                                  icon: const Icon(Icons.fingerprint),
+                                  label: const Text('Use Biometrics'),
+                                )
+                              else
+                                TextButton.icon(
+                                  onPressed: _switchToPin,
+                                  icon: const Icon(Icons.pin),
+                                  label: const Text('Use PIN instead'),
+                                ),
+                            ],
                           ],
-                        ],
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          const BrandingFooter(),
-        ],
-      ),
+            const BrandingFooter(),
+          ],
+        ),
       ),
     );
   }

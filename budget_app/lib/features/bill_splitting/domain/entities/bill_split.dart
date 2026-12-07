@@ -20,18 +20,10 @@ class PersonSplit extends Equatable {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'amount': amount,
-      'is_paid': isPaid,
-    };
+    return {'name': name, 'amount': amount, 'is_paid': isPaid};
   }
 
-  PersonSplit copyWith({
-    String? name,
-    double? amount,
-    bool? isPaid,
-  }) {
+  PersonSplit copyWith({String? name, double? amount, bool? isPaid}) {
     return PersonSplit(
       name: name ?? this.name,
       amount: amount ?? this.amount,
@@ -106,5 +98,12 @@ class BillSplit extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, transactionId, description, totalAmount, splits, createdAt];
+  List<Object?> get props => [
+    id,
+    transactionId,
+    description,
+    totalAmount,
+    splits,
+    createdAt,
+  ];
 }

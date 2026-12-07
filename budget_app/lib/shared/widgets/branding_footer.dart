@@ -17,10 +17,7 @@ class BrandingFooter extends StatelessWidget {
             onTap: () => PyCentricAboutDialog.show(context),
             borderRadius: BorderRadius.circular(4),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: 48,
-                minHeight: 48,
-              ),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               child: Container(
                 alignment: Alignment.center,
                 padding: const EdgeInsets.only(
@@ -32,13 +29,12 @@ class BrandingFooter extends StatelessWidget {
                 child: Text(
                   'Developed by PyCentric',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 11,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurfaceVariant
-                            .withValues(alpha: 0.7),
-                        fontWeight: FontWeight.w500,
-                      ),
+                    fontSize: 11,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w500,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
