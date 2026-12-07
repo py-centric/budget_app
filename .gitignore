@@ -45,3 +45,8 @@ config/secrets.env
 
 # Build and packaging artifacts (added by readiness hygiene)
 dist-afrihost/
+
+# Build and dependency artifacts
+tmp/
+node_modules/
+**/node_modules/
