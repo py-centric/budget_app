@@ -240,7 +240,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   const reducedMotion = usePrefersReducedMotion();
   const addFilesInputRef = useRef<HTMLInputElement | null>(null);
 
-  // On arrival, the largest merchant opens in cols 1–5, as in ad1_results.png (A5 Step 3)
+  // On arrival, the largest merchant opens in cols 1-5, as in ad1_results.png (A5 Step 3)
   const [openTileId, setOpenTileId] = useState<string | null>(() =>
     merchantTiles.length > 0 ? merchantTiles[0].id : null
   );
@@ -1057,9 +1057,9 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
     const itemsDisplay =
       r.item_count !== null && r.item_count > 0
         ? `${r.item_count} ${r.item_count === 1 ? "item" : "items"}`
-        : "—";
+        : "-";
 
-    const timeDisplay = r.time && r.time.trim() ? r.time.trim() : "—";
+    const timeDisplay = r.time && r.time.trim() ? r.time.trim() : "-";
 
     return (
       <li
@@ -1379,7 +1379,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                         .map((b) =>
                           b.startPhotoIndex === b.endPhotoIndex
                             ? `${b.startPhotoIndex}`
-                            : `${b.startPhotoIndex}–${b.endPhotoIndex}`
+                            : `${b.startPhotoIndex}-${b.endPhotoIndex}`
                         )
                         .join(", ")}
                     </span>

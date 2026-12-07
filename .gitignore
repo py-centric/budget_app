@@ -46,6 +46,8 @@ config/secrets.env
 # Build and packaging artifacts (added by readiness hygiene)
 dist/
 dist-afrihost/
+web/dist-afrihost/
+.flatpak-builder/
 *.apk
 *.AppImage
 *.flatpak
