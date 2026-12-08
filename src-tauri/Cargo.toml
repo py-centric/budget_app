@@ -1,0 +1,23 @@
+[package]
+name = "budget-app"
+version = "1.0.0"
+description = "PyCentric Budget - Private Offline Budget & Stokvel Ledger (Tauri v2)"
+authors = ["PyCentric FOSS Contributors"]
+license = "AGPL-3.0-only"
+edition = "2024"
+
+[lib]
+name = "budget_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"

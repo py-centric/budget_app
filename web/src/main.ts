@@ -1,4 +1,5 @@
 import './styles.css';
+import { initSplashDismissal } from './splash.ts';
 import {
   CATEGORIES,
   createTransaction,
@@ -1289,3 +1290,4 @@ function renderAll(): void {
 }
 
 renderAll();
+initSplashDismissal();
