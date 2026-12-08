@@ -56,3 +56,7 @@ web/dist-afrihost/
 tmp/
 node_modules/
 **/node_modules/
+
+# Tauri v2 build artifacts
+src-tauri/target/
+src-tauri/gen/
