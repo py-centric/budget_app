@@ -171,6 +171,7 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
   if (errors.length > 0) return { ok: false, errors };
 
   const transactions: Transaction[] = [];
+  const seenTxIds = new Set<string>();
   for (const [idx, item] of (dataObj.transactions as unknown[]).entries()) {
     if (!item || typeof item !== 'object') {
       errors.push(`Transaction #${idx + 1} is not an object.`);
@@ -189,8 +190,11 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
       errors.push(`Transaction #${idx + 1} has invalid category, type, or date.`);
       continue;
     }
+    const txId = String(row.id ?? `restored-tx-${idx}`);
+    if (seenTxIds.has(txId)) continue;
+    seenTxIds.add(txId);
     transactions.push({
-      id: String(row.id ?? `restored-tx-${idx}`),
+      id: txId,
       date,
       description: String(row.description ?? '').trim().slice(0, 120) || 'Restored entry',
       category,
