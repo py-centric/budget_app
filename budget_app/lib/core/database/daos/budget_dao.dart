@@ -1,3 +1,4 @@
+import 'package:sqflite/sqflite.dart';
 import 'base_dao.dart';
 
 class BudgetDao extends BaseDao {
@@ -36,7 +37,11 @@ class BudgetDao extends BaseDao {
 
   Future<void> insertBudget(Map<String, dynamic> budget) async {
     final database = await db;
-    await database.insert('budgets', budget);
+    await database.insert(
+      'budgets',
+      budget,
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
   }
 
   Future<void> updateBudget(Map<String, dynamic> budget) async {
