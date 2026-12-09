@@ -88,30 +88,58 @@ class CalculateSummary {
         );
 
         for (final instance in instances) {
+          final instanceId =
+              '${instance.templateId}_${instance.date.year}_${instance.date.month}_${instance.date.day}';
           if (template.type == 'INCOME') {
-            incomeEntries.add(
-              IncomeEntry(
-                id: instance.templateId,
-                budgetId: template.budgetId,
-                amount: instance.amount,
-                categoryId: instance.categoryId,
-                description: instance.description,
-                date: instance.date,
-                isPotential: instance.isOverride ? false : true,
-              ),
+            final alreadyExists = incomeEntries.any(
+              (e) =>
+                  e.id == instanceId ||
+                  e.id == instance.templateId ||
+                  (e.date.year == instance.date.year &&
+                      e.date.month == instance.date.month &&
+                      e.date.day == instance.date.day &&
+                      e.categoryId == instance.categoryId &&
+                      e.description == instance.description &&
+                      (e.amount - instance.amount).abs() < 0.005),
             );
+            if (!alreadyExists) {
+              incomeEntries.add(
+                IncomeEntry(
+                  id: instanceId,
+                  budgetId: template.budgetId,
+                  amount: instance.amount,
+                  categoryId: instance.categoryId,
+                  description: instance.description,
+                  date: instance.date,
+                  isPotential: instance.isOverride ? false : true,
+                ),
+              );
+            }
           } else {
-            expenseEntries.add(
-              ExpenseEntry(
-                id: instance.templateId,
-                budgetId: template.budgetId,
-                amount: instance.amount,
-                categoryId: instance.categoryId,
-                description: instance.description,
-                date: instance.date,
-                isPotential: instance.isOverride ? false : true,
-              ),
+            final alreadyExists = expenseEntries.any(
+              (e) =>
+                  e.id == instanceId ||
+                  e.id == instance.templateId ||
+                  (e.date.year == instance.date.year &&
+                      e.date.month == instance.date.month &&
+                      e.date.day == instance.date.day &&
+                      e.categoryId == instance.categoryId &&
+                      e.description == instance.description &&
+                      (e.amount - instance.amount).abs() < 0.005),
             );
+            if (!alreadyExists) {
+              expenseEntries.add(
+                ExpenseEntry(
+                  id: instanceId,
+                  budgetId: template.budgetId,
+                  amount: instance.amount,
+                  categoryId: instance.categoryId,
+                  description: instance.description,
+                  date: instance.date,
+                  isPotential: instance.isOverride ? false : true,
+                ),
+              );
+            }
           }
         }
       }
