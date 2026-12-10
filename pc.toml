@@ -3,7 +3,7 @@ schema_version = "1.0.0"
 
 [project]
 name = "budget_app"
-version = "0.1.0"
+version = "1.0.0"
 layer = "layer3_consumer_blueprints"
 kind = "product"
 allow_forking = false
