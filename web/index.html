@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#047857" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#5B21B6" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
-    <title>PyCentric Budget - Budget and Stokvel Ledger</title>
+    <title>PyCentric Treasury - Private Banking &amp; Budget Ledger</title>
     <meta
       name="description"
-      content="Private offline budget ledger and rotating stokvel book with integer ZAR cents, category limits, payout schedules and no network calls."
+      content="Fortune-500 offline private treasury, multi-workspace household and business budget ledger, recurring bills, forecast, and stokvel vault in integer ZAR cents."
     />
     <style>
       #pc-splash {
@@ -23,41 +23,56 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        background: #06281e;
-        color: #ecfdf5;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        transition: opacity 240ms ease, visibility 240ms ease;
+        gap: 14px;
+        background: #0B0F19;
+        color: #F8FAFC;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        transition: opacity 220ms ease, visibility 220ms ease;
       }
       #pc-splash.pc-splash-hidden {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
       }
-      .pc-splash-title {
-        font-size: 1.25rem;
+      .pc-splash-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 100%);
+        color: #FFFFFF;
+        display: grid;
+        place-items: center;
         font-weight: 700;
-        letter-spacing: -0.01em;
+        font-size: 0.95rem;
+        letter-spacing: 0.04em;
+        box-shadow: 0 12px 28px -8px rgba(124, 58, 237, 0.55);
+      }
+      .pc-splash-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
       }
       .pc-splash-meta {
-        font-size: 0.75rem;
-        color: #a7f3d0;
+        font-size: 0.78rem;
+        color: #A78BFA;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
       }
       .pc-splash-row {
         display: flex;
         align-items: center;
         gap: 10px;
-        margin-top: 4px;
-        font-size: 0.875rem;
-        color: #d1fae5;
+        margin-top: 2px;
+        font-size: 0.85rem;
+        color: #94A3B8;
       }
       .pc-splash-spinner {
-        width: 16px;
-        height: 16px;
-        border: 2px solid rgba(16, 185, 129, 0.3);
-        border-top-color: #10b981;
+        width: 15px;
+        height: 15px;
+        border: 2px solid rgba(167, 139, 250, 0.25);
+        border-top-color: #7C3AED;
         border-radius: 50%;
-        animation: pc-spin 0.8s linear infinite;
+        animation: pc-spin 0.75s linear infinite;
       }
       @keyframes pc-spin {
         to { transform: rotate(360deg); }
@@ -66,15 +81,16 @@
   </head>
   <body>
     <div id="pc-splash" role="status" aria-live="polite">
-      <div class="pc-splash-title">PyCentric Budget</div>
-      <div class="pc-splash-meta">v1.0.0 - Offline ZAR &amp; Stokvel Vault</div>
+      <div class="pc-splash-mark" aria-hidden="true">PT</div>
+      <div class="pc-splash-title">PyCentric Treasury</div>
+      <div class="pc-splash-meta">Private Banking &amp; Offline ZAR Vault</div>
       <div class="pc-splash-row">
         <span class="pc-splash-spinner" aria-hidden="true"></span>
-        <span id="pc-splash-status">Starting local engine...</span>
+        <span id="pc-splash-status">Initializing local vault engine...</span>
       </div>
     </div>
     <div id="app"></div>
-    <noscript>This budget ledger runs locally in your browser. Please enable JavaScript.</noscript>
+    <noscript>PyCentric Treasury runs strictly offline in your browser. Please enable JavaScript.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

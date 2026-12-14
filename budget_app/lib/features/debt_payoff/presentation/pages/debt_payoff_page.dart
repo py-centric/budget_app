@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/debt_payoff_plan.dart';
 import '../../domain/usecases/calculate_debt_payoff.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';

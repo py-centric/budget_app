@@ -1,0 +1,38 @@
+1
+00:00:00,000 --> 00:00:03,544
+Welcome to PyCentric Treasury, a
+Fortune-500 offline private banking
+
+2
+00:00:03,544 --> 00:00:07,089
+and multi-workspace ZAR budget
+ledger.
+
+3
+00:00:07,509 --> 00:00:11,935
+Switch seamlessly between Obsidian
+Dark and Daylight Ivory themes while
+
+4
+00:00:11,935 --> 00:00:16,362
+tracking net worth, monthly burn, and
+capital goals in exact integer cents.
+
+5
+00:00:16,782 --> 00:00:20,315
+Audit transactions, split entries,
+export CSV and OFX statements, manage
+
+6
+00:00:20,315 --> 00:00:23,848
+recurring bills on the calendar,
+stress-test six-month cashflow
+
+7
+00:00:23,848 --> 00:00:27,381
+forecasts, govern stokvel payouts,
+and secure sessions with an offline
+
+8
+00:00:27,381 --> 00:00:30,914
+PIN lock.

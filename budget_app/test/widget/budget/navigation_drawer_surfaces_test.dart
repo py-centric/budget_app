@@ -10,7 +10,7 @@ import 'package:budget_app/features/budget/presentation/widgets/create_disposabl
 import 'package:budget_app/features/reminders/presentation/bloc/reminder_bloc.dart';
 import 'package:budget_app/features/reminders/presentation/bloc/reminder_state.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -79,10 +79,13 @@ void main() {
       providers: [
         BlocProvider<NavigationBloc>.value(value: mockNavigationBloc),
         BlocProvider<BudgetBloc>.value(value: mockBudgetBloc),
-        if (withReminderBloc) BlocProvider<ReminderBloc>.value(value: mockReminderBloc),
+        if (withReminderBloc)
+          BlocProvider<ReminderBloc>.value(value: mockReminderBloc),
         BlocProvider<CategoryBloc>.value(value: mockCategoryBloc),
         BlocProvider<FeatureFlagsBloc>.value(
-          value: FeatureFlagsBloc(initialDefaultEdition: ReleaseEdition.combined),
+          value: FeatureFlagsBloc(
+            initialDefaultEdition: ReleaseEdition.combined,
+          ),
         ),
       ],
       child: child,
@@ -115,8 +118,9 @@ void main() {
   }
 
   testWidgets('reminder tile shows the unread badge', (tester) async {
-    when(() => mockReminderBloc.state)
-        .thenReturn(const ReminderLoaded(reminders: [], unreadCount: 5));
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 5));
 
     await pumpDockedShell(tester);
 
@@ -125,8 +129,9 @@ void main() {
   });
 
   testWidgets('reminder badge clamps double digits to 9+', (tester) async {
-    when(() => mockReminderBloc.state)
-        .thenReturn(const ReminderLoaded(reminders: [], unreadCount: 12));
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 12));
 
     await pumpDockedShell(tester);
 
@@ -134,9 +139,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('reminder tile falls back without a ReminderBloc', (tester) async {
-    when(() => mockReminderBloc.state)
-        .thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
+  testWidgets('reminder tile falls back without a ReminderBloc', (
+    tester,
+  ) async {
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
 
     setDockedSize(tester);
     await tester.pumpWidget(
@@ -158,8 +166,9 @@ void main() {
   });
 
   testWidgets('tapping a nav row pushes its page', (tester) async {
-    when(() => mockReminderBloc.state)
-        .thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
 
     await pumpDockedShell(tester);
 
@@ -171,9 +180,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Dashboard Overview pops back to the first route', (tester) async {
-    when(() => mockReminderBloc.state)
-        .thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
+  testWidgets('Dashboard Overview pops back to the first route', (
+    tester,
+  ) async {
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
 
     setDockedSize(tester);
     await tester.pumpWidget(
@@ -208,14 +220,18 @@ void main() {
     await tester.tap(find.text('Dashboard Overview'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Open pushed shell'), findsOneWidget,
-        reason: 'the pushed shell must pop back to the first route');
+    expect(
+      find.text('Open pushed shell'),
+      findsOneWidget,
+      reason: 'the pushed shell must pop back to the first route',
+    );
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('create budget rows open their dialogs', (tester) async {
-    when(() => mockReminderBloc.state)
-        .thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
 
     await pumpDockedShell(tester);
 
@@ -231,16 +247,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('year section renders periods and toggles expansion',
-      (tester) async {
-    when(() => mockReminderBloc.state)
-        .thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
+  testWidgets('year section renders periods and toggles expansion', (
+    tester,
+  ) async {
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
 
     await pumpDockedShell(tester);
 
     expect(find.byKey(const ValueKey('period_2024_1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('period_2023_12')), findsNothing,
-        reason: 'the second year starts collapsed');
+    expect(
+      find.byKey(const ValueKey('period_2023_12')),
+      findsNothing,
+      reason: 'the second year starts collapsed',
+    );
 
     // The year section sits below the drawer fold: scroll it into view first.
     await tester.drag(find.byType(ListView).first, const Offset(0, -800));

@@ -1,6 +1,6 @@
 import 'package:budget_app/core/widgets/adaptive_segmented_control.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/adaptive_test_harness.dart';
@@ -19,10 +19,7 @@ void main() {
     ),
   ];
 
-  Widget buildControl({
-    int selected = 0,
-    ValueChanged<int?>? onChanged,
-  }) {
+  Widget buildControl({int selected = 0, ValueChanged<int?>? onChanged}) {
     return Center(
       child: AdaptiveSegmentedControl<int>(
         segments: segments,
@@ -51,8 +48,9 @@ void main() {
       expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsNothing);
     });
 
-    testWidgets('single-select fires onChanged with the new value',
-        (tester) async {
+    testWidgets('single-select fires onChanged with the new value', (
+      tester,
+    ) async {
       int? reported;
       await AdaptiveTestHarness.pump(
         tester,
@@ -86,12 +84,16 @@ void main() {
         child: buildControl(),
       );
 
-      expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
+      expect(
+        find.byType(CupertinoSlidingSegmentedControl<int>),
+        findsOneWidget,
+      );
       expect(find.byType(SegmentedButton<int>), findsNothing);
     });
 
-    testWidgets('colors derive from the ambient ColorScheme, not hard-coded',
-        (tester) async {
+    testWidgets('colors derive from the ambient ColorScheme, not hard-coded', (
+      tester,
+    ) async {
       final ThemeData theme = ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF6750A4),
@@ -161,7 +163,10 @@ void main() {
         child: buildControl(),
       );
 
-      expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
+      expect(
+        find.byType(CupertinoSlidingSegmentedControl<int>),
+        findsOneWidget,
+      );
     });
   });
 }

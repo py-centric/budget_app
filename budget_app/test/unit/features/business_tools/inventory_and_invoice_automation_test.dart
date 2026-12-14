@@ -46,53 +46,59 @@ void main() {
   group('InvoiceCustomization & RecurringInvoiceSchedule', () {
     const processor = ProcessDueRecurringInvoices();
 
-    test('serializes declarative InvoiceCustomization safely without HTML/CSS', () {
-      const custom = InvoiceCustomization(
-        layoutStyle: InvoiceLayoutStyle.modernSplit,
-        brandColorHex: '#2554C7',
-        accentColorHex: '#0F766E',
-        headerTitle: 'TAX INVOICE',
-        showTaxId: true,
-        showRemittance: true,
-        footerTagline: 'Payment due within 30 days',
-      );
+    test(
+      'serializes declarative InvoiceCustomization safely without HTML/CSS',
+      () {
+        const custom = InvoiceCustomization(
+          layoutStyle: InvoiceLayoutStyle.modernSplit,
+          brandColorHex: '#2554C7',
+          accentColorHex: '#0F766E',
+          headerTitle: 'TAX INVOICE',
+          showTaxId: true,
+          showRemittance: true,
+          footerTagline: 'Payment due within 30 days',
+        );
 
-      final roundtrip = InvoiceCustomization.fromJson(custom.toJson());
-      expect(roundtrip, custom);
-    });
+        final roundtrip = InvoiceCustomization.fromJson(custom.toJson());
+        expect(roundtrip, custom);
+      },
+    );
 
-    test('generates due recurring invoice drafts and advances nextIssueDate', () {
-      final schedule = RecurringInvoiceSchedule(
-        id: 'ris_1',
-        title: 'Monthly Retainer',
-        clientId: 'cli_1',
-        currency: 'ZAR',
-        taxRate: 15.0,
-        unit: 'month',
-        intervalCount: 1,
-        nextIssueDate: DateTime(2026, 11, 1),
-        dueDaysOffset: 30,
-        lineItems: const [
-          ScheduledInvoiceLine(
-            description: 'Advisory Retainer',
-            quantity: 1,
-            unitPriceCents: 2500000,
-          ),
-        ],
-      );
+    test(
+      'generates due recurring invoice drafts and advances nextIssueDate',
+      () {
+        final schedule = RecurringInvoiceSchedule(
+          id: 'ris_1',
+          title: 'Monthly Retainer',
+          clientId: 'cli_1',
+          currency: 'ZAR',
+          taxRate: 15.0,
+          unit: 'month',
+          intervalCount: 1,
+          nextIssueDate: DateTime(2026, 11, 1),
+          dueDaysOffset: 30,
+          lineItems: const [
+            ScheduledInvoiceLine(
+              description: 'Advisory Retainer',
+              quantity: 1,
+              unitPriceCents: 2500000,
+            ),
+          ],
+        );
 
-      final res = processor.call(
-        schedules: [schedule],
-        asOfDate: DateTime(2026, 11, 24),
-      );
+        final res = processor.call(
+          schedules: [schedule],
+          asOfDate: DateTime(2026, 11, 24),
+        );
 
-      expect(res.generatedDrafts.length, 1);
-      expect(res.generatedDrafts.first.subtotalCents, 2500000);
-      expect(res.generatedDrafts.first.taxCents, 375000);
-      expect(res.generatedDrafts.first.totalCents, 2875000);
-      expect(res.updatedSchedules.first.generatedCount, 1);
-      expect(res.updatedSchedules.first.nextIssueDate, DateTime(2026, 12, 1));
-    });
+        expect(res.generatedDrafts.length, 1);
+        expect(res.generatedDrafts.first.subtotalCents, 2500000);
+        expect(res.generatedDrafts.first.taxCents, 375000);
+        expect(res.generatedDrafts.first.totalCents, 2875000);
+        expect(res.updatedSchedules.first.generatedCount, 1);
+        expect(res.updatedSchedules.first.nextIssueDate, DateTime(2026, 12, 1));
+      },
+    );
   });
 
   group('CalculateBusinessIntelligence', () {

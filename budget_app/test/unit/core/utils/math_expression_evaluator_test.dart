@@ -11,7 +11,10 @@ void main() {
     });
 
     test('handles unary minus, commas, and whitespace', () {
-      expect(MathExpressionEvaluator.evaluateToCents('1,200.50 + 99.50'), 130000);
+      expect(
+        MathExpressionEvaluator.evaluateToCents('1,200.50 + 99.50'),
+        130000,
+      );
       expect(MathExpressionEvaluator.evaluateToCents('-50 + 120'), 7000);
     });
 

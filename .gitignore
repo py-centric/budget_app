@@ -60,3 +60,8 @@ node_modules/
 # Tauri v2 build artifacts
 src-tauri/target/
 src-tauri/gen/
+
+# Tea contract-test state (ADR-L0-DX-07)
+tea.db
+tests/.tea-cache/
+tests/tea/.tea-cache/

@@ -1,6 +1,6 @@
 import 'package:budget_app/core/widgets/adaptive_modal_sheet.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/adaptive_test_harness.dart';
@@ -25,7 +25,8 @@ void main() {
         child: launcher((BuildContext context) {
           showAdaptiveModalSheet<void>(
             context: context,
-            builder: (_) => const SizedBox(height: 48, child: Text('Sheet content')),
+            builder: (_) =>
+                const SizedBox(height: 48, child: Text('Sheet content')),
           );
         }),
       );
@@ -46,7 +47,8 @@ void main() {
         child: launcher((BuildContext context) {
           sheetFuture = showAdaptiveModalSheet<String>(
             context: context,
-            builder: (_) => const SizedBox(height: 48, child: Text('Sheet content')),
+            builder: (_) =>
+                const SizedBox(height: 48, child: Text('Sheet content')),
           );
         }),
       );
@@ -86,8 +88,9 @@ void main() {
       expect(await sheetFuture, 'chosen');
     });
 
-    testWidgets('48dp rows render without overflow at max text scale',
-        (tester) async {
+    testWidgets('48dp rows render without overflow at max text scale', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
@@ -116,15 +119,17 @@ void main() {
   });
 
   group('showAdaptiveModalSheet - iOS branch', () {
-    testWidgets('opens a Cupertino popup surface, not a Material sheet',
-        (tester) async {
+    testWidgets('opens a Cupertino popup surface, not a Material sheet', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
         child: launcher((BuildContext context) {
           showAdaptiveModalSheet<void>(
             context: context,
-            builder: (_) => const SizedBox(height: 48, child: Text('Sheet content')),
+            builder: (_) =>
+                const SizedBox(height: 48, child: Text('Sheet content')),
           );
         }),
       );
@@ -144,7 +149,8 @@ void main() {
         child: launcher((BuildContext context) {
           sheetFuture = showAdaptiveModalSheet<String>(
             context: context,
-            builder: (_) => const SizedBox(height: 48, child: Text('Sheet content')),
+            builder: (_) =>
+                const SizedBox(height: 48, child: Text('Sheet content')),
           );
         }),
       );
@@ -186,8 +192,9 @@ void main() {
   });
 
   group('showAdaptiveModalSheet - chrome options', () {
-    testWidgets('l10nTitleKey renders the header and backgroundColor applies',
-        (tester) async {
+    testWidgets('l10nTitleKey renders the header and backgroundColor applies', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
@@ -196,7 +203,8 @@ void main() {
             context: context,
             l10nTitleKey: 'cancel',
             backgroundColor: const Color(0xFF101820),
-            builder: (_) => const SizedBox(height: 48, child: Text('Sheet content')),
+            builder: (_) =>
+                const SizedBox(height: 48, child: Text('Sheet content')),
           );
         }),
       );
@@ -204,14 +212,18 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Cancel'), findsOneWidget,
-          reason: 'the l10n header label must resolve via AppLocalizations');
+      expect(
+        find.text('Cancel'),
+        findsOneWidget,
+        reason: 'the l10n header label must resolve via AppLocalizations',
+      );
       expect(find.byType(CupertinoPopupSurface), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Material branch applies backgroundColor and the header',
-        (tester) async {
+    testWidgets('Material branch applies backgroundColor and the header', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
@@ -220,7 +232,8 @@ void main() {
             context: context,
             l10nTitleKey: 'cancel',
             backgroundColor: const Color(0xFF101820),
-            builder: (_) => const SizedBox(height: 48, child: Text('Sheet content')),
+            builder: (_) =>
+                const SizedBox(height: 48, child: Text('Sheet content')),
           );
         }),
       );
@@ -241,7 +254,8 @@ void main() {
         child: launcher((BuildContext context) {
           showAdaptiveModalSheet<void>(
             context: context,
-            builder: (_) => const SizedBox(height: 48, child: Text('Sheet content')),
+            builder: (_) =>
+                const SizedBox(height: 48, child: Text('Sheet content')),
           );
         }),
       );

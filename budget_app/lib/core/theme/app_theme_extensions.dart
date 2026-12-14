@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'app_surface_tokens.dart';
 import 'domain_colors.dart';
 import 'expressive_shapes.dart';

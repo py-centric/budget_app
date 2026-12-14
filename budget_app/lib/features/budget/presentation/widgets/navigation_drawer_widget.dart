@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:budget_app/core/feature_flags/models/feature_flag.dart';
@@ -224,8 +224,13 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
     }
   }
 
-  Widget _navTile(BuildContext context, IconData icon, String title, Widget page,
-      {VoidCallback? onTap}) {
+  Widget _navTile(
+    BuildContext context,
+    IconData icon,
+    String title,
+    Widget page, {
+    VoidCallback? onTap,
+  }) {
     final cs = Theme.of(context).colorScheme;
     final bool isSelected = title == _activeRowTitle;
     return ListTile(
@@ -246,26 +251,33 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
       bloc = null;
     }
     if (bloc == null) {
-      return _navTile(context, Icons.notifications, 'Bill Reminders', const RemindersPage());
+      return _navTile(
+        context,
+        Icons.notifications,
+        'Bill Reminders',
+        const RemindersPage(),
+      );
     }
     return BlocBuilder<ReminderBloc, ReminderState>(
       builder: (context, reminderState) {
-        final unreadCount =
-            reminderState is ReminderLoaded ? reminderState.unreadCount : 0;
+        final unreadCount = reminderState is ReminderLoaded
+            ? reminderState.unreadCount
+            : 0;
         final bool isSelected = _activeRowTitle == 'Bill Reminders';
         return ListTile(
           dense: true,
           selected: isSelected,
-          selectedTileColor: Theme.of(context)
-              .colorScheme
-              .primaryContainer
-              .withValues(alpha: 0.65),
+          selectedTileColor: Theme.of(
+            context,
+          ).colorScheme.primaryContainer.withValues(alpha: 0.65),
           leading: Stack(
             children: [
               Icon(
                 Icons.notifications,
                 size: 20,
-                color: isSelected ? Theme.of(context).colorScheme.primary : null,
+                color: isSelected
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
               ),
               if (unreadCount > 0)
                 Positioned(
@@ -277,7 +289,10 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                       color: Theme.of(context).colorScheme.error,
                       shape: BoxShape.circle,
                     ),
-                    constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                    constraints: const BoxConstraints(
+                      minWidth: 14,
+                      minHeight: 14,
+                    ),
                     child: Text(
                       unreadCount > 9 ? '9+' : '$unreadCount',
                       style: TextStyle(
@@ -316,18 +331,20 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
             children: [
               DrawerHeader(
                 margin: EdgeInsets.zero,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      cs.primaryContainer,
-                      cs.surfaceContainerHighest,
-                    ],
+                    colors: [cs.primaryContainer, cs.surfaceContainerHighest],
                   ),
                   border: Border(
-                    bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
+                    bottom: BorderSide(
+                      color: cs.outlineVariant.withValues(alpha: 0.5),
+                    ),
                   ),
                 ),
                 child: Column(
@@ -387,52 +404,140 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                 const HomePage(),
                 onTap: () => _navigateHome(context),
               ),
-              _navTile(context, Icons.pie_chart, 'Category Breakdown', const CategoryBreakdownPage()),
-              _navTile(context, Icons.settings, 'Manage Categories', const CategorySettingsPage()),
-              _navTile(context, Icons.trending_up, 'Projections', const ProjectionPage()),
-              _navTile(context, Icons.autorenew, 'Recurring Transactions', const ManageRecurringPage()),
-              _navTile(context, Icons.calculate, 'Financial Tools', const ToolsHubPage()),
-              _navTile(context, Icons.account_balance_wallet, 'Accounts', const AccountsPage()),
+              _navTile(
+                context,
+                Icons.pie_chart,
+                'Category Breakdown',
+                const CategoryBreakdownPage(),
+              ),
+              _navTile(
+                context,
+                Icons.settings,
+                'Manage Categories',
+                const CategorySettingsPage(),
+              ),
+              _navTile(
+                context,
+                Icons.trending_up,
+                'Projections',
+                const ProjectionPage(),
+              ),
+              _navTile(
+                context,
+                Icons.autorenew,
+                'Recurring Transactions',
+                const ManageRecurringPage(),
+              ),
+              _navTile(
+                context,
+                Icons.calculate,
+                'Financial Tools',
+                const ToolsHubPage(),
+              ),
+              _navTile(
+                context,
+                Icons.account_balance_wallet,
+                'Accounts',
+                const AccountsPage(),
+              ),
               FeatureGate(
                 flag: FeatureFlag.savingsGoals,
-                child: _navTile(context, Icons.savings, 'Savings Goals', const SavingsGoalsPage()),
+                child: _navTile(
+                  context,
+                  Icons.savings,
+                  'Savings Goals',
+                  const SavingsGoalsPage(),
+                ),
               ),
               _buildReminderTile(context),
-              _navTile(context, Icons.compare_arrows, 'Budget Comparison', const BudgetComparisonPage()),
-              _navTile(context, Icons.calendar_month, 'Calendar View', const CalendarViewPage()),
+              _navTile(
+                context,
+                Icons.compare_arrows,
+                'Budget Comparison',
+                const BudgetComparisonPage(),
+              ),
+              _navTile(
+                context,
+                Icons.calendar_month,
+                'Calendar View',
+                const CalendarViewPage(),
+              ),
               FeatureGate(
                 flag: FeatureFlag.invoicingPayables,
                 child: ExpansionTile(
                   leading: const Icon(Icons.business_center, size: 20),
                   title: const Text('Business Tools'),
                   children: [
-                    _navTile(context, Icons.receipt_long, 'Invoices', const InvoicesPage()),
-                    _navTile(context, Icons.people, 'Clients', const ClientsPage()),
-                    _navTile(context, Icons.person, 'Business Profile', const ProfileSettingsPage()),
+                    _navTile(
+                      context,
+                      Icons.receipt_long,
+                      'Invoices',
+                      const InvoicesPage(),
+                    ),
+                    _navTile(
+                      context,
+                      Icons.people,
+                      'Clients',
+                      const ClientsPage(),
+                    ),
+                    _navTile(
+                      context,
+                      Icons.person,
+                      'Business Profile',
+                      const ProfileSettingsPage(),
+                    ),
                   ],
                 ),
               ),
-              _navTile(context, Icons.settings_applications, 'App Settings', const SettingsPage()),
+              _navTile(
+                context,
+                Icons.settings_applications,
+                'App Settings',
+                const SettingsPage(),
+              ),
               const Divider(),
               ListTile(
                 dense: true,
-                leading: Icon(Icons.add_box_outlined, color: cs.primary, size: 20),
-                title: Text('Create Budget', style: TextStyle(color: cs.primary, fontWeight: FontWeight.w600)),
+                leading: Icon(
+                  Icons.add_box_outlined,
+                  color: cs.primary,
+                  size: 20,
+                ),
+                title: Text(
+                  'Create Budget',
+                  style: TextStyle(
+                    color: cs.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 onTap: () {
                   closeDrawerIfOpen(context);
-                  showDialog(context: context, builder: (_) => const CreateBudgetDialog());
+                  showDialog(
+                    context: context,
+                    builder: (_) => const CreateBudgetDialog(),
+                  );
                 },
               ),
               ListTile(
                 dense: true,
-                leading: Icon(Icons.add_circle_outline, color: cs.secondary, size: 20),
+                leading: Icon(
+                  Icons.add_circle_outline,
+                  color: cs.secondary,
+                  size: 20,
+                ),
                 title: Text(
                   'Create Disposable Budget',
-                  style: TextStyle(color: cs.secondary, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: cs.secondary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 onTap: () {
                   closeDrawerIfOpen(context);
-                  showDialog(context: context, builder: (_) => const CreateDisposableDialog());
+                  showDialog(
+                    context: context,
+                    builder: (_) => const CreateDisposableDialog(),
+                  );
                 },
               ),
               const Divider(),
@@ -441,16 +546,51 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                 leading: const Icon(Icons.layers_outlined, size: 20),
                 title: const Text('Portfolio & Templates'),
                 children: [
-                  _navTile(context, Icons.credit_card, 'Credit Cards', const CreditCardsPage()),
-                  _navTile(context, Icons.candlestick_chart_outlined, 'Investments', const InvestmentsPage()),
+                  _navTile(
+                    context,
+                    Icons.credit_card,
+                    'Credit Cards',
+                    const CreditCardsPage(),
+                  ),
+                  _navTile(
+                    context,
+                    Icons.candlestick_chart_outlined,
+                    'Investments',
+                    const InvestmentsPage(),
+                  ),
                   FeatureGate(
                     flag: FeatureFlag.personalLoans,
-                    child: _navTile(context, Icons.real_estate_agent_outlined, 'Loans Tracker', const LoansPage()),
+                    child: _navTile(
+                      context,
+                      Icons.real_estate_agent_outlined,
+                      'Loans Tracker',
+                      const LoansPage(),
+                    ),
                   ),
-                  _navTile(context, Icons.copy_all_outlined, 'Budget Templates', const BudgetTemplatesPage()),
-                  _navTile(context, Icons.playlist_add_check, 'Quick Add Templates', const RecurringTemplatesPage()),
-                  _navTile(context, Icons.label_outline, 'Manage Tags', const TagsPage()),
-                  _navTile(context, Icons.dashboard_customize_outlined, 'Dashboard Layout', const DashboardSettingsPage()),
+                  _navTile(
+                    context,
+                    Icons.copy_all_outlined,
+                    'Budget Templates',
+                    const BudgetTemplatesPage(),
+                  ),
+                  _navTile(
+                    context,
+                    Icons.playlist_add_check,
+                    'Quick Add Templates',
+                    const RecurringTemplatesPage(),
+                  ),
+                  _navTile(
+                    context,
+                    Icons.label_outline,
+                    'Manage Tags',
+                    const TagsPage(),
+                  ),
+                  _navTile(
+                    context,
+                    Icons.dashboard_customize_outlined,
+                    'Dashboard Layout',
+                    const DashboardSettingsPage(),
+                  ),
                 ],
               ),
               const Divider(),
@@ -466,20 +606,24 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                     YearGroupHeader(
                       year: year,
                       isExpanded: isExpanded,
-                      onTap: () => setState(() => _expandedYears[year] = !isExpanded),
+                      onTap: () =>
+                          setState(() => _expandedYears[year] = !isExpanded),
                     ),
                     if (isExpanded)
                       ...monthsInYear.map((period) {
                         Budget? sourceBudget;
                         for (final b in state.availableBudgetsForPeriod) {
-                          if (b.periodMonth == period.month && b.periodYear == period.year) {
+                          if (b.periodMonth == period.month &&
+                              b.periodYear == period.year) {
                             sourceBudget = b;
                             break;
                           }
                         }
 
                         return Dismissible(
-                          key: ValueKey('period_${period.year}_${period.month}'),
+                          key: ValueKey(
+                            'period_${period.year}_${period.month}',
+                          ),
                           direction: DismissDirection.horizontal,
                           background: Container(
                             color: cs.primary,
@@ -516,7 +660,9 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                                 ),
                               );
                               if (confirmed == true && context.mounted) {
-                                context.read<BudgetBloc>().add(DeleteBudgetEvent(budgetId));
+                                context.read<BudgetBloc>().add(
+                                  DeleteBudgetEvent(budgetId),
+                                );
                               }
                               return confirmed == true;
                             }
@@ -524,10 +670,16 @@ class _NavigationDrawerWidgetState extends State<NavigationDrawerWidget> {
                           },
                           child: ListTile(
                             dense: true,
-                            title: Text(DateFormat('MMMM').format(DateTime(year, period.month))),
+                            title: Text(
+                              DateFormat(
+                                'MMMM',
+                              ).format(DateTime(year, period.month)),
+                            ),
                             selected: state.currentPeriod == period,
                             onTap: () {
-                              context.read<NavigationBloc>().add(ChangePeriod(period));
+                              context.read<NavigationBloc>().add(
+                                ChangePeriod(period),
+                              );
                               closeDrawerIfOpen(context);
                             },
                           ),

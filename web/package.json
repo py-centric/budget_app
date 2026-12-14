@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-only",
-  "description": "Offline-first personal budget and stokvel ledger with bigint ZAR cents, tri-theme UI and zero-CDN Afrihost packaging.",
+  "description": "Offline-first personal budget and stokvel ledger with bigint ZAR cents, four-theme WCAG AA/AAA UI and zero-CDN Afrihost packaging.",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5234",
     "build": "vite build",

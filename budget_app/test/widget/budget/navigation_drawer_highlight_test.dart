@@ -9,7 +9,7 @@ import 'package:budget_app/features/budget/presentation/pages/category_settings_
 import 'package:budget_app/features/reminders/presentation/bloc/reminder_bloc.dart';
 import 'package:budget_app/features/reminders/presentation/bloc/reminder_state.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -56,9 +56,9 @@ void main() {
       () => mockNavigationBloc.stream,
     ).thenAnswer((_) => const Stream<NavigationState>.empty());
 
-    when(() => mockReminderBloc.state).thenReturn(
-      const ReminderLoaded(reminders: [], unreadCount: 0),
-    );
+    when(
+      () => mockReminderBloc.state,
+    ).thenReturn(const ReminderLoaded(reminders: [], unreadCount: 0));
     when(
       () => mockReminderBloc.stream,
     ).thenAnswer((_) => const Stream<ReminderState>.empty());
@@ -82,7 +82,9 @@ void main() {
         BlocProvider<ReminderBloc>.value(value: mockReminderBloc),
         BlocProvider<CategoryBloc>.value(value: mockCategoryBloc),
         BlocProvider<FeatureFlagsBloc>.value(
-          value: FeatureFlagsBloc(initialDefaultEdition: ReleaseEdition.combined),
+          value: FeatureFlagsBloc(
+            initialDefaultEdition: ReleaseEdition.combined,
+          ),
         ),
       ],
       child: child,
@@ -107,27 +109,35 @@ void main() {
   }
 
   group('drawer row highlight (docked sidebar)', () {
-    testWidgets('wallet-family page highlights Accounts, not Dashboard Overview',
-        (tester) async {
-      setSize(tester, const Size(900, 1200));
-      await tester.pumpWidget(
-        MaterialApp(
-          home: wrap(
-            AdaptiveWorkspaceShell(
-              appBar: AppBar(title: const Text('Probe')),
-              body: const SizedBox(),
-              selectedIndex: 2,
+    testWidgets(
+      'wallet-family page highlights Accounts, not Dashboard Overview',
+      (tester) async {
+        setSize(tester, const Size(900, 1200));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: wrap(
+              AdaptiveWorkspaceShell(
+                appBar: AppBar(title: const Text('Probe')),
+                body: const SizedBox(),
+                selectedIndex: 2,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(rowSelected(tester, 'Accounts'), isTrue,
-          reason: 'the wallet-family row must follow the declared destination');
-      expect(rowSelected(tester, 'Dashboard Overview'), isFalse,
-          reason: 'Dashboard Overview must NOT be permanently highlighted');
-    });
+        expect(
+          rowSelected(tester, 'Accounts'),
+          isTrue,
+          reason: 'the wallet-family row must follow the declared destination',
+        );
+        expect(
+          rowSelected(tester, 'Dashboard Overview'),
+          isFalse,
+          reason: 'Dashboard Overview must NOT be permanently highlighted',
+        );
+      },
+    );
 
     testWidgets('overview page highlights Dashboard Overview', (tester) async {
       setSize(tester, const Size(900, 1200));
@@ -149,26 +159,33 @@ void main() {
     });
 
     testWidgets(
-        'exact drawer row wins over the family anchor (Manage Categories on its own page)',
-        (tester) async {
-      setSize(tester, const Size(900, 1200));
-      await tester.pumpWidget(
-        MaterialApp(
-          home: wrap(const CategorySettingsPage()),
-        ),
-      );
-      await tester.pumpAndSettle();
+      'exact drawer row wins over the family anchor (Manage Categories on its own page)',
+      (tester) async {
+        setSize(tester, const Size(900, 1200));
+        await tester.pumpWidget(
+          MaterialApp(home: wrap(const CategorySettingsPage())),
+        );
+        await tester.pumpAndSettle();
 
-      expect(rowSelected(tester, 'Manage Categories'), isTrue,
-          reason: 'the row of the hosted page must highlight exactly');
-      expect(rowSelected(tester, 'App Settings'), isFalse,
-          reason: 'the family anchor must not highlight when an exact row exists');
-    });
+        expect(
+          rowSelected(tester, 'Manage Categories'),
+          isTrue,
+          reason: 'the row of the hosted page must highlight exactly',
+        );
+        expect(
+          rowSelected(tester, 'App Settings'),
+          isFalse,
+          reason:
+              'the family anchor must not highlight when an exact row exists',
+        );
+      },
+    );
   });
 
   group('compact bottom navbar tracking (regression guard)', () {
-    testWidgets('navbar highlights the declared destination, not Overview',
-        (tester) async {
+    testWidgets('navbar highlights the declared destination, not Overview', (
+      tester,
+    ) async {
       setSize(tester, const Size(400, 800));
       await tester.pumpWidget(
         MaterialApp(

@@ -120,6 +120,34 @@ export type VaultRestoreResult =
   | { readonly ok: true; readonly state: VaultState }
   | { readonly ok: false; readonly errors: readonly string[] };
 
+export interface TransactionMergeResult {
+  readonly transactions: Transaction[];
+  readonly duplicatesSkipped: number;
+}
+
+/**
+ * Merges imported transactions into the existing ledger, skipping any incoming
+ * row whose ID already exists. Keeps the ledger idempotent when the same CSV
+ * or OFX file is imported twice. [INV-ZAR-CENTS] amounts are never recomputed.
+ */
+export function mergeImportedTransactions(
+  existing: readonly Transaction[],
+  incoming: readonly Transaction[],
+): TransactionMergeResult {
+  const seenIds = new Set(existing.map((tx) => tx.id));
+  const merged = existing.slice();
+  let duplicatesSkipped = 0;
+  for (const tx of incoming) {
+    if (seenIds.has(tx.id)) {
+      duplicatesSkipped += 1;
+      continue;
+    }
+    seenIds.add(tx.id);
+    merged.push(tx);
+  }
+  return { transactions: merged, duplicatesSkipped };
+}
+
 export function createDefaultUtilitiesConfig(): UtilityTrackerConfig {
   return {
     meterNumber: '0423-8819-410',
@@ -205,6 +233,7 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
   }
 
   const limits: BudgetLimit[] = [];
+  const seenLimitCategories = new Set<Category>();
   for (const [idx, item] of (dataObj.limits as unknown[]).entries()) {
     if (!item || typeof item !== 'object') continue;
     const row = item as Record<string, unknown>;
@@ -214,6 +243,8 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
       errors.push(`Budget limit #${idx + 1} has invalid category or integer cents.`);
       continue;
     }
+    if (seenLimitCategories.has(category)) continue;
+    seenLimitCategories.add(category);
     limits.push({ category, limitCents });
   }
 
@@ -233,6 +264,7 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
     : [];
 
   const contributions: StokvelContribution[] = [];
+  const seenContributionIds = new Set<string>();
   if (Array.isArray(stokvelObj.contributions)) {
     for (const [idx, item] of (stokvelObj.contributions as unknown[]).entries()) {
       const row = item as Record<string, unknown>;
@@ -241,8 +273,11 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
         errors.push(`Stokvel contribution #${idx + 1} has invalid integer cents.`);
         continue;
       }
+      const contributionId = String(row.id ?? `contrib-${idx + 1}`);
+      if (seenContributionIds.has(contributionId)) continue;
+      seenContributionIds.add(contributionId);
       contributions.push({
-        id: String(row.id ?? `contrib-${idx + 1}`),
+        id: contributionId,
         memberId: String(row.memberId ?? ''),
         month: String(row.month ?? ''),
         amountCents,
@@ -252,6 +287,7 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
   }
 
   const payouts: StokvelPayout[] = [];
+  const seenPayoutIds = new Set<string>();
   if (Array.isArray(stokvelObj.payouts)) {
     for (const [idx, item] of (stokvelObj.payouts as unknown[]).entries()) {
       const row = item as Record<string, unknown>;
@@ -260,8 +296,11 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
         errors.push(`Stokvel payout #${idx + 1} has invalid integer cents.`);
         continue;
       }
+      const payoutId = String(row.id ?? `payout-${idx + 1}`);
+      if (seenPayoutIds.has(payoutId)) continue;
+      seenPayoutIds.add(payoutId);
       payouts.push({
-        id: String(row.id ?? `payout-${idx + 1}`),
+        id: payoutId,
         month: String(row.month ?? ''),
         memberId: String(row.memberId ?? ''),
         amountCents,

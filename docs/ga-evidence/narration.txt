@@ -1,0 +1,3 @@
+Welcome to PyCentric Treasury, a Fortune-500 offline private banking and multi-workspace ZAR budget ledger.
+Switch seamlessly between Obsidian Dark and Daylight Ivory themes while tracking net worth, monthly burn, and capital goals in exact integer cents.
+Audit transactions, split entries, export CSV and OFX statements, manage recurring bills on the calendar, stress-test six-month cashflow forecasts, govern stokvel payouts, and secure sessions with an offline PIN lock.

@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/theme/expressive_motion.dart';
 import 'package:budget_app/core/widgets/adaptive_platform.dart';
@@ -28,8 +28,9 @@ enum WorkspaceTier {
 class AdaptiveWorkspaceShell extends StatelessWidget {
   /// Global reactive state for the desktop collapsible sidebar so the user's
   /// collapsed/expanded preference persists smoothly across page navigation.
-  static final ValueNotifier<bool> isSidebarCollapsed =
-      ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> isSidebarCollapsed = ValueNotifier<bool>(
+    false,
+  );
 
   /// Toggles the desktop sidebar between expanded (296px) and collapsed (72px).
   static void toggleSidebar() {
@@ -139,7 +140,8 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
       if (!docked) {
         return raw;
       }
-      final homeLeading = raw.leading ??
+      final homeLeading =
+          raw.leading ??
           IconButton(
             key: const ValueKey('appbar_sidebar_toggle'),
             icon: Icon(
@@ -151,10 +153,8 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
       return _copyAppBar(raw, leading: homeLeading, actions: raw.actions);
     }
 
-    final leading = raw.leading ??
-        BackButton(
-          onPressed: () => _handleBack(context),
-        );
+    final leading =
+        raw.leading ?? BackButton(onPressed: () => _handleBack(context));
 
     final actions = <Widget>[
       if (raw.actions != null) ...raw.actions!,
@@ -255,8 +255,9 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
               } else if (drawer == null || drawer is NavigationDrawerWidget) {
                 dockedSidebarChild = NavigationDrawerWidget(
                   onToggleCollapse: toggleSidebar,
-                  activeDestination:
-                      WorkspaceDestination.fromShellIndex(activeIndex),
+                  activeDestination: WorkspaceDestination.fromShellIndex(
+                    activeIndex,
+                  ),
                 );
               } else {
                 dockedSidebarChild = drawer!;
@@ -320,8 +321,9 @@ class AdaptiveWorkspaceShell extends StatelessWidget {
             drawer ??
             (hasShell
                 ? NavigationDrawerWidget(
-                    activeDestination:
-                        WorkspaceDestination.fromShellIndex(activeIndex),
+                    activeDestination: WorkspaceDestination.fromShellIndex(
+                      activeIndex,
+                    ),
                   )
                 : null);
         final effectiveAppBar = _buildEffectiveAppBar(

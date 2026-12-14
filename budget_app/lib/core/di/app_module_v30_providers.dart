@@ -82,8 +82,6 @@ class AppModuleV30Providers {
     BlocProvider<PayrollCubit>(
       create: (_) => PayrollCubit(payrollRepository)..loadAll(),
     ),
-    BlocProvider<ReconciliationCubit>(
-      create: (_) => ReconciliationCubit(),
-    ),
+    BlocProvider<ReconciliationCubit>(create: (_) => ReconciliationCubit()),
   ];
 }

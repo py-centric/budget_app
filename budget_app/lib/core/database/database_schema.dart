@@ -27,16 +27,12 @@ class DatabaseSchema {
   static Future<void> seedInitialData(Database db) async {
     // Add default expense categories
     for (final category in AppConstants.defaultCategories) {
-      await db.insert(
-        'categories',
-        {
-          'id': category.toLowerCase(),
-          'name': category,
-          'type': 'expense',
-          'icon': getCategoryIcon(category),
-        },
-        conflictAlgorithm: ConflictAlgorithm.ignore,
-      );
+      await db.insert('categories', {
+        'id': category.toLowerCase(),
+        'name': category,
+        'type': 'expense',
+        'icon': getCategoryIcon(category),
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
 
     // Add default income categories
@@ -48,16 +44,12 @@ class DatabaseSchema {
       'Other',
     ];
     for (final cat in defaultIncomeCategories) {
-      await db.insert(
-        'categories',
-        {
-          'id': 'income_${cat.toLowerCase()}',
-          'name': cat,
-          'type': 'income',
-          'icon': getCategoryIcon(cat),
-        },
-        conflictAlgorithm: ConflictAlgorithm.ignore,
-      );
+      await db.insert('categories', {
+        'id': 'income_${cat.toLowerCase()}',
+        'name': cat,
+        'type': 'income',
+        'icon': getCategoryIcon(cat),
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
   }
 

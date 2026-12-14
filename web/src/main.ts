@@ -7,7 +7,6 @@ import {
   monthKey,
   monthLabel,
   shiftMonth,
-  sortTransactions,
   summarizeMonth,
   validateTransaction,
   type BudgetLimit,
@@ -17,1277 +16,1155 @@ import {
 } from './domain/ledger.ts';
 import {
   addStokvelMember,
-  buildMemberContributionLedger,
-  buildPayoutSchedule,
   moveMemberRotation,
   recordStokvelPayout,
   summarizeStokvel,
   upsertContribution,
 } from './domain/stokvel.ts';
 import {
-  calculatePrepaidPurchase,
   createPrepaidTopUp,
-  formatKwhTenths,
-  summarizeUtilitiesMonth,
   type LoadSheddingStage,
 } from './domain/utilities.ts';
 import {
   exportTransactionsToCsv,
   importTransactionsFromCsv,
+  mergeImportedTransactions,
   parseVaultFromJson,
   serializeVaultToJson,
   type VaultState,
 } from './domain/vault-io.ts';
-import { formatZarCents, tryParseZarCents } from './domain/money.ts';
+import { centsToDecimalString, formatZarCents, tryParseZarCents } from './domain/money.ts';
 import { createSeedLedger } from './domain/seed.ts';
-import { LocalVaultAdvisor, type VaultInsight } from './ports/ai-port.ts';
+import {
+  createDefaultMultiWorkspaceMeta,
+  exportTransactionsToOfx,
+  hashPinOffline,
+  importTransactionsFromOfx,
+  parseMultiWorkspaceMeta,
+  serializeMultiWorkspaceMeta,
+  splitTransaction,
+  verifyPinOffline,
+  type BillFrequency,
+  type MultiWorkspaceMeta,
+  type WorkspaceExtension,
+  type WorkspaceKind,
+} from './domain/enterprise.ts';
+import { LocalVaultAdvisor } from './ports/ai-port.ts';
+import { escapeHtml } from './ui/format.ts';
+import { renderDashboardView } from './ui/dashboard.ts';
+import { renderLedgerView, type LedgerFilterState } from './ui/ledger-view.ts';
+import { renderCalendarView } from './ui/calendar-view.ts';
+import { renderForecastView } from './ui/forecast-view.ts';
+import { renderStokvelView } from './ui/stokvel-view.ts';
+import { renderUtilitiesView } from './ui/utilities-view.ts';
+import { renderSettingsView } from './ui/settings-view.ts';
+import { renderDialogsHtml } from './ui/dialogs.ts';
+import { isThemeId, THEME_IDS, THEME_LABELS, type ThemeId } from './ui/theme.ts';
 
-const STORAGE_KEY = 'pycentric-budget-stokvel-v1';
-const THEME_KEY = 'pycentric-budget-theme';
+type RouteId =
+  | 'dashboard'
+  | 'ledger'
+  | 'calendar'
+  | 'forecast'
+  | 'stokvel'
+  | 'utilities'
+  | 'settings';
+
+const META_KEY = 'pycentric-treasury-meta-v2';
+const VAULT_PREFIX = 'pycentric-treasury-vault-v2:';
+const LEGACY_STORAGE_KEY = 'pycentric-budget-stokvel-v1';
+const THEME_KEY = 'pycentric-treasury-theme-v2';
+
 const advisor = new LocalVaultAdvisor();
 const root = document.querySelector<HTMLDivElement>('#app')!;
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+const ROUTES: ReadonlyArray<{ id: RouteId; label: string; subtitle: string; icon: string }> = [
+  { id: 'dashboard', label: 'Dashboard', subtitle: 'Executive Cashflow & Net Worth', icon: 'DB' },
+  { id: 'ledger', label: 'Ledger', subtitle: 'Transactions, Splits & CSV/OFX', icon: 'TX' },
+  { id: 'calendar', label: 'Bills & Calendar', subtitle: 'Recurring Commitments & Autopay', icon: 'BL' },
+  { id: 'forecast', label: 'Analytics & Forecast', subtitle: '6-Month Liquidity Projection', icon: 'FC' },
+  { id: 'stokvel', label: 'Stokvel Circle', subtitle: 'Rotating Pool & Turn Schedule', icon: 'ST' },
+  { id: 'utilities', label: 'Prepaid & Power', subtitle: 'IBT Electricity & Reserve', icon: 'PW' },
+  { id: 'settings', label: 'Settings', subtitle: 'Workspaces, PIN Lock & Portability', icon: 'STG' },
+];
+
+function loadMeta(): MultiWorkspaceMeta {
+  try {
+    const raw = localStorage.getItem(META_KEY);
+    if (raw) {
+      const parsed = parseMultiWorkspaceMeta(raw);
+      if (parsed) return parsed;
+    }
+  } catch {
+    /* fallback to default */
+  }
+  return createDefaultMultiWorkspaceMeta();
 }
 
-function loadState(): VaultState {
+function loadVaultForWorkspace(workspaceId: string): VaultState {
   const seed = createSeedLedger();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(`${VAULT_PREFIX}${workspaceId}`) ??
+      (workspaceId === 'ws-household' ? localStorage.getItem(LEGACY_STORAGE_KEY) : null);
     if (raw) {
       const restored = parseVaultFromJson(raw, seed.utilities);
       if (restored.ok) return restored.state;
     }
   } catch {
-    /* seed fallback */
+    /* fallback to seed */
   }
   return seed;
 }
 
-let state: VaultState = loadState();
-let selectedMonth = monthKey();
-let ledgerFilter: { query: string; type: 'all' | TransactionType; category: 'all' | Category } = {
-  query: '',
-  type: 'all',
-  category: 'all',
-};
-
-function saveState(): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, serializeVaultToJson(state));
-  } catch {
-    /* storage may be full */
-  }
-}
-
-const EXPENSE_CATEGORIES = CATEGORIES.filter((category) => category !== 'Income');
-
-root.innerHTML = `
-  <a class="skip-link" href="#main">Skip to vault</a>
-  <div class="shell">
-    <header class="site-header">
-      <a class="brand" href="#main" aria-label="PyCentric Budget home">
-        <span class="brand-mark" aria-hidden="true">PC</span>
-        <span>
-          <span class="brand-name">PyCentric Budget</span>
-          <span class="brand-sub">Budget and stokvel ledger</span>
-        </span>
-      </a>
-      <div class="header-tools">
-        <div class="theme-switcher" role="group" aria-label="Colour theme">
-          <button type="button" data-theme-choice="light">Light</button>
-          <button type="button" data-theme-choice="dark">Dark</button>
-          <button type="button" data-theme-choice="contrast">Contrast</button>
-        </div>
-        <button type="button" class="button" data-open-backup>Backup / Restore</button>
-        <button type="button" class="button primary" data-add-tx>Add transaction</button>
-      </div>
-    </header>
-
-    <main id="main">
-      <section class="intro">
-        <div>
-          <h1>Your money, held <em>quietly</em>.</h1>
-          <p>A private ledger for the household and the circle. Integer cents, category limits, prepaid power blocks and a rotating stokvel book that never leaves this browser.</p>
-        </div>
-        <div class="month-nav" aria-label="Month navigation">
-          <button type="button" class="button small" data-month="-1" aria-label="Previous month">&lt;</button>
-          <span class="month-label" id="month-label">${monthLabel(selectedMonth)}</span>
-          <button type="button" class="button small" data-month="1" aria-label="Next month">&gt;</button>
-        </div>
-      </section>
-
-      <nav class="tab-row" role="tablist" aria-label="Vault sections">
-        <button type="button" role="tab" class="tab-button" id="tab-overview" aria-controls="panel-overview" aria-selected="true" tabindex="0">Overview</button>
-        <button type="button" role="tab" class="tab-button" id="tab-ledger" aria-controls="panel-ledger" aria-selected="false" tabindex="-1">Ledger</button>
-        <button type="button" role="tab" class="tab-button" id="tab-stokvel" aria-controls="panel-stokvel" aria-selected="false" tabindex="-1">Stokvel circle</button>
-        <button type="button" role="tab" class="tab-button" id="tab-utilities" aria-controls="panel-utilities" aria-selected="false" tabindex="-1">Prepaid &amp; power</button>
-      </nav>
-
-      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
-        <div id="overview-root"></div>
-      </section>
-
-      <section id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>Ledger</h2>
-              <p>Every rand in and out, kept in minor units</p>
-            </div>
-            <div class="header-tools">
-              <button type="button" class="button" data-open-backup>Vault JSON / CSV</button>
-              <button type="button" class="button" data-export-csv>Export CSV</button>
-              <button type="button" class="button primary" data-add-tx>Add transaction</button>
-            </div>
-          </div>
-          <div class="filter-bar">
-            <input type="search" id="ledger-search" placeholder="Search description, category or account" aria-label="Search transactions" />
-            <select id="ledger-type" aria-label="Transaction type">
-              <option value="all">All types</option>
-              <option value="income">Income</option>
-              <option value="expense">Expense</option>
-            </select>
-            <select id="ledger-category" aria-label="Category">
-              <option value="all">All categories</option>
-              ${CATEGORIES.map((category) => `<option value="${category}">${category}</option>`).join('')}
-            </select>
-          </div>
-          <div id="ledger-root"></div>
-        </div>
-      </section>
-
-      <section id="panel-stokvel" role="tabpanel" aria-labelledby="tab-stokvel" hidden>
-        <div id="stokvel-root"></div>
-      </section>
-
-      <section id="panel-utilities" role="tabpanel" aria-labelledby="tab-utilities" hidden>
-        <div id="utilities-root"></div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <p><span class="footer-mark">Built by PyCentric</span> | AGPL-3.0-only | Budget and Stokvel Ledger</p>
-      <p>Strict offline vault (connect-src none). Keep a local JSON/CSV backup and reconcile against your bank before making decisions.</p>
-    </footer>
-  </div>
-
-  <dialog id="tx-dialog" aria-labelledby="tx-title">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <div>
-          <h2 id="tx-title">Add transaction</h2>
-          <p class="field-hint">Amounts are stored as integer cents.</p>
-        </div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Close">X</button>
-      </div>
-      <form id="tx-form">
-        <div class="input-row">
-          <div class="field">
-            <label for="tx-type">Type</label>
-            <select id="tx-type" name="type">
-              <option value="expense">Expense</option>
-              <option value="income">Income</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="tx-date">Date</label>
-            <input id="tx-date" name="date" type="date" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="tx-description">Description</label>
-          <input id="tx-description" name="description" required maxlength="120" placeholder="e.g. Groceries - market" />
-        </div>
-        <div class="input-row">
-          <div class="field">
-            <label for="tx-amount">Amount</label>
-            <input id="tx-amount" name="amount" inputmode="decimal" required placeholder="R 0.00" />
-          </div>
-          <div class="field">
-            <label for="tx-category">Category</label>
-            <select id="tx-category" name="category">
-              ${CATEGORIES.map((category) => `<option value="${category}">${category}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <label for="tx-account">Account</label>
-          <input id="tx-account" name="account" maxlength="60" value="Cheque account" />
-        </div>
-        <div class="form-error" id="tx-errors" role="alert"></div>
-        <div class="dialog-actions">
-          <button type="button" class="button" data-close-dialog>Cancel</button>
-          <button type="submit" class="button primary">Save transaction</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <dialog id="limits-dialog" aria-labelledby="limits-title">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <div>
-          <h2 id="limits-title">Monthly limits</h2>
-          <p class="field-hint">A limit of zero hides the category from the overview.</p>
-        </div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Close">X</button>
-      </div>
-      <form id="limits-form">
-        <div class="limit-grid" id="limits-fields"></div>
-        <div class="dialog-actions">
-          <button type="button" class="button" data-close-dialog>Cancel</button>
-          <button type="submit" class="button primary">Save limits</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <dialog id="member-dialog" aria-labelledby="member-title">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <div>
-          <h2 id="member-title">Add circle member</h2>
-          <p class="field-hint">New members join at the end of the payout rotation.</p>
-        </div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Close">X</button>
-      </div>
-      <form id="member-form">
-        <div class="field">
-          <label for="member-name">Full name</label>
-          <input id="member-name" name="name" required maxlength="80" placeholder="e.g. Thandi Mokoena" />
-        </div>
-        <div class="field">
-          <label for="member-phone">Phone</label>
-          <input id="member-phone" name="phone" maxlength="30" placeholder="Optional" />
-        </div>
-        <div class="dialog-actions">
-          <button type="button" class="button" data-close-dialog>Cancel</button>
-          <button type="submit" class="button primary">Add member</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <dialog id="contribution-dialog" aria-labelledby="contribution-title">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <div>
-          <h2 id="contribution-title">Record contribution</h2>
-          <p class="field-hint">Recording the same member and month updates that entry.</p>
-        </div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Close">X</button>
-      </div>
-      <form id="contribution-form">
-        <div class="field">
-          <label for="contrib-member">Member</label>
-          <select id="contrib-member" name="memberId" required></select>
-        </div>
-        <div class="input-row">
-          <div class="field">
-            <label for="contrib-month">Month</label>
-            <input id="contrib-month" name="month" type="month" required />
-          </div>
-          <div class="field">
-            <label for="contrib-amount">Amount</label>
-            <input id="contrib-amount" name="amount" inputmode="decimal" required />
-          </div>
-        </div>
-        <div class="dialog-actions">
-          <button type="button" class="button" data-close-dialog>Cancel</button>
-          <button type="submit" class="button primary">Save contribution</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <dialog id="payout-dialog" aria-labelledby="payout-title">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <div>
-          <h2 id="payout-title">Record payout disbursement</h2>
-          <p class="field-hint">Logs a rotational payout in integer ZAR cents for this cycle.</p>
-        </div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Close">X</button>
-      </div>
-      <form id="payout-form">
-        <div class="field">
-          <label for="payout-member">Recipient</label>
-          <select id="payout-member" name="memberId" required></select>
-        </div>
-        <div class="input-row">
-          <div class="field">
-            <label for="payout-month">Cycle month</label>
-            <input id="payout-month" name="month" type="month" required />
-          </div>
-          <div class="field">
-            <label for="payout-amount">Payout amount</label>
-            <input id="payout-amount" name="amount" inputmode="decimal" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="payout-ref">Reference / note</label>
-          <input id="payout-ref" name="reference" maxlength="80" placeholder="e.g. EFT Ref 2026-12" />
-        </div>
-        <div class="dialog-actions">
-          <button type="button" class="button" data-close-dialog>Cancel</button>
-          <button type="submit" class="button primary">Record payout</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <dialog id="topup-dialog" aria-labelledby="topup-title">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <div>
-          <h2 id="topup-title">Log prepaid electricity top-up</h2>
-          <p class="field-hint">Units (kWh) are computed automatically from your SA IBT tariff block.</p>
-        </div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Close">X</button>
-      </div>
-      <form id="topup-form">
-        <div class="input-row">
-          <div class="field">
-            <label for="topup-date">Date</label>
-            <input id="topup-date" name="date" type="date" required />
-          </div>
-          <div class="field">
-            <label for="topup-amount">Amount (ZAR)</label>
-            <input id="topup-amount" name="amount" inputmode="decimal" required placeholder="R 500.00" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="topup-token">Token last 4 digits (optional)</label>
-          <input id="topup-token" name="tokenLast4" maxlength="4" inputmode="numeric" placeholder="e.g. 4821" />
-        </div>
-        <div class="field">
-          <label><input type="checkbox" id="topup-also-ledger" name="alsoLedger" checked /> Also add as Utilities expense in main ledger</label>
-        </div>
-        <p class="field-hint" id="topup-preview"></p>
-        <div class="dialog-actions">
-          <button type="button" class="button" data-close-dialog>Cancel</button>
-          <button type="submit" class="button primary">Save top-up</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <dialog id="backup-dialog" aria-labelledby="backup-title">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <div>
-          <h2 id="backup-title">Offline vault backup &amp; restore</h2>
-          <p class="field-hint">100% local in this browser. BigInt-safe JSON and CSV with zero network calls.</p>
-        </div>
-        <button type="button" class="icon-button" data-close-dialog aria-label="Close">X</button>
-      </div>
-      <div class="stack">
-        <div class="header-tools">
-          <button type="button" class="button primary" data-export-json>Download JSON vault</button>
-          <button type="button" class="button" data-export-csv>Download CSV ledger</button>
-        </div>
-        <div class="field">
-          <label for="backup-file">Load local backup file (.json or .csv)</label>
-          <input id="backup-file" type="file" accept=".json,.csv,application/json,text/csv" />
-        </div>
-        <div class="field">
-          <label for="backup-text">Or paste JSON vault / CSV ledger text</label>
-          <textarea id="backup-text" rows="6" placeholder="Paste PyCentric JSON vault backup or CSV rows here..."></textarea>
-        </div>
-        <div class="form-error" id="backup-status" role="status" aria-live="polite"></div>
-        <div class="dialog-actions">
-          <button type="button" class="button" data-restore-csv>Import CSV into ledger</button>
-          <button type="button" class="button primary" data-restore-json>Restore full JSON vault</button>
-        </div>
-      </div>
-    </div>
-  </dialog>
-`;
-
-const $ = <T extends HTMLElement>(selector: string): T => {
-  const element = root.querySelector<T>(selector);
-  if (!element) throw new Error(`Missing element: ${selector}`);
-  return element;
-};
-
-/* Theme */
-
-const themeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-theme-choice]'));
-
-function initialTheme(): 'light' | 'dark' | 'contrast' {
+function loadTheme(): ThemeId {
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark' || saved === 'contrast') return saved;
+    if (saved && isThemeId(saved)) return saved;
   } catch {
     /* ignore */
   }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'dark';
 }
 
-function applyTheme(theme: 'light' | 'dark' | 'contrast'): void {
-  document.documentElement.dataset.theme = theme;
-  for (const button of themeButtons) {
-    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
-  }
+let meta: MultiWorkspaceMeta = loadMeta();
+let vault: VaultState = loadVaultForWorkspace(meta.activeWorkspaceId);
+let activeRoute: RouteId = 'dashboard';
+let selectedMonth = monthKey();
+let theme: ThemeId = loadTheme();
+let sidebarCollapsed = false;
+let isLocked = meta.pinLock.enabled && Boolean(meta.pinLock.pinHash);
+let expenseDeltaBps = 0;
+let bannerMessage: { tone: 'error' | 'success'; text: string } | null = null;
+let filter: LedgerFilterState = { query: '', type: 'all', category: 'all', account: 'all' };
+let lastActivityAt = Date.now();
+
+function activeWorkspace(): WorkspaceExtension {
+  return (
+    meta.workspaces.find((w) => w.profile.id === meta.activeWorkspaceId) ?? meta.workspaces[0]!
+  );
+}
+
+function saveMeta(): void {
   try {
-    localStorage.setItem(THEME_KEY, theme);
+    localStorage.setItem(META_KEY, serializeMultiWorkspaceMeta(meta));
+  } catch {
+    /* storage full */
+  }
+}
+
+function saveVault(): void {
+  try {
+    localStorage.setItem(`${VAULT_PREFIX}${meta.activeWorkspaceId}`, serializeVaultToJson(vault));
+  } catch {
+    /* storage full */
+  }
+}
+
+function applyTheme(next: ThemeId): void {
+  theme = next;
+  document.documentElement.setAttribute('data-theme', next);
+  try {
+    localStorage.setItem(THEME_KEY, next);
   } catch {
     /* ignore */
   }
 }
 
-for (const button of themeButtons) {
-  button.addEventListener('click', () => applyTheme(button.dataset.themeChoice as 'light' | 'dark' | 'contrast'));
+/** Persistent polite live region for route, month, and workspace changes. */
+function announce(message: string): void {
+  let el = document.getElementById('sr-announcer');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sr-announcer';
+    el.className = 'sr-only';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  el.textContent = '';
+  window.setTimeout(() => {
+    el.textContent = message;
+  }, 30);
 }
-applyTheme(initialTheme());
 
-/* Tabs */
+function showToast(message: string): void {
+  let host = document.querySelector<HTMLDivElement>('.toast-host');
+  if (!host) {
+    host = document.createElement('div');
+    host.className = 'toast-host';
+    host.setAttribute('role', 'status');
+    host.setAttribute('aria-live', 'polite');
+    document.body.appendChild(host);
+  }
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = message;
+  host.appendChild(el);
+  window.setTimeout(() => el.remove(), 3200);
+}
 
-const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+function downloadFile(filename: string, content: string, mime: string): void {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 500);
+}
 
-function selectTab(tab: HTMLButtonElement): void {
-  for (const candidate of tabs) {
-    const selected = candidate === tab;
-    candidate.setAttribute('aria-selected', String(selected));
-    candidate.tabIndex = selected ? 0 : -1;
-    const panel = root.querySelector<HTMLElement>(`#${candidate.getAttribute('aria-controls')}`);
-    if (panel) panel.hidden = !selected;
+function filteredTransactions(): Transaction[] {
+  const base = filterTransactions(vault.transactions, {
+    query: filter.query,
+    type: filter.type,
+    category: filter.category,
+  });
+  if (filter.account === 'all') return base;
+  return base.filter((t) => t.account === filter.account);
+}
+
+function renderActiveRouteContent(): string {
+  const ws = activeWorkspace();
+  if (activeRoute === 'dashboard') {
+    const summary = summarizeMonth(vault.transactions, selectedMonth, vault.limits);
+    const stokvelSummary = summarizeStokvel(vault.stokvel, selectedMonth);
+    const insight = advisor.advise({
+      incomeCents: summary.incomeCents,
+      expenseCents: summary.expenseCents,
+      netCents: summary.netCents,
+      savingsRateBasisPoints: summary.savingsRateBasisPoints,
+      overBudgetCategories: summary.budgetRows.filter((r) => r.over).map((r) => r.category),
+      nearLimitCategories: summary.budgetRows
+        .filter((r) => !r.over && r.usedBasisPoints >= 8_500)
+        .map((r) => r.category),
+      nextStokvelRecipient: stokvelSummary.nextRecipient?.name ?? null,
+      stokvelPotCents: stokvelSummary.availableBalanceCents,
+    });
+    return renderDashboardView({
+      transactions: vault.transactions,
+      limits: vault.limits,
+      workspace: ws,
+      selectedMonth,
+      insights: [insight],
+    });
+  }
+  if (activeRoute === 'ledger') {
+    return renderLedgerView({
+      transactions: filteredTransactions(),
+      allTransactions: vault.transactions,
+      filter,
+    });
+  }
+  if (activeRoute === 'calendar') {
+    return renderCalendarView(ws.bills, selectedMonth);
+  }
+  if (activeRoute === 'forecast') {
+    return renderForecastView({
+      transactions: vault.transactions,
+      limits: vault.limits,
+      workspace: ws,
+      selectedMonth,
+      expenseDeltaBps,
+    });
+  }
+  if (activeRoute === 'stokvel') {
+    return renderStokvelView(vault.stokvel, selectedMonth);
+  }
+  if (activeRoute === 'utilities') {
+    return renderUtilitiesView(vault.utilities, selectedMonth);
+  }
+  return renderSettingsView({ meta, activeWorkspace: ws, theme });
+}
+
+function renderApp(): void {
+  applyTheme(theme);
+  const ws = activeWorkspace();
+  const routeMeta = ROUTES.find((r) => r.id === activeRoute) ?? ROUTES[0]!;
+
+  root.innerHTML = `
+    <a class="skip-link" href="#main-content">Skip to treasury workspace</a>
+    <div class="app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-top">
+          <a class="brand" href="#main-content">
+            <span class="brand-mark" aria-hidden="true">PT</span>
+            <span class="brand-copy">
+              <span class="brand-name">PyCentric Treasury</span>
+              <span class="brand-sub">Private Banking Ledger</span>
+            </span>
+          </a>
+          <button type="button" class="btn icon-only sm subtle" data-toggle-sidebar aria-label="Toggle sidebar" title="Collapse or expand sidebar">
+            ${sidebarCollapsed ? '&gt;' : '&lt;'}
+          </button>
+        </div>
+
+        <div class="workspace-card">
+          <div class="workspace-card-head">
+            <span class="workspace-pill">${escapeHtml(ws.profile.kind)}</span>
+            <span class="field-hint mono">ZAR</span>
+          </div>
+          <div class="workspace-card-body">
+            <label for="workspace-switcher" class="skip-link">Active Workspace</label>
+            <select id="workspace-switcher" class="workspace-select" data-workspace-select aria-label="Switch treasury workspace">
+              ${meta.workspaces
+                .map(
+                  (w) =>
+                    `<option value="${escapeHtml(w.profile.id)}" ${w.profile.id === ws.profile.id ? 'selected' : ''}>${escapeHtml(w.profile.name)}</option>`,
+                )
+                .join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="sidebar-section-label">Treasury Modules</div>
+        <nav class="nav-list" aria-label="Workspace views">
+          ${ROUTES.map(
+            (r) => `
+            <button
+              type="button"
+              class="nav-item"
+              data-nav-target="${r.id}"
+              aria-current="${activeRoute === r.id ? 'page' : 'false'}"
+              title="${escapeHtml(r.label)}"
+            >
+              <span class="nav-icon mono" aria-hidden="true">${r.icon}</span>
+              <span class="nav-label">${escapeHtml(r.label)}</span>
+            </button>
+          `,
+          ).join('')}
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="offline-badge">
+            <span class="dot-live" aria-hidden="true"></span>
+            <span class="sidebar-footer-text">Offline Vault | Zero Telemetry</span>
+          </div>
+          <button type="button" class="btn sm subtle" data-open-shortcuts>
+            <span class="kbd">?</span>
+            <span class="sidebar-footer-text">Shortcuts</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="page-title-block">
+              <h1 id="page-heading">${escapeHtml(routeMeta.label)}</h1>
+              <p>${escapeHtml(routeMeta.subtitle)} | ${escapeHtml(ws.profile.name)}</p>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="month-nav" role="group" aria-label="Month navigation">
+              <button type="button" class="btn icon-only sm subtle" data-month="-1" aria-label="Previous month">&lt;</button>
+              <span class="month-label num" id="month-label">${escapeHtml(monthLabel(selectedMonth))}</span>
+              <button type="button" class="btn icon-only sm subtle" data-month="1" aria-label="Next month">&gt;</button>
+            </div>
+
+            <div class="theme-toggle" role="group" aria-label="Enterprise colour theme">
+              ${THEME_IDS.map(
+                (id) => `<button type="button" data-theme-choice="${id}" aria-pressed="${theme === id}">${THEME_LABELS[id]}</button>`,
+              ).join('')}
+            </div>
+
+            ${
+              meta.pinLock.enabled
+                ? '<button type="button" class="btn sm" data-lock-now title="Lock vault (L)">Lock</button>'
+                : ''
+            }
+            <button type="button" class="btn sm primary" data-add-tx>+ New Entry</button>
+          </div>
+        </header>
+
+        <main id="main-content" class="content">
+          ${
+            bannerMessage
+              ? `<div class="alert-banner ${bannerMessage.tone}" role="alert">
+                  <span>${escapeHtml(bannerMessage.text)}</span>
+                  <button type="button" class="btn sm subtle" data-dismiss-banner>Dismiss</button>
+                </div>`
+              : ''
+          }
+          ${renderActiveRouteContent()}
+        </main>
+
+        <footer class="footer-bar">
+          <span>PyCentric Treasury v1.0.0 | AGPL-3.0-only | Integer ZAR Cents [INV-ZAR-CENTS]</span>
+          <span>Strict Offline CSP (connect-src none) | Local Vault Storage</span>
+        </footer>
+      </div>
+    </div>
+
+    ${renderDialogsHtml()}
+
+    ${
+      isLocked
+        ? `<div class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+            <form id="pin-unlock-form" class="lock-card">
+              <div class="brand-mark" style="margin:0 auto;">PT</div>
+              <h2 id="lock-title">Treasury Vault Locked</h2>
+              <p class="field-hint">Enter your local PIN to resume session for ${escapeHtml(ws.profile.name)}.</p>
+              <input id="unlock-pin" name="pin" type="password" inputmode="numeric" maxlength="6" class="input mono" style="text-align:center;font-size:1.25rem;letter-spacing:0.3em;" placeholder="****" required autofocus />
+              <div class="form-error" id="unlock-error" role="alert"></div>
+              <button type="submit" class="btn primary">Unlock Vault</button>
+            </form>
+          </div>`
+        : ''
+    }
+  `;
+
+  bindDynamicHandlers();
+
+  if (isLocked) {
+    // Hide the locked ledger from keyboard and assistive technology, then
+    // move focus into the PIN card so the session cannot be tabbed around.
+    const shell = root.querySelector<HTMLElement>('.app-shell');
+    if (shell) shell.inert = true;
+    const pinInput = document.getElementById('unlock-pin') as HTMLInputElement | null;
+    pinInput?.focus();
   }
 }
 
-for (const tab of tabs) {
-  tab.addEventListener('click', () => selectTab(tab));
-  tab.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    event.preventDefault();
-    const next = tabs[(tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
-    selectTab(next);
-    next.focus();
-  });
+function openDialog(id: string): HTMLDialogElement | null {
+  const dlg = document.getElementById(id) as HTMLDialogElement | null;
+  if (dlg && !dlg.open) dlg.showModal();
+  return dlg;
 }
 
-/* Dialogs */
-
-const dialogs = Array.from(root.querySelectorAll<HTMLDialogElement>('dialog'));
-
-for (const button of root.querySelectorAll<HTMLButtonElement>('[data-close-dialog]')) {
-  button.addEventListener('click', () => button.closest('dialog')?.close());
-}
-for (const dialog of dialogs) {
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
+function openTransactionDialog(): void {
+  const dlg = openDialog('tx-dialog');
+  if (!dlg) return;
+  const dateInput = document.getElementById('tx-date') as HTMLInputElement | null;
+  if (dateInput) dateInput.value = `${selectedMonth}-15`;
+  const errEl = document.getElementById('tx-errors');
+  if (errEl) errEl.textContent = '';
 }
 
-const txDialog = $<HTMLDialogElement>('#tx-dialog');
-const limitsDialog = $<HTMLDialogElement>('#limits-dialog');
-const memberDialog = $<HTMLDialogElement>('#member-dialog');
-const contributionDialog = $<HTMLDialogElement>('#contribution-dialog');
-const payoutDialog = $<HTMLDialogElement>('#payout-dialog');
-const topupDialog = $<HTMLDialogElement>('#topup-dialog');
-const backupDialog = $<HTMLDialogElement>('#backup-dialog');
-
-function openTxDialog(): void {
-  const dateInput = $<HTMLInputElement>('#tx-date');
-  if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
-  $<HTMLInputElement>('#tx-amount').value = '';
-  $<HTMLDivElement>('#tx-errors').textContent = '';
-  txDialog.showModal();
+function openSplitDialog(txId: string): void {
+  const tx = vault.transactions.find((t) => t.id === txId);
+  if (!tx) return;
+  openDialog('split-dialog');
+  const idEl = document.getElementById('split-tx-id') as HTMLInputElement;
+  const subEl = document.getElementById('split-dialog-sub')!;
+  const half = tx.amountCents / 2n;
+  const rem = tx.amountCents - half;
+  idEl.value = tx.id;
+  subEl.textContent = `Splitting "${tx.description}" (${formatZarCents(tx.amountCents)}). Exact cents required.`;
+  (document.getElementById('split-cat-1') as HTMLSelectElement).value = tx.category;
+  (document.getElementById('split-cat-2') as HTMLSelectElement).value = 'Other';
+  (document.getElementById('split-amt-1') as HTMLInputElement).value = centsToDecimalString(half);
+  (document.getElementById('split-amt-2') as HTMLInputElement).value = centsToDecimalString(rem);
+  document.getElementById('split-errors')!.textContent = '';
 }
-
-for (const button of root.querySelectorAll<HTMLButtonElement>('[data-add-tx]')) {
-  button.addEventListener('click', openTxDialog);
-}
-
-/* Helpers */
-
-function insightFor(): { insight: VaultInsight; summary: ReturnType<typeof summarizeMonth> } {
-  const summary = summarizeMonth(state.transactions, selectedMonth, state.limits);
-  const stokvel = summarizeStokvel(state.stokvel, selectedMonth);
-  const insight = advisor.advise({
-    incomeCents: summary.incomeCents,
-    expenseCents: summary.expenseCents,
-    netCents: summary.netCents,
-    savingsRateBasisPoints: summary.savingsRateBasisPoints,
-    overBudgetCategories: summary.budgetRows.filter((row) => row.over).map((row) => row.category),
-    nearLimitCategories: summary.budgetRows
-      .filter((row) => !row.over && row.usedBasisPoints >= 8_500)
-      .map((row) => row.category),
-    nextStokvelRecipient: stokvel.nextRecipient?.name ?? null,
-    stokvelPotCents: stokvel.potCents,
-  });
-  return { insight, summary };
-}
-
-function categoryRows(summary: ReturnType<typeof summarizeMonth>): string {
-  const rows = summary.budgetRows.filter((row) => row.limitCents > 0n || row.spentCents > 0n);
-  if (rows.length === 0) return '<p class="field-hint">No category activity for this month.</p>';
-  return `<div class="budget-list">${rows
-    .map((row) => {
-      const pct = Math.min(100, row.usedBasisPoints / 100);
-      return `<div class="budget-row ${row.over ? 'over' : ''}">
-        <span>${row.category}</span>
-        <span class="money">${formatZarCents(row.spentCents, { showCents: false })} / ${formatZarCents(row.limitCents, { showCents: false })}</span>
-        <div class="track" role="img" aria-label="${row.category}: ${formatZarCents(row.spentCents)} of ${formatZarCents(row.limitCents)}"><div class="fill" style="inline-size:${pct}%"></div></div>
-      </div>`;
-    })
-    .join('')}</div>`;
-}
-
-/* Overview */
-
-function renderOverview(): void {
-  const { insight, summary } = insightFor();
-  const monthTx = sortTransactions(state.transactions.filter((transaction) => transaction.date.startsWith(selectedMonth)));
-  const topCategories = summary.byCategory.slice(0, 7);
-  const maxSpent = topCategories[0]?.spentCents ?? 1n;
-  const recent = monthTx.slice(0, 6);
-  const savingsRate = (summary.savingsRateBasisPoints / 100).toFixed(1);
-
-  $('#month-label').textContent = monthLabel(selectedMonth);
-  $('#overview-root').innerHTML = `
-    <div class="stat-grid">
-      <div class="stat"><div class="label">Income</div><div class="value pos">${formatZarCents(summary.incomeCents)}</div></div>
-      <div class="stat"><div class="label">Expenses</div><div class="value">${formatZarCents(summary.expenseCents)}</div></div>
-      <div class="stat"><div class="label">Net retained</div><div class="value ${summary.netCents < 0n ? 'neg' : 'pos'}">${formatZarCents(summary.netCents)}</div></div>
-      <div class="stat"><div class="label">Savings rate</div><div class="value">${savingsRate}%</div></div>
-    </div>
-    <div class="dashboard-grid">
-      <div class="stack">
-        <section class="vault-hero" aria-label="Monthly vault position">
-          <span class="vault-sheen" aria-hidden="true"></span>
-          <div class="vault-label">Available after recorded outflows | ${monthLabel(selectedMonth)}</div>
-          <div class="vault-amount">${formatZarCents(summary.netCents)}</div>
-          <div class="vault-meta">
-            <span>Income <strong>${formatZarCents(summary.incomeCents, { showCents: false })}</strong></span>
-            <span>Expenses <strong>${formatZarCents(summary.expenseCents, { showCents: false })}</strong></span>
-            <span>Budget used <strong>${summary.totalLimitCents > 0n ? Math.round(Number((summary.totalSpentCents * 10_000n) / summary.totalLimitCents) / 100) : 0}%</strong></span>
-          </div>
-        </section>
-
-        <section class="card" aria-labelledby="split-title">
-          <div class="card-head">
-            <h2 id="split-title">Where the month went</h2>
-            <p>Largest expense categories</p>
-          </div>
-          ${topCategories.length === 0
-            ? '<p class="field-hint">No expenses captured for this month yet.</p>'
-            : `<div class="category-list">${topCategories
-              .map((row) => {
-                const pct = maxSpent > 0n ? Number((row.spentCents * 100n) / maxSpent) : 0;
-                const budgetRow = summary.budgetRows.find((item) => item.category === row.category);
-                const tone = budgetRow?.over ? 'over' : budgetRow && budgetRow.usedBasisPoints >= 8_500 ? 'near' : '';
-                return `<div class="category-row">
-                  <span class="category-name">${escapeHtml(row.category)}</span>
-                  <div class="bar-track"><div class="bar-fill ${tone}" style="inline-size:${Math.max(2, pct)}%"></div></div>
-                  <span class="category-amount">${formatZarCents(row.spentCents, { showCents: false })}</span>
-                </div>`;
-              })
-              .join('')}</div>`}
-        </section>
-
-        <section class="card" aria-labelledby="recent-title">
-          <div class="card-head">
-            <h2 id="recent-title">Recent entries</h2>
-            <button type="button" class="button small" data-goto-ledger>Open ledger</button>
-          </div>
-          ${recent.length === 0
-            ? '<p class="field-hint">No entries this month.</p>'
-            : `<div class="table-wrap"><table>
-              <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col" class="num">Amount</th></tr></thead>
-              <tbody>${recent
-                .map((transaction) => `<tr>
-                  <td>${transaction.date.slice(8)} ${monthLabel(selectedMonth).slice(0, 3)}</td>
-                  <td>${escapeHtml(transaction.description)}<span class="tx-meta">${escapeHtml(transaction.category)}</span></td>
-                  <td class="num ${transaction.type === 'income' ? 'amount-in' : 'amount-out'}">${transaction.type === 'income' ? '+' : '-'}${formatZarCents(transaction.amountCents)}</td>
-                </tr>`)
-                .join('')}</tbody>
-            </table></div>`}
-        </section>
-      </div>
-
-      <div class="stack">
-        <section class="insight" data-tone="${insight.tone}" aria-live="polite">
-          <h3>${escapeHtml(insight.title)}</h3>
-          <p>${escapeHtml(insight.body)}</p>
-        </section>
-
-        <section class="card" aria-labelledby="limits-title-overview">
-          <div class="card-head">
-            <h2 id="limits-title-overview">Category limits</h2>
-            <button type="button" class="button small" data-edit-limits>Adjust</button>
-          </div>
-          ${categoryRows(summary)}
-        </section>
-
-        <section class="card" aria-labelledby="circle-summary-title">
-          <div class="card-head">
-            <h2 id="circle-summary-title">${escapeHtml(state.stokvel.name)}</h2>
-            <span class="type-chip">${state.stokvel.members.length} members</span>
-          </div>
-          <div class="category-list">
-            <div class="budget-row"><span>Pot recorded</span><span class="money">${formatZarCents(summarizeStokvel(state.stokvel, selectedMonth).potCents)}</span></div>
-            <div class="budget-row"><span>Next payout</span><span class="money">${escapeHtml(summarizeStokvel(state.stokvel, selectedMonth).nextRecipient?.name ?? 'No members')}</span></div>
-            <div class="budget-row"><span>Monthly target</span><span class="money">${formatZarCents(state.stokvel.monthlyTargetCents)}</span></div>
-          </div>
-          <button type="button" class="button" style="inline-size:100%;margin-block-start:0.8rem" data-goto-stokvel>Open the circle</button>
-        </section>
-      </div>
-    </div>`;
-
-  syncFilterInputs();
-}
-
-/* Ledger */
-
-function syncFilterInputs(): void {
-  const search = root.querySelector<HTMLInputElement>('#ledger-search');
-  const type = root.querySelector<HTMLSelectElement>('#ledger-type');
-  const category = root.querySelector<HTMLSelectElement>('#ledger-category');
-  if (search) search.value = ledgerFilter.query;
-  if (type) type.value = ledgerFilter.type;
-  if (category) category.value = ledgerFilter.category;
-}
-
-function renderLedger(): void {
-  const filtered = filterTransactions(state.transactions, ledgerFilter);
-  const income = filtered.filter((transaction) => transaction.type === 'income').reduce((total, transaction) => total + transaction.amountCents, 0n);
-  const expense = filtered.filter((transaction) => transaction.type === 'expense').reduce((total, transaction) => total + transaction.amountCents, 0n);
-
-  $('#ledger-root').innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-block-end:0.8rem">
-      <span class="type-chip">${filtered.length} entries</span>
-      <span class="type-chip">Income ${formatZarCents(income)}</span>
-      <span class="type-chip">Expenses ${formatZarCents(expense)}</span>
-      <span class="type-chip">Net ${formatZarCents(income - expense)}</span>
-    </div>
-    ${filtered.length === 0
-      ? '<p class="field-hint">No entries match those filters.</p>'
-      : `<div class="table-wrap"><table>
-        <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col" class="num">Amount</th><th scope="col"><span class="skip-link">Actions</span></th></tr></thead>
-        <tbody>${filtered
-          .map((transaction) => `<tr>
-            <td style="white-space:nowrap">${transaction.date}</td>
-            <td>${escapeHtml(transaction.description)}<span class="tx-meta">${escapeHtml(transaction.account)}</span></td>
-            <td><span class="type-chip">${escapeHtml(transaction.category)}</span></td>
-            <td class="num ${transaction.type === 'income' ? 'amount-in' : 'amount-out'}">${transaction.type === 'income' ? '+' : '-'}${formatZarCents(transaction.amountCents)}</td>
-            <td><button type="button" class="icon-link" data-delete-tx="${escapeHtml(transaction.id)}" aria-label="Delete ${escapeHtml(transaction.description)}">Delete</button></td>
-          </tr>`)
-          .join('')}</tbody>
-      </table></div>`}`;
-}
-
-$('#ledger-search').addEventListener('input', (event) => {
-  ledgerFilter = { ...ledgerFilter, query: (event.target as HTMLInputElement).value };
-  renderLedger();
-});
-
-$('#ledger-type').addEventListener('change', (event) => {
-  const value = (event.target as HTMLSelectElement).value;
-  ledgerFilter = { ...ledgerFilter, type: value === 'income' || value === 'expense' ? value : 'all' };
-  renderLedger();
-});
-
-$('#ledger-category').addEventListener('change', (event) => {
-  const value = (event.target as HTMLSelectElement).value;
-  ledgerFilter = {
-    ...ledgerFilter,
-    category: CATEGORIES.includes(value as Category) ? (value as Category) : 'all',
-  };
-  renderLedger();
-});
-
-$('#ledger-root').addEventListener('click', (event) => {
-  const button = (event.target as HTMLElement).closest<HTMLElement>('[data-delete-tx]');
-  if (!button?.dataset.deleteTx) return;
-  state.transactions = state.transactions.filter((transaction) => transaction.id !== button.dataset.deleteTx);
-  saveState();
-  renderAll();
-});
-
-/* Stokvel */
-
-function renderStokvel(): void {
-  const summary = summarizeStokvel(state.stokvel, selectedMonth);
-  const schedule = buildPayoutSchedule(state.stokvel, shiftMonth(selectedMonth, 1), 6);
-  const memberLedger = buildMemberContributionLedger(state.stokvel, selectedMonth);
-  const progress = Math.max(0, Math.min(100, Math.round(summary.currentMonthProgressBasisPoints / 100)));
-  const recentPayouts = (state.stokvel.payouts ?? [])
-    .slice()
-    .sort((a, b) => b.month.localeCompare(a.month))
-    .slice(0, 6);
-
-  $('#stokvel-root').innerHTML = `
-    <section class="stokvel-hero">
-      <div>
-        <p class="field-hint" style="text-transform:uppercase;letter-spacing:0.12em">Rotating savings circle</p>
-        <h2>${escapeHtml(state.stokvel.name)}</h2>
-        <div class="pot">${formatZarCents(summary.potCents)}</div>
-        <p class="meta">Total recorded | Disbursed ${formatZarCents(summary.disbursedCents)} | Net balance ${formatZarCents(summary.availableBalanceCents)}</p>
-        <p class="meta" style="margin-block-start:0.4rem">Next payout: <strong>${escapeHtml(summary.nextRecipient?.name ?? 'Add a member')}</strong>${summary.nextRecipient ? ` (${formatZarCents(state.stokvel.monthlyTargetCents * BigInt(summary.totalMembers))})` : ''}</p>
-      </div>
-      <div class="ring" style="--progress:${progress}" role="img" aria-label="${monthLabel(selectedMonth)} collection progress ${progress}%">
-        <span>${progress}%</span>
-      </div>
-    </section>
-
-    <div class="dashboard-grid">
-      <div class="stack">
-        <section class="card" aria-labelledby="members-title">
-          <div class="card-head">
-            <h2 id="members-title">Members &amp; rotation order</h2>
-            <button type="button" class="button small" data-add-member>Add member</button>
-          </div>
-          <div class="member-grid">
-            ${summary.memberTotals
-              .map((entry, idx) => `<div class="member-card ${summary.nextRecipient?.id === entry.member.id ? 'next' : ''}">
-                <span class="order">Turn ${entry.member.rotationOrder}${summary.nextRecipient?.id === entry.member.id ? ' | next' : ''}</span>
-                <span class="name">${escapeHtml(entry.member.name)}</span>
-                <span class="total">${formatZarCents(entry.contributedCents, { showCents: false })} | ${entry.monthsPaid} month${entry.monthsPaid === 1 ? '' : 's'}</span>
-                <div style="display:flex;gap:0.35rem;margin-block-start:0.35rem">
-                  <button type="button" class="button small" data-move-member="${escapeHtml(entry.member.id)}" data-move-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Move ${escapeHtml(entry.member.name)} earlier">Up</button>
-                  <button type="button" class="button small" data-move-member="${escapeHtml(entry.member.id)}" data-move-dir="1" ${idx === summary.memberTotals.length - 1 ? 'disabled' : ''} aria-label="Move ${escapeHtml(entry.member.name)} later">Down</button>
-                </div>
-              </div>`)
-              .join('') || '<p class="field-hint">No members yet.</p>'}
-          </div>
-          <p class="field-hint" style="margin-block-start:0.7rem">${monthLabel(selectedMonth)} collected ${formatZarCents(summary.currentMonthCollectedCents)} of ${formatZarCents(summary.currentMonthExpectedCents)}.</p>
-        </section>
-
-        <section class="card" aria-labelledby="schedule-title">
-          <div class="card-head">
-            <h2 id="schedule-title">Payout rotation schedule</h2>
-            <p>Next six months</p>
-          </div>
-          ${schedule.length === 0
-            ? '<p class="field-hint">Add members to build a rotation.</p>'
-            : `<div class="table-wrap"><table>
-              <thead><tr><th scope="col">Month</th><th scope="col">Recipient</th><th scope="col" class="num">Pot</th></tr></thead>
-              <tbody>${schedule
-                .map((point) => `<tr class="schedule-row"><td>${point.label}</td><td>${escapeHtml(point.recipient.name)}</td><td class="num">${formatZarCents(point.potCents)}</td></tr>`)
-                .join('')}</tbody>
-            </table></div>`}
-        </section>
-      </div>
-
-      <div class="stack">
-        <section class="card" aria-labelledby="contribute-title">
-          <div class="card-head">
-            <h2 id="contribute-title">Contribution ledger (${monthLabel(selectedMonth)})</h2>
-            <div class="header-tools">
-              <button type="button" class="button small" data-record-payout>Record payout</button>
-              <button type="button" class="button primary small" data-add-contribution>Record contribution</button>
-            </div>
-          </div>
-          <div class="table-wrap"><table>
-            <thead><tr><th scope="col">Member</th><th scope="col">Status</th><th scope="col" class="num">Paid</th><th scope="col" class="num">Shortfall</th></tr></thead>
-            <tbody>${memberLedger
-              .map((row) => `<tr>
-                <td>${escapeHtml(row.member.name)}</td>
-                <td><span class="type-chip">${row.status === 'paid' ? 'Paid' : row.status === 'partial' ? 'Partial' : 'Due'}</span></td>
-                <td class="num">${formatZarCents(row.paidCents)}</td>
-                <td class="num ${row.shortfallCents > 0n ? 'amount-out' : 'amount-in'}">${formatZarCents(row.shortfallCents)}</td>
-              </tr>`)
-              .join('') || '<tr><td colspan="4" class="field-hint">Add members to track contributions.</td></tr>'}</tbody>
-          </table></div>
-        </section>
-
-        <section class="card" aria-labelledby="payouts-title">
-          <div class="card-head">
-            <h2 id="payouts-title">Disbursed payouts</h2>
-            <p>${(state.stokvel.payouts ?? []).length} recorded</p>
-          </div>
-          <div class="table-wrap"><table>
-            <thead><tr><th scope="col">Month</th><th scope="col">Recipient</th><th scope="col">Ref</th><th scope="col" class="num">Amount</th></tr></thead>
-            <tbody>${recentPayouts
-              .map((payout) => {
-                const member = state.stokvel.members.find((item) => item.id === payout.memberId);
-                return `<tr><td>${payout.month}</td><td>${escapeHtml(member?.name ?? 'Former member')}</td><td>${escapeHtml(payout.reference)}</td><td class="num">${formatZarCents(payout.amountCents)}</td></tr>`;
-              })
-              .join('') || '<tr><td colspan="4" class="field-hint">No payouts disbursed yet.</td></tr>'}</tbody>
-          </table></div>
-        </section>
-      </div>
-    </div>`;
-}
-
-/* Prepaid Electricity & Load-Shedding Utilities */
-
-function renderUtilities(): void {
-  const summary = summarizeUtilitiesMonth(state.utilities, selectedMonth);
-  const monthTopUps = state.utilities.topUps
-    .filter((item) => item.date.startsWith(selectedMonth))
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date));
-  const previewPurchase = calculatePrepaidPurchase(50_000n, summary.totalKwhTenths, state.utilities.tariffBlocks);
-  const budgetPct = Math.max(0, Math.min(100, Math.round(summary.budgetUsedBasisPoints / 100)));
-
-  $('#utilities-root').innerHTML = `
-    <div class="stat-grid">
-      <div class="stat"><div class="label">Prepaid spent (${monthLabel(selectedMonth).slice(0, 3)})</div><div class="value">${formatZarCents(summary.spentCents)}</div></div>
-      <div class="stat"><div class="label">Units bought</div><div class="value pos">${formatKwhTenths(summary.totalKwhTenths)}</div></div>
-      <div class="stat"><div class="label">Current tariff block</div><div class="value">${escapeHtml(summary.currentBlockLabel.split(' ')[0] + ' ' + (summary.currentBlockLabel.split(' ')[1] ?? ''))}</div></div>
-      <div class="stat"><div class="label">Stage ${summary.loadSheddingStage} reserve gap</div><div class="value ${summary.reserveGapCents > 0n ? 'neg' : 'pos'}">${formatZarCents(summary.reserveGapCents)}</div></div>
-    </div>
-
-    <div class="dashboard-grid">
-      <div class="stack">
-        <section class="card" aria-labelledby="prepaid-title">
-          <div class="card-head">
-            <div>
-              <h2 id="prepaid-title">Prepaid electricity &amp; IBT blocks</h2>
-              <p>Meter ${escapeHtml(state.utilities.meterNumber)} | Budget ${formatZarCents(summary.budgetCents)} (${budgetPct}% used)</p>
-            </div>
-            <button type="button" class="button primary small" data-add-topup>Log top-up</button>
-          </div>
-          <div class="budget-list">
-            <div class="budget-row"><span>Active block</span><span class="money">${escapeHtml(summary.currentBlockLabel)}</span></div>
-            <div class="budget-row"><span>Remaining before step-up</span><span class="money">${summary.remainingInCurrentBlockKwhTenths === null ? 'Top block (uncapped)' : formatKwhTenths(summary.remainingInCurrentBlockKwhTenths)}</span></div>
-            <div class="budget-row"><span>Effective average rate</span><span class="money">${formatZarCents(summary.averageRateCentsPerKwh)}/kWh</span></div>
-            <div class="budget-row"><span>Next R 500.00 buys</span><span class="money">${formatKwhTenths(previewPurchase.totalKwhTenths)} (${formatZarCents(previewPurchase.effectiveRateCentsPerKwh)}/kWh)</span></div>
-          </div>
-          <div class="table-wrap" style="margin-block-start:0.8rem"><table>
-            <thead><tr><th scope="col">Tariff block</th><th scope="col" class="num">Rate / kWh</th></tr></thead>
-            <tbody>${state.utilities.tariffBlocks
-              .map((block) => `<tr><td>${escapeHtml(block.label)}</td><td class="num">${formatZarCents(block.rateCentsPerKwh)}</td></tr>`)
-              .join('')}</tbody>
-          </table></div>
-        </section>
-
-        <section class="card" aria-labelledby="topups-title">
-          <div class="card-head">
-            <h2 id="topups-title">Prepaid top-ups (${monthLabel(selectedMonth)})</h2>
-            <p>${monthTopUps.length} voucher${monthTopUps.length === 1 ? '' : 's'}</p>
-          </div>
-          <div class="table-wrap"><table>
-            <thead><tr><th scope="col">Date</th><th scope="col">Token</th><th scope="col" class="num">Units</th><th scope="col" class="num">Amount</th></tr></thead>
-            <tbody>${monthTopUps
-              .map((item) => `<tr>
-                <td>${item.date}</td>
-                <td>${item.tokenLast4 ? `...${escapeHtml(item.tokenLast4)}` : 'Prepaid'}</td>
-                <td class="num">${formatKwhTenths(item.kwhTenths)}</td>
-                <td class="num">${formatZarCents(item.amountCents)}</td>
-              </tr>`)
-              .join('') || '<tr><td colspan="4" class="field-hint">No prepaid electricity top-ups recorded this month.</td></tr>'}</tbody>
-          </table></div>
-        </section>
-      </div>
-
-      <div class="stack">
-        <section class="card" aria-labelledby="loadshedding-title">
-          <div class="card-head">
-            <div>
-              <h2 id="loadshedding-title">Load-shedding stage reserve</h2>
-              <p>Inverter charge, LP gas, generator fuel &amp; backup power buffer</p>
-            </div>
-            <span class="type-chip">Stage ${summary.loadSheddingStage}</span>
-          </div>
-          <div class="budget-list">
-            <div class="budget-row"><span>Base backup reserve</span><span class="money">${formatZarCents(state.utilities.baseBackupReserveCents)}</span></div>
-            <div class="budget-row"><span>Per-stage buffer</span><span class="money">${formatZarCents(state.utilities.perStageReserveCents)} / stage</span></div>
-            <div class="budget-row"><span>Recommended Stage ${summary.loadSheddingStage} target</span><span class="money">${formatZarCents(summary.recommendedReserveCents)}</span></div>
-            <div class="budget-row"><span>Currently funded reserve</span><span class="money">${formatZarCents(summary.fundedReserveCents)}</span></div>
-            <div class="budget-row ${summary.reserveGapCents > 0n ? 'over' : ''}"><span>Reserve shortfall</span><span class="money">${formatZarCents(summary.reserveGapCents)}</span></div>
-          </div>
-          <form id="utility-settings-form" style="margin-block-start:0.9rem">
-            <div class="input-row">
-              <div class="field">
-                <label for="ls-stage">Load-shedding stage</label>
-                <select id="ls-stage" name="stage">
-                  ${[0, 1, 2, 3, 4, 5, 6, 7, 8]
-                    .map((s) => `<option value="${s}" ${state.utilities.loadSheddingStage === s ? 'selected' : ''}>Stage ${s}</option>`)
-                    .join('')}
-                </select>
-              </div>
-              <div class="field">
-                <label for="ls-funded">Funded reserve (ZAR)</label>
-                <input id="ls-funded" name="fundedReserve" inputmode="decimal" value="${formatZarCents(state.utilities.fundedReserveCents)}" />
-              </div>
-            </div>
-            <div class="input-row">
-              <div class="field">
-                <label for="ls-budget">Monthly prepaid budget</label>
-                <input id="ls-budget" name="monthlyBudget" inputmode="decimal" value="${formatZarCents(state.utilities.monthlyElectricityBudgetCents)}" />
-              </div>
-              <div class="field">
-                <label for="ls-meter">Meter number</label>
-                <input id="ls-meter" name="meterNumber" maxlength="40" value="${escapeHtml(state.utilities.meterNumber)}" />
-              </div>
-            </div>
-            <button type="submit" class="button primary" style="inline-size:100%">Update power settings</button>
-          </form>
-        </section>
-      </div>
-    </div>`;
-
-  const settingsForm = root.querySelector<HTMLFormElement>('#utility-settings-form');
-  settingsForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(settingsForm);
-    const stageNum = Number(data.get('stage'));
-    const funded = tryParseZarCents(String(data.get('fundedReserve') ?? ''));
-    const budget = tryParseZarCents(String(data.get('monthlyBudget') ?? ''));
-    const meterNumber = String(data.get('meterNumber') ?? '').trim().slice(0, 40);
-    state.utilities = {
-      ...state.utilities,
-      meterNumber: meterNumber || state.utilities.meterNumber,
-      loadSheddingStage: (Number.isInteger(stageNum) && stageNum >= 0 && stageNum <= 8 ? stageNum : 2) as LoadSheddingStage,
-      fundedReserveCents: funded !== null && funded >= 0n ? funded : state.utilities.fundedReserveCents,
-      monthlyElectricityBudgetCents: budget !== null && budget >= 0n ? budget : state.utilities.monthlyElectricityBudgetCents,
-    };
-    saveState();
-    renderAll();
-  });
-}
-
-/* Limits dialog */
 
 function openLimitsDialog(): void {
-  const fields = $('#limits-fields');
-  fields.innerHTML = EXPENSE_CATEGORIES.map((category, index) => {
-    const limit = state.limits.find((item) => item.category === category);
-    return `<div class="field">
-      <label for="limit-${index}">${category}</label>
-      <input id="limit-${index}" data-limit-category="${category}" inputmode="decimal" value="${formatZarCents(limit?.limitCents ?? 0n)}" />
-    </div>`;
-  }).join('');
-  limitsDialog.showModal();
-}
-
-$<HTMLFormElement>('#limits-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const limits: BudgetLimit[] = [];
-  for (const input of root.querySelectorAll<HTMLInputElement>('[data-limit-category]')) {
-    const category = input.dataset.limitCategory as Category;
-    const parsed = tryParseZarCents(input.value);
-    if (parsed !== null && parsed >= 0n) {
-      limits.push({ category, limitCents: parsed });
-    }
-  }
-  state.limits = limits;
-  saveState();
-  limitsDialog.close();
-  renderAll();
-});
-
-/* Transaction form */
-
-$<HTMLFormElement>('#tx-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const form = event.currentTarget as HTMLFormElement;
-  const data = new FormData(form);
-  const date = String(data.get('date') ?? '');
-  const description = String(data.get('description') ?? '');
-  const amount = tryParseZarCents(String(data.get('amount') ?? ''));
-  const errors = validateTransaction({ date, description, amountCents: amount });
-  if (errors.length > 0) {
-    $('#tx-errors').textContent = errors.join(' ');
-    return;
-  }
-  const type = data.get('type') === 'income' ? 'income' : 'expense';
-  const categoryValue = data.get('category');
-  const category = CATEGORIES.includes(categoryValue as Category)
-    ? (categoryValue as Category)
-    : 'Other';
-  state.transactions = [
-    ...state.transactions,
-    createTransaction({
-      date,
-      description,
-      category,
-      type,
-      amountCents: amount!,
-      account: String(data.get('account') ?? ''),
-    }),
-  ];
-  selectedMonth = date.slice(0, 7);
-  saveState();
-  form.reset();
-  $<HTMLInputElement>('#tx-date').value = new Date().toISOString().slice(0, 10);
-  txDialog.close();
-  renderAll();
-});
-
-/* Member, contribution, payout, and prepaid top-up forms */
-
-$<HTMLFormElement>('#member-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const form = event.currentTarget as HTMLFormElement;
-  const data = new FormData(form);
-  const name = String(data.get('name') ?? '').trim();
-  if (name.length < 2) return;
-  state.stokvel = {
-    ...state.stokvel,
-    members: addStokvelMember(state.stokvel.members, { name, phone: String(data.get('phone') ?? '') }),
-  };
-  saveState();
-  form.reset();
-  memberDialog.close();
-  renderAll();
-});
-
-function openContributionDialog(): void {
-  const select = $<HTMLSelectElement>('#contrib-member');
-  select.innerHTML = state.stokvel.members
-    .slice()
-    .sort((a, b) => a.rotationOrder - b.rotationOrder)
-    .map((member) => `<option value="${escapeHtml(member.id)}">${escapeHtml(member.name)}</option>`)
-    .join('');
-  $<HTMLInputElement>('#contrib-month').value = selectedMonth;
-  $<HTMLInputElement>('#contrib-amount').value = formatZarCents(state.stokvel.monthlyTargetCents);
-  contributionDialog.showModal();
-}
-
-$<HTMLFormElement>('#contribution-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const form = event.currentTarget as HTMLFormElement;
-  const data = new FormData(form);
-  const memberId = String(data.get('memberId') ?? '');
-  const month = String(data.get('month') ?? '');
-  const amount = tryParseZarCents(String(data.get('amount') ?? ''));
-  if (!memberId || !/^\d{4}-\d{2}$/.test(month) || amount === null || amount <= 0n) return;
-  state.stokvel = {
-    ...state.stokvel,
-    contributions: upsertContribution(state.stokvel.contributions, { memberId, month, amountCents: amount }),
-  };
-  saveState();
-  contributionDialog.close();
-  renderAll();
-});
-
-function openPayoutDialog(): void {
-  const summary = summarizeStokvel(state.stokvel, selectedMonth);
-  const select = $<HTMLSelectElement>('#payout-member');
-  select.innerHTML = state.stokvel.members
-    .slice()
-    .sort((a, b) => a.rotationOrder - b.rotationOrder)
+  const container = document.getElementById('limits-fields');
+  if (!container) return;
+  const map = new Map(vault.limits.map((l) => [l.category, l.limitCents]));
+  container.innerHTML = CATEGORIES.filter((c) => c !== 'Income')
     .map(
-      (member) =>
-        `<option value="${escapeHtml(member.id)}" ${summary.nextRecipient?.id === member.id ? 'selected' : ''}>${escapeHtml(member.name)}</option>`,
+      (cat) => `
+      <div class="field">
+        <label for="lim-${escapeHtml(cat)}">${escapeHtml(cat)}</label>
+        <input id="lim-${escapeHtml(cat)}" name="${escapeHtml(cat)}" class="input num" value="${centsToDecimalString(map.get(cat) ?? 0n)}" />
+      </div>
+    `,
     )
     .join('');
-  $<HTMLInputElement>('#payout-month').value = selectedMonth;
-  $<HTMLInputElement>('#payout-amount').value = formatZarCents(summary.expectedMonthlyPotCents);
-  $<HTMLInputElement>('#payout-ref').value = `Cycle ${selectedMonth} EFT`;
-  payoutDialog.showModal();
+  openDialog('limits-dialog');
 }
 
-$<HTMLFormElement>('#payout-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const form = event.currentTarget as HTMLFormElement;
-  const data = new FormData(form);
-  const memberId = String(data.get('memberId') ?? '');
-  const month = String(data.get('month') ?? '');
-  const amount = tryParseZarCents(String(data.get('amount') ?? ''));
-  const reference = String(data.get('reference') ?? '');
-  if (!memberId || !/^\d{4}-\d{2}$/.test(month) || amount === null || amount <= 0n) return;
-  state.stokvel = {
-    ...state.stokvel,
-    payouts: recordStokvelPayout(state.stokvel.payouts ?? [], { memberId, month, amountCents: amount, reference }),
-  };
-  saveState();
-  payoutDialog.close();
-  renderAll();
-});
+function bindDynamicHandlers(): void {
+  // PIN lock overlay: trap Tab focus inside the card and never let Escape
+  // dismiss the lock. The unlock form is the only way back into the vault.
+  const lockOverlay = root.querySelector<HTMLElement>('.lock-overlay');
+  lockOverlay?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const focusables = Array.from(
+      lockOverlay.querySelectorAll<HTMLElement>('input, button, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'),
+    ).filter((el) => !el.hasAttribute('disabled'));
+    if (focusables.length === 0) return;
+    const first = focusables[0]!;
+    const last = focusables[focusables.length - 1]!;
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !lockOverlay.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !lockOverlay.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
 
-function updateTopUpPreview(): void {
-  const raw = $<HTMLInputElement>('#topup-amount').value;
-  const parsed = tryParseZarCents(raw);
-  const preview = $<HTMLParagraphElement>('#topup-preview');
-  if (parsed === null || parsed <= 0n) {
-    preview.textContent = '';
-    return;
-  }
-  const month = ($<HTMLInputElement>('#topup-date').value || new Date().toISOString().slice(0, 10)).slice(0, 7);
-  const priorKwh = state.utilities.topUps
-    .filter((item) => item.date.startsWith(month))
-    .reduce((total, item) => total + item.kwhTenths, 0n);
-  const estimate = calculatePrepaidPurchase(parsed, priorKwh, state.utilities.tariffBlocks);
-  preview.textContent = `Estimated units: ${formatKwhTenths(estimate.totalKwhTenths)} (${formatZarCents(estimate.effectiveRateCentsPerKwh)}/kWh, ending in ${estimate.endingBlockLabel}).`;
-}
+  // Strict focus trap for native dialogs: wrap Tab at the boundaries so focus
+  // never escapes to the document body between cycles (Chromium's native
+  // dialog wrap otherwise makes one stop outside the modal).
+  root.querySelectorAll<HTMLDialogElement>('dialog').forEach((dlg) => {
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !dlg.open) return;
+      const focusables = Array.from(
+        dlg.querySelectorAll<HTMLElement>('input, button, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0);
+      if (focusables.length === 0) return;
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      const active = document.activeElement;
+      if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+  });
 
-function openTopUpDialog(): void {
-  const dateInput = $<HTMLInputElement>('#topup-date');
-  if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
-  $<HTMLInputElement>('#topup-amount').value = '500.00';
-  $<HTMLInputElement>('#topup-token').value = '';
-  updateTopUpPreview();
-  topupDialog.showModal();
-}
+  // Ledger filter bindings
+  const searchEl = document.getElementById('ledger-search') as HTMLInputElement | null;
+  searchEl?.addEventListener('input', () => {
+    filter.query = searchEl.value;
+    const pos = searchEl.selectionStart ?? searchEl.value.length;
+    renderApp();
+    const nextSearch = document.getElementById('ledger-search') as HTMLInputElement | null;
+    nextSearch?.focus();
+    nextSearch?.setSelectionRange(pos, pos);
+  });
+  document.getElementById('ledger-type')?.addEventListener('change', (e) => {
+    filter.type = (e.target as HTMLSelectElement).value as LedgerFilterState['type'];
+    renderApp();
+  });
+  document.getElementById('ledger-category')?.addEventListener('change', (e) => {
+    filter.category = (e.target as HTMLSelectElement).value as LedgerFilterState['category'];
+    renderApp();
+  });
+  document.getElementById('ledger-account')?.addEventListener('change', (e) => {
+    filter.account = (e.target as HTMLSelectElement).value;
+    renderApp();
+  });
 
-$<HTMLInputElement>('#topup-amount').addEventListener('input', updateTopUpPreview);
-$<HTMLInputElement>('#topup-date').addEventListener('change', updateTopUpPreview);
+  // Inline category re-assignment
+  document.querySelectorAll<HTMLSelectElement>('[data-inline-category]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      const id = sel.dataset.inlineCategory!;
+      const nextCat = sel.value as Category;
+      vault.transactions = vault.transactions.map((t) =>
+        t.id === id ? { ...t, category: nextCat } : t,
+      );
+      saveVault();
+      showToast(`Category updated to ${nextCat}`);
+      renderApp();
+    });
+  });
 
-$<HTMLFormElement>('#topup-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const form = event.currentTarget as HTMLFormElement;
-  const data = new FormData(form);
-  const date = String(data.get('date') ?? '');
-  const amount = tryParseZarCents(String(data.get('amount') ?? ''));
-  const tokenLast4 = String(data.get('tokenLast4') ?? '');
-  const alsoLedger = data.get('alsoLedger') === 'on';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || amount === null || amount <= 0n) return;
-  const topUp = createPrepaidTopUp(state.utilities, { date, amountCents: amount, tokenLast4 });
-  state.utilities = {
-    ...state.utilities,
-    topUps: [...state.utilities.topUps, topUp],
-  };
-  if (alsoLedger) {
-    state.transactions = [
-      ...state.transactions,
-      createTransaction({
-        date,
-        description: `Prepaid electricity (${formatKwhTenths(topUp.kwhTenths)})`,
-        category: 'Utilities',
-        type: 'expense',
-        amountCents: amount,
-        account: 'Cheque account',
+  // Workspace dropdown
+  document.querySelector<HTMLSelectElement>('[data-workspace-select]')?.addEventListener('change', (e) => {
+    const nextId = (e.target as HTMLSelectElement).value;
+    switchWorkspace(nextId);
+  });
+
+  // Load-shedding stage
+  document.querySelector<HTMLSelectElement>('[data-ls-stage]')?.addEventListener('change', (e) => {
+    const stage = Number((e.target as HTMLSelectElement).value) as LoadSheddingStage;
+    vault.utilities = { ...vault.utilities, loadSheddingStage: stage };
+    saveVault();
+    renderApp();
+  });
+
+  // Forecast stress slider
+  document.querySelector<HTMLInputElement>('[data-forecast-stress]')?.addEventListener('input', (e) => {
+    expenseDeltaBps = Number((e.target as HTMLInputElement).value) || 0;
+    renderApp();
+  });
+
+  // File reader for import modal
+  document.getElementById('import-file')?.addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const ta = document.getElementById('import-payload') as HTMLTextAreaElement | null;
+      if (ta) ta.value = String(reader.result ?? '');
+    };
+    reader.readAsText(file);
+  });
+
+  // Forms
+  document.getElementById('tx-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const amountCents = tryParseZarCents(String(fd.get('amount') ?? ''));
+    const date = String(fd.get('date') ?? '');
+    const description = String(fd.get('description') ?? '');
+    const errors = validateTransaction({ date, description, amountCents });
+    if (errors.length > 0) {
+      document.getElementById('tx-errors')!.textContent = errors.join(' ');
+      return;
+    }
+    const created = createTransaction({
+      date,
+      description,
+      category: String(fd.get('category')) as Category,
+      type: String(fd.get('type')) as TransactionType,
+      amountCents: amountCents!,
+      account: String(fd.get('account') ?? 'Cheque account'),
+    });
+    vault.transactions = [created, ...vault.transactions];
+    saveVault();
+    showToast(`Saved ${created.description} (${formatZarCents(created.amountCents)})`);
+    renderApp();
+  });
+
+  document.getElementById('split-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const txId = String(fd.get('txId') ?? '');
+    const orig = vault.transactions.find((t) => t.id === txId);
+    if (!orig) return;
+    const amt1 = tryParseZarCents(String(fd.get('amt1') ?? ''));
+    const amt2 = tryParseZarCents(String(fd.get('amt2') ?? ''));
+    if (amt1 === null || amt2 === null) {
+      document.getElementById('split-errors')!.textContent = 'Enter valid ZAR amounts for both split lines.';
+      return;
+    }
+    const res = splitTransaction(orig, [
+      { category: String(fd.get('cat1')) as Category, amountCents: amt1, note: String(fd.get('note1') ?? '') },
+      { category: String(fd.get('cat2')) as Category, amountCents: amt2, note: String(fd.get('note2') ?? '') },
+    ]);
+    if (!res.ok) {
+      document.getElementById('split-errors')!.textContent = res.error;
+      return;
+    }
+    vault.transactions = vault.transactions.flatMap((t) => (t.id === txId ? res.transactions : [t]));
+    saveVault();
+    showToast('Transaction split applied with exact cent conservation.');
+    renderApp();
+  });
+
+  document.getElementById('limits-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const nextLimits: BudgetLimit[] = [];
+    for (const cat of CATEGORIES.filter((c) => c !== 'Income')) {
+      const cents = tryParseZarCents(String(fd.get(cat) ?? '0')) ?? 0n;
+      if (cents > 0n) nextLimits.push({ category: cat, limitCents: cents });
+    }
+    vault.limits = nextLimits;
+    saveVault();
+    showToast('Monthly category limits updated.');
+    renderApp();
+  });
+
+  document.getElementById('goal-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const targetCents = tryParseZarCents(String(fd.get('target') ?? ''));
+    const currentCents = tryParseZarCents(String(fd.get('current') ?? '0')) ?? 0n;
+    if (!targetCents || targetCents <= 0n) {
+      document.getElementById('goal-errors')!.textContent = 'Target must be greater than R 0.00.';
+      return;
+    }
+    const ws = activeWorkspace();
+    ws.goals.push({
+      id: `goal-${Date.now().toString(36)}`,
+      name: String(fd.get('name') ?? 'Capital Goal').trim(),
+      targetCents,
+      currentCents,
+      targetDate: String(fd.get('targetDate') ?? ''),
+      category: String(fd.get('category') ?? 'Liquidity').trim(),
+    });
+    saveMeta();
+    showToast('Capital goal created.');
+    renderApp();
+  });
+
+  document.getElementById('bill-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const amountCents = tryParseZarCents(String(fd.get('amount') ?? ''));
+    if (!amountCents || amountCents <= 0n) {
+      document.getElementById('bill-errors')!.textContent = 'Amount must be greater than R 0.00.';
+      return;
+    }
+    const ws = activeWorkspace();
+    ws.bills.push({
+      id: `bill-${Date.now().toString(36)}`,
+      name: String(fd.get('name') ?? 'Recurring Bill').trim(),
+      category: String(fd.get('category')) as Category,
+      amountCents,
+      dayOfMonth: Math.max(1, Math.min(28, Number(fd.get('dayOfMonth')) || 1)),
+      account: String(fd.get('account') ?? 'Cheque account').trim(),
+      frequency: String(fd.get('frequency') ?? 'monthly') as BillFrequency,
+      autopay: fd.get('autopay') !== null,
+      lastPaidMonth: null,
+    });
+    saveMeta();
+    showToast('Recurring obligation added.');
+    renderApp();
+  });
+
+  document.getElementById('workspace-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const id = `ws-${Date.now().toString(36)}`;
+    const nextWs: WorkspaceExtension = {
+      profile: {
+        id,
+        name: String(fd.get('name') ?? 'New Workspace').trim(),
+        kind: String(fd.get('kind') ?? 'household') as WorkspaceKind,
+        currency: 'ZAR',
+        openingBalanceCents: tryParseZarCents(String(fd.get('opening') ?? '0')) ?? 0n,
+        assetsCents: tryParseZarCents(String(fd.get('assets') ?? '0')) ?? 0n,
+        liabilitiesCents: tryParseZarCents(String(fd.get('liabilities') ?? '0')) ?? 0n,
+      },
+      goals: [],
+      bills: [],
+      onboardingDone: true,
+    };
+    meta = {
+      ...meta,
+      activeWorkspaceId: id,
+      workspaces: [...meta.workspaces, nextWs],
+    };
+    vault = createSeedLedger();
+    saveMeta();
+    saveVault();
+    showToast(`Switched to new workspace: ${nextWs.profile.name}`);
+    renderApp();
+  });
+
+  document.getElementById('import-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const format = String(fd.get('format') ?? 'csv');
+    const payload = String(fd.get('payload') ?? '').trim();
+    const errEl = document.getElementById('import-errors')!;
+    if (!payload) {
+      errEl.textContent = 'Paste a payload or choose a file first.';
+      return;
+    }
+    if (format === 'json') {
+      const res = parseVaultFromJson(payload, vault.utilities);
+      if (!res.ok) {
+        errEl.textContent = res.errors.join(' ');
+        return;
+      }
+      vault = res.state;
+      saveVault();
+      (document.getElementById('import-dialog') as HTMLDialogElement | null)?.close();
+      showToast('Vault restored from checksum-verified JSON.');
+      announce('Vault restored from checksum-verified JSON backup.');
+      renderApp();
+      return;
+    }
+    if (format === 'ofx') {
+      const res = importTransactionsFromOfx(payload);
+      if (!res.ok) {
+        errEl.textContent = res.error;
+        return;
+      }
+      const merged = mergeImportedTransactions(vault.transactions, res.transactions);
+      vault.transactions = merged.transactions;
+      saveVault();
+      (document.getElementById('import-dialog') as HTMLDialogElement | null)?.close();
+      const added = res.transactions.length - merged.duplicatesSkipped;
+      showToast(`Imported ${added} OFX transactions.${merged.duplicatesSkipped > 0 ? ` Skipped ${merged.duplicatesSkipped} duplicate IDs.` : ''}`);
+      renderApp();
+      return;
+    }
+    const res = importTransactionsFromCsv(payload);
+    if (!res.ok) {
+      errEl.textContent = res.errors.join(' ');
+      return;
+    }
+    const merged = mergeImportedTransactions(vault.transactions, res.transactions);
+    vault.transactions = merged.transactions;
+    saveVault();
+    (document.getElementById('import-dialog') as HTMLDialogElement | null)?.close();
+    const added = res.transactions.length - merged.duplicatesSkipped;
+    showToast(`Imported ${added} CSV transactions.${merged.duplicatesSkipped > 0 ? ` Skipped ${merged.duplicatesSkipped} duplicate IDs.` : ''}`);
+    renderApp();
+  });
+
+  document.getElementById('stokvel-member-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    vault.stokvel = {
+      ...vault.stokvel,
+      members: addStokvelMember(vault.stokvel.members, {
+        name: String(fd.get('name') ?? ''),
+        phone: String(fd.get('phone') ?? ''),
       }),
-    ];
-  }
-  selectedMonth = date.slice(0, 7);
-  saveState();
-  topupDialog.close();
-  renderAll();
-});
+    };
+    saveVault();
+    showToast('Stokvel member added to rotation.');
+    renderApp();
+  });
 
-/* Offline Backup & Restore */
+  document.getElementById('topup-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const amountCents = tryParseZarCents(String(fd.get('amount') ?? ''));
+    if (!amountCents || amountCents <= 0n) return;
+    const created = createPrepaidTopUp(vault.utilities, {
+      date: String(fd.get('date') ?? `${selectedMonth}-15`),
+      amountCents,
+      tokenLast4: String(fd.get('tokenLast4') ?? '0000'),
+    });
+    vault.utilities = {
+      ...vault.utilities,
+      topUps: [created, ...vault.utilities.topUps],
+    };
+    saveVault();
+    showToast('Prepaid electricity top-up recorded.');
+    renderApp();
+  });
 
-function downloadLocalFile(content: string, mimeType: string, filename: string): void {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  document.getElementById('pin-settings-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const pin = String(fd.get('pin') ?? '').trim();
+    const idleMinutes = Math.max(1, Number(fd.get('idleMinutes')) || 15);
+    if (pin.length > 0 && !/^\d{4,6}$/.test(pin)) {
+      bannerMessage = { tone: 'error', text: 'PIN must be 4 to 6 numeric digits.' };
+      renderApp();
+      return;
+    }
+    meta = {
+      ...meta,
+      pinLock: {
+        enabled: pin.length > 0 ? true : meta.pinLock.enabled,
+        pinHash: pin.length > 0 ? hashPinOffline(pin) : meta.pinLock.pinHash,
+        idleMinutes,
+      },
+    };
+    saveMeta();
+    bannerMessage = { tone: 'success', text: 'Session PIN lock policy updated.' };
+    renderApp();
+  });
+
+  document.getElementById('pin-unlock-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const pin = String(fd.get('pin') ?? '');
+    if (verifyPinOffline(pin, meta.pinLock.pinHash)) {
+      isLocked = false;
+      lastActivityAt = Date.now();
+      showToast('Treasury vault unlocked.');
+      renderApp();
+    } else {
+      document.getElementById('unlock-error')!.textContent = 'Incorrect PIN. Try again.';
+    }
+  });
 }
 
-$<HTMLInputElement>('#backup-file').addEventListener('change', (event) => {
-  const input = event.currentTarget as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    $<HTMLTextAreaElement>('#backup-text').value = typeof reader.result === 'string' ? reader.result : '';
-    $('#backup-status').textContent = `Loaded ${file.name} (${file.size} bytes) locally. Choose JSON restore or CSV import below.`;
-  };
-  reader.onerror = () => {
-    $('#backup-status').textContent = 'Could not read the selected file locally.';
-  };
-  reader.readAsText(file);
-});
+function switchWorkspace(nextId: string): void {
+  if (!meta.workspaces.some((w) => w.profile.id === nextId)) return;
+  meta = { ...meta, activeWorkspaceId: nextId };
+  vault = loadVaultForWorkspace(nextId);
+  saveMeta();
+  showToast(`Active workspace: ${activeWorkspace().profile.name}`);
+  announce(`Active workspace: ${activeWorkspace().profile.name}`);
+  renderApp();
+}
 
-/* Delegated actions */
-
+// Delegated Click Handler
 root.addEventListener('click', (event) => {
   const target = (event.target as HTMLElement).closest<HTMLElement>(
-    '[data-edit-limits],[data-add-member],[data-add-contribution],[data-record-payout],[data-move-member],[data-add-topup],[data-open-backup],[data-export-json],[data-restore-json],[data-restore-csv],[data-goto-ledger],[data-goto-stokvel],[data-month],[data-export-csv]',
+    'button, [data-nav-target], [data-theme-choice]',
   );
   if (!target) return;
 
-  if (target.dataset.editLimits !== undefined) {
-    openLimitsDialog();
+  if (target.dataset.navTarget) {
+    activeRoute = target.dataset.navTarget as RouteId;
+    renderApp();
+    announce(`${ROUTES.find((r) => r.id === activeRoute)?.label ?? activeRoute} view`);
     return;
   }
-  if (target.dataset.addMember !== undefined) {
-    memberDialog.showModal();
-    return;
-  }
-  if (target.dataset.addContribution !== undefined) {
-    openContributionDialog();
-    return;
-  }
-  if (target.dataset.recordPayout !== undefined) {
-    openPayoutDialog();
-    return;
-  }
-  if (target.dataset.moveMember) {
-    const dir = Number(target.dataset.moveDir) === -1 ? -1 : 1;
-    state.stokvel = {
-      ...state.stokvel,
-      members: moveMemberRotation(state.stokvel.members, target.dataset.moveMember, dir),
-    };
-    saveState();
-    renderAll();
-    return;
-  }
-  if (target.dataset.addTopup !== undefined) {
-    openTopUpDialog();
-    return;
-  }
-  if (target.dataset.openBackup !== undefined) {
-    $('#backup-status').textContent = '';
-    backupDialog.showModal();
-    return;
-  }
-  if (target.dataset.exportJson !== undefined) {
-    const json = serializeVaultToJson(state);
-    downloadLocalFile(json, 'application/json;charset=utf-8', `pycentric-budget-vault-${selectedMonth}.json`);
-    $('#backup-status').textContent = 'Downloaded offline JSON vault backup.';
-    return;
-  }
-  if (target.dataset.restoreJson !== undefined) {
-    const raw = $<HTMLTextAreaElement>('#backup-text').value.trim();
-    const restored = parseVaultFromJson(raw, state.utilities);
-    if (!restored.ok) {
-      $('#backup-status').textContent = restored.errors.join(' ');
-      return;
+  if (target.dataset.themeChoice) {
+    const choice = target.dataset.themeChoice;
+    if (choice && isThemeId(choice)) {
+      applyTheme(choice);
+      renderApp();
+      announce(`${THEME_LABELS[choice]} theme applied`);
     }
-    state = restored.state;
-    saveState();
-    renderAll();
-    $('#backup-status').textContent = `Restored full JSON vault (${state.transactions.length} transactions, ${state.stokvel.members.length} stokvel members).`;
     return;
   }
-  if (target.dataset.restoreCsv !== undefined) {
-    const raw = $<HTMLTextAreaElement>('#backup-text').value.trim();
-    const imported = importTransactionsFromCsv(raw);
-    if (!imported.ok) {
-      $('#backup-status').textContent = imported.errors.join(' ');
-      return;
-    }
-    state.transactions = [...state.transactions, ...imported.transactions];
-    saveState();
-    renderAll();
-    $('#backup-status').textContent = `Imported ${imported.transactions.length} CSV transactions (${imported.skipped} skipped).`;
-    return;
-  }
-  if (target.dataset.gotoLedger !== undefined) {
-    selectTab($<HTMLButtonElement>('#tab-ledger'));
-    return;
-  }
-  if (target.dataset.gotoStokvel !== undefined) {
-    selectTab($<HTMLButtonElement>('#tab-stokvel'));
+  if (target.hasAttribute('data-toggle-sidebar')) {
+    sidebarCollapsed = !sidebarCollapsed;
+    renderApp();
     return;
   }
   if (target.dataset.month) {
     selectedMonth = shiftMonth(selectedMonth, Number(target.dataset.month));
-    renderAll();
+    renderApp();
+    announce(`Showing ${monthLabel(selectedMonth)}`);
     return;
   }
-  if (target.dataset.exportCsv !== undefined) {
-    const filtered = filterTransactions(state.transactions, ledgerFilter);
-    const csv = exportTransactionsToCsv(filtered);
-    downloadLocalFile(csv, 'text/csv;charset=utf-8', `pycentric-ledger-${selectedMonth}.csv`);
+  if (target.hasAttribute('data-add-tx')) {
+    openTransactionDialog();
+    return;
+  }
+  if (target.dataset.splitTx) {
+    openSplitDialog(target.dataset.splitTx);
+    return;
+  }
+  if (target.dataset.deleteTx) {
+    const id = target.dataset.deleteTx;
+    vault.transactions = vault.transactions.filter((t) => t.id !== id);
+    saveVault();
+    showToast('Transaction removed.');
+    renderApp();
+    return;
+  }
+  if (target.hasAttribute('data-open-limits')) {
+    openLimitsDialog();
+    return;
+  }
+  if (target.hasAttribute('data-open-goal')) {
+    openDialog('goal-dialog');
+    return;
+  }
+  if (target.dataset.goalTopup) {
+    const ws = activeWorkspace();
+    const goal = ws.goals.find((g) => g.id === target.dataset.goalTopup);
+    if (goal) {
+      const idx = ws.goals.indexOf(goal);
+      ws.goals[idx] = { ...goal, currentCents: goal.currentCents + 100_000n };
+      saveMeta();
+      showToast(`Allocated R 1 000.00 to ${goal.name}`);
+      renderApp();
+    }
+    return;
+  }
+  if (target.hasAttribute('data-open-bill')) {
+    openDialog('bill-dialog');
+    return;
+  }
+  if (target.dataset.payBill) {
+    const ws = activeWorkspace();
+    const idx = ws.bills.findIndex((b) => b.id === target.dataset.payBill);
+    if (idx >= 0) {
+      const bill = ws.bills[idx]!;
+      ws.bills[idx] = { ...bill, lastPaidMonth: selectedMonth };
+      const tx = createTransaction({
+        date: `${selectedMonth}-${String(Math.min(28, bill.dayOfMonth)).padStart(2, '0')}`,
+        description: `Bill Paid: ${bill.name}`,
+        category: bill.category,
+        type: 'expense',
+        amountCents: bill.amountCents,
+        account: bill.account,
+      });
+      vault.transactions = [tx, ...vault.transactions];
+      saveMeta();
+      saveVault();
+      showToast(`Marked "${bill.name}" paid and posted to ledger.`);
+      renderApp();
+    }
+    return;
+  }
+  if (target.dataset.deleteBill) {
+    const ws = activeWorkspace();
+    const idx = ws.bills.findIndex((b) => b.id === target.dataset.deleteBill);
+    if (idx >= 0) {
+      ws.bills.splice(idx, 1);
+      saveMeta();
+      showToast('Recurring bill removed.');
+      renderApp();
+    }
+    return;
+  }
+  if (target.hasAttribute('data-open-workspace')) {
+    openDialog('workspace-dialog');
+    return;
+  }
+  if (target.dataset.switchWorkspace) {
+    switchWorkspace(target.dataset.switchWorkspace);
+    return;
+  }
+  if (target.hasAttribute('data-open-import')) {
+    openDialog('import-dialog');
+    return;
+  }
+  if (target.hasAttribute('data-export-csv')) {
+    downloadFile(
+      `pycentric-ledger-${activeWorkspace().profile.id}.csv`,
+      exportTransactionsToCsv(vault.transactions),
+      'text/csv;charset=utf-8',
+    );
+    showToast('Exported CSV ledger.');
+    return;
+  }
+  if (target.hasAttribute('data-export-ofx')) {
+    downloadFile(
+      `pycentric-statement-${activeWorkspace().profile.id}.ofx`,
+      exportTransactionsToOfx(vault.transactions, activeWorkspace().profile.name),
+      'application/x-ofx',
+    );
+    showToast('Exported OFX bank statement.');
+    return;
+  }
+  if (target.hasAttribute('data-export-json')) {
+    downloadFile(
+      `pycentric-vault-${activeWorkspace().profile.id}.json`,
+      serializeVaultToJson(vault),
+      'application/json',
+    );
+    showToast('Downloaded checksum-verified Vault JSON.');
+    return;
+  }
+  if (target.hasAttribute('data-open-stokvel-member')) {
+    openDialog('stokvel-member-dialog');
+    return;
+  }
+  if (target.dataset.stokvelMarkPaid) {
+    vault.stokvel = {
+      ...vault.stokvel,
+      contributions: upsertContribution(vault.stokvel.contributions, {
+        memberId: target.dataset.stokvelMarkPaid,
+        month: selectedMonth,
+        amountCents: vault.stokvel.monthlyTargetCents,
+      }),
+    };
+    saveVault();
+    showToast('Stokvel contribution recorded.');
+    renderApp();
+    return;
+  }
+  if (target.dataset.stokvelMoveUp) {
+    vault.stokvel = {
+      ...vault.stokvel,
+      members: moveMemberRotation(vault.stokvel.members, target.dataset.stokvelMoveUp, -1),
+    };
+    saveVault();
+    renderApp();
+    return;
+  }
+  if (target.hasAttribute('data-record-stokvel-payout')) {
+    const summary = summarizeStokvel(vault.stokvel, selectedMonth);
+    if (summary.nextRecipient) {
+      vault.stokvel = {
+        ...vault.stokvel,
+        payouts: recordStokvelPayout(vault.stokvel.payouts ?? [], {
+          month: selectedMonth,
+          memberId: summary.nextRecipient.id,
+          amountCents: summary.expectedMonthlyPotCents,
+          reference: `Cycle ${selectedMonth} EFT`,
+        }),
+      };
+      saveVault();
+      showToast(`Recorded payout to ${summary.nextRecipient.name}.`);
+      renderApp();
+    }
+    return;
+  }
+  if (target.hasAttribute('data-open-topup')) {
+    const dlg = openDialog('topup-dialog');
+    if (dlg) {
+      const dateEl = document.getElementById('tu-date') as HTMLInputElement | null;
+      if (dateEl) dateEl.value = `${selectedMonth}-15`;
+    }
+    return;
+  }
+  if (target.hasAttribute('data-open-shortcuts')) {
+    openDialog('shortcuts-dialog');
+    return;
+  }
+  if (target.hasAttribute('data-open-onboarding')) {
+    openDialog('onboarding-dialog');
+    return;
+  }
+  if (target.hasAttribute('data-complete-onboarding')) {
+    const dlg = document.getElementById('onboarding-dialog') as HTMLDialogElement | null;
+    dlg?.close();
+    showToast('Treasury workspace ready.');
+    return;
+  }
+  if (target.hasAttribute('data-lock-now')) {
+    if (meta.pinLock.enabled && meta.pinLock.pinHash) {
+      isLocked = true;
+      renderApp();
+    }
+    return;
+  }
+  if (target.hasAttribute('data-disable-pin')) {
+    meta = { ...meta, pinLock: { ...meta.pinLock, enabled: false, pinHash: null } };
+    isLocked = false;
+    saveMeta();
+    showToast('PIN lock disabled.');
+    renderApp();
+    return;
+  }
+  if (target.hasAttribute('data-reset-demo')) {
+    vault = createSeedLedger();
+    saveVault();
+    showToast('Demo ledger reset for current workspace.');
+    renderApp();
+    return;
+  }
+  if (target.hasAttribute('data-dismiss-banner')) {
+    bannerMessage = null;
+    renderApp();
+    return;
+  }
+  if (target.hasAttribute('data-close-dialog')) {
+    target.closest('dialog')?.close();
   }
 });
 
-/* Render all */
+// Global Keyboard Shortcuts
+window.addEventListener('keydown', (e) => {
+  if (isLocked) return;
+  const tag = (e.target as HTMLElement | null)?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-function renderAll(): void {
-  renderOverview();
-  renderLedger();
-  renderStokvel();
-  renderUtilities();
+  if (e.key === 'n' || e.key === 'N') {
+    e.preventDefault();
+    openTransactionDialog();
+  } else if (e.key === '/') {
+    e.preventDefault();
+    activeRoute = 'ledger';
+    renderApp();
+    document.getElementById('ledger-search')?.focus();
+  } else if (e.key === '?') {
+    e.preventDefault();
+    openDialog('shortcuts-dialog');
+  } else if ((e.key === 'l' || e.key === 'L') && meta.pinLock.enabled) {
+    e.preventDefault();
+    isLocked = true;
+    renderApp();
+  } else if (e.key >= '1' && e.key <= '7') {
+    const idx = Number(e.key) - 1;
+    if (ROUTES[idx]) {
+      activeRoute = ROUTES[idx]!.id;
+      renderApp();
+      announce(`${ROUTES[idx]!.label} view`);
+    }
+  }
+});
+
+// Idle auto-lock: honour the configured PIN policy timeout entirely offline.
+function noteActivity(): void {
+  lastActivityAt = Date.now();
 }
+window.addEventListener('pointerdown', noteActivity, { passive: true });
+window.addEventListener('touchstart', noteActivity, { passive: true });
+window.addEventListener('keydown', noteActivity);
+window.setInterval(() => {
+  if (isLocked || !meta.pinLock.enabled || !meta.pinLock.pinHash) return;
+  if (Date.now() - lastActivityAt >= meta.pinLock.idleMinutes * 60_000) {
+    isLocked = true;
+    renderApp();
+    announce('Treasury vault auto-locked after idle timeout.');
+  }
+}, 15_000);
 
-renderAll();
+renderApp();
 initSplashDismissal();

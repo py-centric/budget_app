@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:budget_app/shared/widgets/confirm_action_dialog.dart';
 
 class DeleteConfirmationDialog extends StatelessWidget {

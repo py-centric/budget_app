@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:budget_app/core/utils/money_units.dart';
 import 'base_dao.dart';
 
 class BudgetDao extends BaseDao {
@@ -240,6 +241,8 @@ class BudgetDao extends BaseDao {
     final expenseTotal =
         (expenseResult.first['total'] as num?)?.toDouble() ?? 0.0;
 
-    return expenseTotal - incomeTotal;
+    // Cent-quantize the SQL SUM result so REAL aggregation cannot drift
+    // below whole-cent precision ([INV-ZAR-CENTS] legacy bridge).
+    return MoneyUnits.quantizeMajorUnits(expenseTotal - incomeTotal);
   }
 }

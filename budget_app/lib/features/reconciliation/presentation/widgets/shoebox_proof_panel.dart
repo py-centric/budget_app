@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
 import 'package:budget_app/core/theme/app_theme.dart';
 import 'package:budget_app/core/theme/domain_colors.dart';
@@ -72,9 +72,7 @@ class _ShoeboxProofPanelState extends State<ShoeboxProofPanel> {
     _amountCtrl.text = MoneyUnits.formatCentsPlain(
       widget.receipt.item.amountCents,
     );
-    _taxCtrl.text = MoneyUnits.formatCentsPlain(
-      widget.receipt.item.taxCents,
-    );
+    _taxCtrl.text = MoneyUnits.formatCentsPlain(widget.receipt.item.taxCents);
   }
 
   @override
@@ -158,19 +156,19 @@ class _ShoeboxProofPanelState extends State<ShoeboxProofPanel> {
                     Chip(
                       backgroundColor:
                           flag == ReceiptAuditFlag.crossSourceDuplicate ||
-                                  flag == ReceiptAuditFlag.verifiedDuplicate
-                              ? cs.errorContainer
-                              : domainColors.warningContainer(
-                                  Theme.of(context).brightness,
-                                ),
+                              flag == ReceiptAuditFlag.verifiedDuplicate
+                          ? cs.errorContainer
+                          : domainColors.warningContainer(
+                              Theme.of(context).brightness,
+                            ),
                       label: Text(
                         _flagLabel(flag),
                         style: TextStyle(
                           color:
                               flag == ReceiptAuditFlag.crossSourceDuplicate ||
-                                      flag == ReceiptAuditFlag.verifiedDuplicate
-                                  ? cs.onErrorContainer
-                                  : cs.onSurface,
+                                  flag == ReceiptAuditFlag.verifiedDuplicate
+                              ? cs.onErrorContainer
+                              : cs.onSurface,
                         ),
                       ),
                     ),
@@ -285,9 +283,7 @@ class _ShoeboxProofPanelState extends State<ShoeboxProofPanel> {
                 ],
                 OutlinedButton.icon(
                   onPressed: widget.onToggleExclude,
-                  icon: Icon(
-                    widget.isExcluded ? Icons.restore : Icons.block,
-                  ),
+                  icon: Icon(widget.isExcluded ? Icons.restore : Icons.block),
                   label: Text(
                     widget.isExcluded
                         ? 'Include in Ledger'

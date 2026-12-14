@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 Expressive motion & spring physics tokens.
 ///

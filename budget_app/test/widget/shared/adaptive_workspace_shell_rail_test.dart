@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -86,54 +86,46 @@ void main() {
     );
   }
 
-  testWidgets(
-    'docked sidebar collapse and expand cycle never overflows '
-    '(mid-animation frames included)',
-    (tester) async {
-      AdaptiveWorkspaceShell.isSidebarCollapsed.value = false;
-      addTearDown(() => AdaptiveWorkspaceShell.isSidebarCollapsed.value = false);
+  testWidgets('docked sidebar collapse and expand cycle never overflows '
+      '(mid-animation frames included)', (tester) async {
+    AdaptiveWorkspaceShell.isSidebarCollapsed.value = false;
+    addTearDown(() => AdaptiveWorkspaceShell.isSidebarCollapsed.value = false);
 
-      await pumpDockedShell(tester);
-      await tester.pumpAndSettle();
+    await pumpDockedShell(tester);
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const ValueKey('docked_collapsible_sidebar')),
-        findsOneWidget,
-      );
+    expect(
+      find.byKey(const ValueKey('docked_collapsible_sidebar')),
+      findsOneWidget,
+    );
 
-      // Collapse: sample multiple mid-animation frames for overflow errors.
-      await tester.tap(
-        find.byKey(const ValueKey('appbar_sidebar_toggle')),
-        warnIfMissed: false,
-      );
-      await tester.pump(const Duration(milliseconds: 40));
-      expect(tester.takeException(), isNull);
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(tester.takeException(), isNull);
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(tester.takeException(), isNull);
+    // Collapse: sample multiple mid-animation frames for overflow errors.
+    await tester.tap(
+      find.byKey(const ValueKey('appbar_sidebar_toggle')),
+      warnIfMissed: false,
+    );
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.takeException(), isNull);
 
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(
-        find.byKey(const ValueKey('sidebar_expand_button')),
-        findsOneWidget,
-      );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('sidebar_expand_button')), findsOneWidget);
 
-      // Expand back: sample mid-animation frames again.
-      await tester.tap(
-        find.byKey(const ValueKey('sidebar_expand_button')),
-      );
-      await tester.pump(const Duration(milliseconds: 40));
-      expect(tester.takeException(), isNull);
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(tester.takeException(), isNull);
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(tester.takeException(), isNull);
+    // Expand back: sample mid-animation frames again.
+    await tester.tap(find.byKey(const ValueKey('sidebar_expand_button')));
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.takeException(), isNull);
 
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.text('Budget App'), findsOneWidget);
-    },
-  );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Budget App'), findsOneWidget);
+  });
 }

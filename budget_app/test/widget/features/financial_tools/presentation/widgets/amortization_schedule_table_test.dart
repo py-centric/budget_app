@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:budget_app/features/financial_tools/presentation/widgets/amortization_schedule_table.dart';
 import 'package:budget_app/features/financial_tools/domain/entities/amortization_point.dart';

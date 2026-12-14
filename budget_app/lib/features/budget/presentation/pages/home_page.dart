@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
 import 'package:budget_app/core/theme/domain_colors.dart';
@@ -276,15 +276,23 @@ class _HomePageState extends State<HomePage> {
                                   context: context,
                                   builder: (context) => DeleteConfirmationDialog(
                                     title: 'Delete Income',
-                                    content: 'Are you sure you want to delete this income entry?',
-                                    onConfirm: () => context.read<BudgetBloc>().add(
-                                      DeleteEntryEvent(entry.id, EntryType.income),
-                                    ),
+                                    content:
+                                        'Are you sure you want to delete this income entry?',
+                                    onConfirm: () =>
+                                        context.read<BudgetBloc>().add(
+                                          DeleteEntryEvent(
+                                            entry.id,
+                                            EntryType.income,
+                                          ),
+                                        ),
                                   ),
                                 ),
-                                onConfirmIncome: (entry) => context.read<BudgetBloc>().add(
-                                  ConfirmPotentialTransactionEvent(incomeId: entry.id),
-                                ),
+                                onConfirmIncome: (entry) =>
+                                    context.read<BudgetBloc>().add(
+                                      ConfirmPotentialTransactionEvent(
+                                        incomeId: entry.id,
+                                      ),
+                                    ),
                                 onEditExpense: (entry) => showDialog(
                                   context: context,
                                   builder: (context) => TransactionEditDialog(
@@ -296,39 +304,63 @@ class _HomePageState extends State<HomePage> {
                                   context: context,
                                   builder: (context) => DeleteConfirmationDialog(
                                     title: 'Delete Expense',
-                                    content: 'Are you sure you want to delete this expense entry?',
-                                    onConfirm: () => context.read<BudgetBloc>().add(
-                                      DeleteEntryEvent(entry.id, EntryType.expense),
-                                    ),
+                                    content:
+                                        'Are you sure you want to delete this expense entry?',
+                                    onConfirm: () =>
+                                        context.read<BudgetBloc>().add(
+                                          DeleteEntryEvent(
+                                            entry.id,
+                                            EntryType.expense,
+                                          ),
+                                        ),
                                   ),
                                 ),
-                                onConfirmExpense: (entry) => context.read<BudgetBloc>().add(
-                                  ConfirmPotentialTransactionEvent(expenseId: entry.id),
-                                ),
-                                incomeListBuilder: (
-                                  entries, onEdit, onDelete, onConfirm, sortField, sortOrder, groupMode,
-                                ) => IncomeList(
-                                  entries: entries,
-                                  onEdit: onEdit,
-                                  onDelete: onDelete,
-                                  onConfirm: onConfirm,
-                                  sortField: sortField,
-                                  sortOrder: sortOrder,
-                                  groupMode: groupMode,
-                                  disposableBudgetIds: _resolveDisposableIds(context),
-                                ),
-                                expenseListBuilder: (
-                                  entries, onEdit, onDelete, onConfirm, sortField, sortOrder, groupMode,
-                                ) => ExpenseList(
-                                  entries: entries,
-                                  onEdit: onEdit,
-                                  onDelete: onDelete,
-                                  onConfirm: onConfirm,
-                                  sortField: sortField,
-                                  sortOrder: sortOrder,
-                                  groupMode: groupMode,
-                                  disposableBudgetIds: _resolveDisposableIds(context),
-                                ),
+                                onConfirmExpense: (entry) =>
+                                    context.read<BudgetBloc>().add(
+                                      ConfirmPotentialTransactionEvent(
+                                        expenseId: entry.id,
+                                      ),
+                                    ),
+                                incomeListBuilder:
+                                    (
+                                      entries,
+                                      onEdit,
+                                      onDelete,
+                                      onConfirm,
+                                      sortField,
+                                      sortOrder,
+                                      groupMode,
+                                    ) => IncomeList(
+                                      entries: entries,
+                                      onEdit: onEdit,
+                                      onDelete: onDelete,
+                                      onConfirm: onConfirm,
+                                      sortField: sortField,
+                                      sortOrder: sortOrder,
+                                      groupMode: groupMode,
+                                      disposableBudgetIds:
+                                          _resolveDisposableIds(context),
+                                    ),
+                                expenseListBuilder:
+                                    (
+                                      entries,
+                                      onEdit,
+                                      onDelete,
+                                      onConfirm,
+                                      sortField,
+                                      sortOrder,
+                                      groupMode,
+                                    ) => ExpenseList(
+                                      entries: entries,
+                                      onEdit: onEdit,
+                                      onDelete: onDelete,
+                                      onConfirm: onConfirm,
+                                      sortField: sortField,
+                                      sortOrder: sortOrder,
+                                      groupMode: groupMode,
+                                      disposableBudgetIds:
+                                          _resolveDisposableIds(context),
+                                    ),
                               );
                             },
                           ),
@@ -358,9 +390,9 @@ class _HomePageState extends State<HomePage> {
   void _openTransactionDialog(BuildContext context, {required bool isIncome}) {
     final budgetId = context.read<NavigationBloc>().state.activeBudget?.id;
     if (budgetId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No active budget')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('No active budget')));
       return;
     }
     setState(() => _showIncomeForm = isIncome);

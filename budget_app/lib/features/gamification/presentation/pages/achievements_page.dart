@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/achievement.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 
@@ -46,10 +46,7 @@ class AchievementsPage extends StatelessWidget {
     ),
   ];
 
-  const AchievementsPage({
-    super.key,
-    this.achievements = defaultAchievements,
-  });
+  const AchievementsPage({super.key, this.achievements = defaultAchievements});
 
   @override
   Widget build(BuildContext context) {

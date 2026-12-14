@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
 import 'package:budget_app/core/theme/app_theme.dart';
@@ -198,10 +198,7 @@ class _BalanceDisplay extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          CurrencyFormatter.format(
-            actualBalance,
-            currencyCode: currencyCode,
-          ),
+          CurrencyFormatter.format(actualBalance, currencyCode: currencyCode),
           style: theme.textTheme.displaySmall?.copyWith(
             color: balanceColor,
             fontWeight: FontWeight.w700,

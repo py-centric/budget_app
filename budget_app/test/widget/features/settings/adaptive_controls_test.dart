@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:budget_app/features/app_lock/presentation/bloc/app_lock_bloc.dart';
 import 'package:budget_app/features/app_lock/presentation/bloc/app_lock_state.dart';
 import 'package:budget_app/features/settings/presentation/widgets/settings_sections.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -38,8 +38,9 @@ void main() {
   }
 
   group('settings switch call site - Android branch (zero-regression)', () {
-    testWidgets('renders the Material switch with no Cupertino chrome',
-        (tester) async {
+    testWidgets('renders the Material switch with no Cupertino chrome', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
@@ -63,78 +64,86 @@ void main() {
   });
 
   group('settings switch call site - iOS branch', () {
-    testWidgets('renders with Cupertino styling (golden diverges from Android)',
-        (tester) async {
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.android,
-        child: switchSurface(),
-      );
-      await expectLater(
-        find.byType(AppLockSettingsSection),
-        matchesGoldenFile('../../../goldens/settings_switch_android_light.png'),
-      );
+    testWidgets(
+      'renders with Cupertino styling (golden diverges from Android)',
+      (tester) async {
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.android,
+          child: switchSurface(),
+        );
+        await expectLater(
+          find.byType(AppLockSettingsSection),
+          matchesGoldenFile(
+            '../../../goldens/settings_switch_android_light.png',
+          ),
+        );
 
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.iOS,
-        child: switchSurface(),
-      );
-      await expectLater(
-        find.byType(AppLockSettingsSection),
-        matchesGoldenFile('../../../goldens/settings_switch_ios_light.png'),
-      );
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.iOS,
+          child: switchSurface(),
+        );
+        await expectLater(
+          find.byType(AppLockSettingsSection),
+          matchesGoldenFile('../../../goldens/settings_switch_ios_light.png'),
+        );
 
-      // Switch.adaptive adapts the switch config per platform (Cupertino
-      // track/thumb rendering on Apple platforms in this SDK), so the iOS
-      // rendering must diverge from the Android rendering at the pixel level.
-      final List<int> androidBytes = File(
-        'test/goldens/settings_switch_android_light.png',
-      ).readAsBytesSync();
-      final List<int> iosBytes = File(
-        'test/goldens/settings_switch_ios_light.png',
-      ).readAsBytesSync();
-      expect(
-        iosBytes,
-        isNot(equals(androidBytes)),
-        reason: 'the Cupertino branch must render differently from Android',
-      );
-      expect(tester.takeException(), isNull);
-    });
+        // Switch.adaptive adapts the switch config per platform (Cupertino
+        // track/thumb rendering on Apple platforms in this SDK), so the iOS
+        // rendering must diverge from the Android rendering at the pixel level.
+        final List<int> androidBytes = File(
+          'test/goldens/settings_switch_android_light.png',
+        ).readAsBytesSync();
+        final List<int> iosBytes = File(
+          'test/goldens/settings_switch_ios_light.png',
+        ).readAsBytesSync();
+        expect(
+          iosBytes,
+          isNot(equals(androidBytes)),
+          reason: 'the Cupertino branch must render differently from Android',
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('settings switch call site - macOS representative', () {
-    testWidgets('macOS renders with Cupertino styling (golden diverges from Android)',
-        (tester) async {
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.android,
-        child: switchSurface(),
-      );
-      await expectLater(
-        find.byType(AppLockSettingsSection),
-        matchesGoldenFile('../../../goldens/settings_switch_android_light.png'),
-      );
+    testWidgets(
+      'macOS renders with Cupertino styling (golden diverges from Android)',
+      (tester) async {
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.android,
+          child: switchSurface(),
+        );
+        await expectLater(
+          find.byType(AppLockSettingsSection),
+          matchesGoldenFile(
+            '../../../goldens/settings_switch_android_light.png',
+          ),
+        );
 
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.macOS,
-        child: switchSurface(),
-      );
-      await expectLater(
-        find.byType(AppLockSettingsSection),
-        matchesGoldenFile('../../../goldens/settings_switch_macos_light.png'),
-      );
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.macOS,
+          child: switchSurface(),
+        );
+        await expectLater(
+          find.byType(AppLockSettingsSection),
+          matchesGoldenFile('../../../goldens/settings_switch_macos_light.png'),
+        );
 
-      final List<int> androidBytes = File(
-        'test/goldens/settings_switch_android_light.png',
-      ).readAsBytesSync();
-      final List<int> macOSBytes = File(
-        'test/goldens/settings_switch_macos_light.png',
-      ).readAsBytesSync();
-      expect(macOSBytes, isNot(equals(androidBytes)));
-      expect(tester.takeException(), isNull);
-    });
+        final List<int> androidBytes = File(
+          'test/goldens/settings_switch_android_light.png',
+        ).readAsBytesSync();
+        final List<int> macOSBytes = File(
+          'test/goldens/settings_switch_macos_light.png',
+        ).readAsBytesSync();
+        expect(macOSBytes, isNot(equals(androidBytes)));
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('loading states (adaptive constructor contract)', () {

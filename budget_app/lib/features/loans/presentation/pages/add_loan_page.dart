@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/widgets/adaptive_segmented_control.dart';
 import 'package:budget_app/features/loans/domain/entities/loan.dart';

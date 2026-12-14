@@ -174,10 +174,7 @@ void main() {
       expect(pack.csvContent, contains('SHOEBOX'));
       expect(pack.csvContent, contains('625.50'));
       expect(pack.pdfBytes.length, greaterThan(200));
-      expect(
-        String.fromCharCodes(pack.pdfBytes.take(4)),
-        equals('%PDF'),
-      );
+      expect(String.fromCharCodes(pack.pdfBytes.take(4)), equals('%PDF'));
       expect(cubit.state.lastExport, equals(pack));
       expect(cubit.state.exporting, isFalse);
     });

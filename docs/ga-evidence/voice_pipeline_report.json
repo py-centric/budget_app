@@ -1,0 +1,2223 @@
+{
+  "status": "PASS",
+  "passed_all_gates": true,
+  "scaffold": null,
+  "lint": {
+    "valid": true,
+    "issues": [],
+    "em_dash_violation_lines": [],
+    "total_turns": 3,
+    "speakers": [
+      "SPEAKER"
+    ],
+    "total_spoken_words": 66,
+    "clean_verbatim_reference": "Welcome to PyCentric Treasury, a Fortune-500 offline private banking and multi-workspace ZAR budget ledger. Switch seamlessly between Obsidian Dark and Daylight Ivory themes while tracking net worth, monthly burn, and capital goals in exact integer cents. Audit transactions, split entries, export CSV and OFX statements, manage recurring bills on the calendar, stress-test six-month cashflow forecasts, govern stokvel payouts, and secure sessions with an offline PIN lock.",
+    "statutory_keywords_check": {
+      "treasury": true,
+      "offline": true
+    },
+    "missing_statutory_keywords": [],
+    "wrylies_count": 0,
+    "wrylies_detected": [],
+    "unmapped_wrylies": [],
+    "south_african_lexicon_hits": [
+      "pycentric",
+      "zar"
+    ],
+    "oov_words_using_g2p_scanner": {
+      "bills": "bˈɪlz",
+      "budget": "bˈʌʤɪt",
+      "burn": "bˈɜːn",
+      "calendar": "kˈæləndɚ",
+      "capital": "kˈæpɪɾəl",
+      "cents": "sˈɛnts",
+      "csv": "sˌiːˌɛsvˈiː",
+      "dark": "dˈɑːɹk",
+      "daylight": "dˈeɪlaɪt",
+      "entries": "ˈɛntɹiz",
+      "exact": "ɛɡzˈækt",
+      "export": "ˈɛkspɔːɹt",
+      "forecasts": "fˈɔːɹkæsts",
+      "fortune": "fˈɔːɹʧʊn",
+      "goals": "ɡˈoʊlz",
+      "govern": "ɡˈʌvɚn",
+      "integer": "ˈɪntɪʤɚ",
+      "ivory": "ˈaɪvɚɹi",
+      "ledger": "lˈɛʤɚ",
+      "lock": "lˈɑːk",
+      "manage": "mˈænɪʤ",
+      "multi": "mˈʌltaɪ",
+      "obsidian": "əbsˈɪdiən",
+      "ofx": "ˈɑːfks",
+      "payouts": "pˈeɪaʊts",
+      "pin": "pˈɪn",
+      "private": "pɹˈaɪvət",
+      "recurring": "ɹᵻkˈɜːɹɪŋ",
+      "seamlessly": "sˈiːmləsli",
+      "split": "splˈɪt",
+      "stokvel": "stˈɑːkvəl",
+      "stress": "stɹˈɛs",
+      "switch": "swˈɪʧ",
+      "tracking": "tɹˈækɪŋ",
+      "treasury": "tɹˈɛʒɚɹi",
+      "worth": "wˈɜːθ"
+    },
+    "suggested_custom_dictionary_stubs": {
+      "bills": "bˈɪlz",
+      "budget": "bˈʌʤɪt",
+      "burn": "bˈɜːn",
+      "calendar": "kˈæləndɚ",
+      "capital": "kˈæpɪɾəl",
+      "cents": "sˈɛnts",
+      "csv": "sˌiːˌɛsvˈiː",
+      "dark": "dˈɑːɹk",
+      "daylight": "dˈeɪlaɪt",
+      "entries": "ˈɛntɹiz",
+      "exact": "ɛɡzˈækt",
+      "export": "ˈɛkspɔːɹt",
+      "forecasts": "fˈɔːɹkæsts",
+      "fortune": "fˈɔːɹʧʊn",
+      "goals": "ɡˈoʊlz",
+      "govern": "ɡˈʌvɚn",
+      "integer": "ˈɪntɪʤɚ",
+      "ivory": "ˈaɪvɚɹi",
+      "ledger": "lˈɛʤɚ",
+      "lock": "lˈɑːk",
+      "manage": "mˈænɪʤ",
+      "multi": "mˈʌltaɪ",
+      "obsidian": "əbsˈɪdiən",
+      "ofx": "ˈɑːfks",
+      "payouts": "pˈeɪaʊts",
+      "pin": "pˈɪn",
+      "private": "pɹˈaɪvət",
+      "recurring": "ɹᵻkˈɜːɹɪŋ",
+      "seamlessly": "sˈiːmləsli",
+      "split": "splˈɪt",
+      "stokvel": "stˈɑːkvəl",
+      "stress": "stɹˈɛs",
+      "switch": "swˈɪʧ",
+      "tracking": "tɹˈækɪŋ",
+      "treasury": "tɹˈɛʒɚɹi",
+      "worth": "wˈɜːθ"
+    },
+    "turns_breakdown": [
+      {
+        "turn_index": 0,
+        "speaker": "SPEAKER",
+        "emotion": "neutral",
+        "cadence": "natural",
+        "speaking_rate": 1.0,
+        "pitch_semitones": 0.0,
+        "breath_cues": [],
+        "pause_cues_ms": [],
+        "tool_cues": [],
+        "clean_text": "Welcome to PyCentric Treasury, a Fortune-500 offline private banking and multi-workspace ZAR budget ledger."
+      },
+      {
+        "turn_index": 1,
+        "speaker": "SPEAKER",
+        "emotion": "neutral",
+        "cadence": "natural",
+        "speaking_rate": 1.0,
+        "pitch_semitones": 0.0,
+        "breath_cues": [],
+        "pause_cues_ms": [],
+        "tool_cues": [],
+        "clean_text": "Switch seamlessly between Obsidian Dark and Daylight Ivory themes while tracking net worth, monthly burn, and capital goals in exact integer cents."
+      },
+      {
+        "turn_index": 2,
+        "speaker": "SPEAKER",
+        "emotion": "neutral",
+        "cadence": "natural",
+        "speaking_rate": 1.0,
+        "pitch_semitones": 0.0,
+        "breath_cues": [
+          "auto:inhale"
+        ],
+        "pause_cues_ms": [],
+        "tool_cues": [],
+        "clean_text": "Audit transactions, split entries, export CSV and OFX statements, manage recurring bills on the calendar, stress-test six-month cashflow forecasts, govern stokvel payouts, and secure sessions with an offline PIN lock."
+      }
+    ]
+  },
+  "lexicon": {
+    "input_text": "Welcome to PyCentric Treasury, a Fortune-500 offline private banking and multi-workspace ZAR budget ledger. Switch seamlessly between Obsidian Dark and Daylight Ivory themes while tracking net worth, monthly burn, and capital goals in exact integer cents. Audit transactions, split entries, export CSV and OFX statements, manage recurring bills on the calendar, stress-test six-month cashflow forecasts, govern stokvel payouts, and secure sessions with an offline PIN lock.",
+    "custom_dictionary_entries_applied": {},
+    "saved_dictionary_path": null,
+    "full_phonemized_ipa": "wˈɛlkʌm tuː paɪˈsɛntɹɪk tɹˈɛʒɚɹi, ɐ fˈɔːɹʧʊn fˈaɪvhˈʌndɹɪd ˈɔflaɪn pɹˈaɪvət bˈæŋkɪŋ ænd mˈʌltaɪwˈɜːkspeɪs ˈzɑːɹ bˈʌʤɪt lˈɛʤɚ. swˈɪʧ sˈiːmləsli bᵻtwˌiːn əbsˈɪdiən dˈɑːɹk ænd dˈeɪlaɪt ˈaɪvɚɹi θˈiːmz wˌaɪl tɹˈækɪŋ nˈɛt wˈɜːθ, mˈʌnθli bˈɜːn, ænd kˈæpɪɾəl ɡˈoʊlz ɪn ɛɡzˈækt ˈɪntɪʤɚ sˈɛnts. ˈɔːdɪt tɹænsˈækʃənz, splˈɪt ˈɛntɹiz, ˈɛkspɔːɹt sˌiːˌɛsvˈiː ænd ˌoʊˌɛfˈɛks stˈeɪtmənts, mˈænɪʤ ɹᵻkˈɜːɹɪŋ bˈɪlz ɔnðə kˈæləndɚ, stɹˈɛstˈɛst sˈɪksmˈʌnθ kˈæʃfloʊ fˈɔːɹkæsts, ɡˈʌvɚn stˈɑːkvəl pˈeɪaʊts, ænd sᵻkjˈʊɹ sˈɛʃənz wɪð ɐn ˈɔflaɪn pˌiːˌaɪˈɛn lˈɑːk.",
+    "kokoro_token_ids": [
+      0,
+      65,
+      156,
+      86,
+      54,
+      53,
+      138,
+      55,
+      16,
+      62,
+      63,
+      158,
+      16,
+      58,
+      43,
+      102,
+      61,
+      156,
+      86,
+      56,
+      62,
+      123,
+      102,
+      53,
+      16,
+      62,
+      123,
+      156,
+      86,
+      147,
+      85,
+      123,
+      51,
+      3,
+      16,
+      70,
+      16,
+      48,
+      156,
+      76,
+      158,
+      123,
+      133,
+      135,
+      56,
+      16,
+      48,
+      156,
+      43,
+      102,
+      64,
+      50,
+      156,
+      138,
+      56,
+      46,
+      123,
+      102,
+      46,
+      16,
+      156,
+      76,
+      48,
+      54,
+      43,
+      102,
+      56,
+      16,
+      58,
+      123,
+      156,
+      43,
+      102,
+      64,
+      83,
+      62,
+      16,
+      44,
+      156,
+      72,
+      112,
+      53,
+      102,
+      112,
+      16,
+      72,
+      56,
+      46,
+      16,
+      55,
+      156,
+      138,
+      54,
+      62,
+      43,
+      102,
+      65,
+      156,
+      87,
+      158,
+      53,
+      61,
+      58,
+      47,
+      102,
+      61,
+      16,
+      68,
+      156,
+      69,
+      158,
+      123,
+      16,
+      44,
+      156,
+      138,
+      82,
+      102,
+      62,
+      16,
+      54,
+      156,
+      86,
+      82,
+      85,
+      4,
+      16,
+      61,
+      65,
+      156,
+      102,
+      133,
+      16,
+      61,
+      156,
+      51,
+      158,
+      55,
+      54,
+      83,
+      61,
+      54,
+      51,
+      16,
+      44,
+      177,
+      62,
+      65,
+      157,
+      51,
+      158,
+      56,
+      16,
+      83,
+      44,
+      61,
+      156,
+      102,
+      46,
+      51,
+      83,
+      56,
+      16,
+      46,
+      156,
+      69,
+      158,
+      123,
+      53,
+      16,
+      72,
+      56,
+      46,
+      16,
+      46,
+      156,
+      47,
+      102,
+      54,
+      43,
+      102,
+      62,
+      16,
+      156,
+      43,
+      102,
+      64,
+      85,
+      123,
+      51,
+      16,
+      119,
+      156,
+      51,
+      158,
+      55,
+      68,
+      16,
+      65,
+      157,
+      43,
+      102,
+      54,
+      16,
+      62,
+      123,
+      156,
+      72,
+      53,
+      102,
+      112,
+      16,
+      56,
+      156,
+      86,
+      62,
+      16,
+      65,
+      156,
+      87,
+      158,
+      119,
+      3,
+      16,
+      55,
+      156,
+      138,
+      56,
+      119,
+      54,
+      51,
+      16,
+      44,
+      156,
+      87,
+      158,
+      56,
+      3,
+      16,
+      72,
+      56,
+      46,
+      16,
+      53,
+      156,
+      72,
+      58,
+      102,
+      125,
+      83,
+      54,
+      16,
+      92,
+      156,
+      57,
+      135,
+      54,
+      68,
+      16,
+      102,
+      56,
+      16,
+      86,
+      92,
+      68,
+      156,
+      72,
+      53,
+      62,
+      16,
+      156,
+      102,
+      56,
+      62,
+      102,
+      82,
+      85,
+      16,
+      61,
+      156,
+      86,
+      56,
+      62,
+      61,
+      4,
+      16,
+      156,
+      76,
+      158,
+      46,
+      102,
+      62,
+      16,
+      62,
+      123,
+      72,
+      56,
+      61,
+      156,
+      72,
+      53,
+      131,
+      83,
+      56,
+      68,
+      3,
+      16,
+      61,
+      58,
+      54,
+      156,
+      102,
+      62,
+      16,
+      156,
+      86,
+      56,
+      62,
+      123,
+      51,
+      68,
+      3,
+      16,
+      156,
+      86,
+      53,
+      61,
+      58,
+      76,
+      158,
+      123,
+      62,
+      16,
+      61,
+      157,
+      51,
+      158,
+      157,
+      86,
+      61,
+      64,
+      156,
+      51,
+      158,
+      16,
+      72,
+      56,
+      46,
+      16,
+      157,
+      57,
+      135,
+      157,
+      86,
+      48,
+      156,
+      86,
+      53,
+      61,
+      16,
+      61,
+      62,
+      156,
+      47,
+      102,
+      62,
+      55,
+      83,
+      56,
+      62,
+      61,
+      3,
+      16,
+      55,
+      156,
+      72,
+      56,
+      102,
+      82,
+      16,
+      123,
+      177,
+      53,
+      156,
+      87,
+      158,
+      123,
+      102,
+      112,
+      16,
+      44,
+      156,
+      102,
+      54,
+      68,
+      16,
+      76,
+      56,
+      81,
+      83,
+      16,
+      53,
+      156,
+      72,
+      54,
+      83,
+      56,
+      46,
+      85,
+      3,
+      16,
+      61,
+      62,
+      123,
+      156,
+      86,
+      61,
+      62,
+      156,
+      86,
+      61,
+      62,
+      16,
+      61,
+      156,
+      102,
+      53,
+      61,
+      55,
+      156,
+      138,
+      56,
+      119,
+      16,
+      53,
+      156,
+      72,
+      131,
+      48,
+      54,
+      57,
+      135,
+      16,
+      48,
+      156,
+      76,
+      158,
+      123,
+      53,
+      72,
+      61,
+      62,
+      61,
+      3,
+      16,
+      92,
+      156,
+      138,
+      64,
+      85,
+      56,
+      16,
+      61,
+      62,
+      156,
+      69,
+      158,
+      53,
+      64,
+      83,
+      54,
+      16,
+      58,
+      156,
+      47,
+      102,
+      43,
+      135,
+      62,
+      61,
+      3,
+      16,
+      72,
+      56,
+      46,
+      16,
+      61,
+      177,
+      53,
+      52,
+      156,
+      135,
+      123,
+      16,
+      61,
+      156,
+      86,
+      131,
+      83,
+      56,
+      68,
+      16,
+      65,
+      102,
+      81,
+      16,
+      70,
+      56,
+      16,
+      156,
+      76,
+      48,
+      54,
+      43,
+      102,
+      56,
+      16,
+      58,
+      157,
+      51,
+      158,
+      157,
+      43,
+      102,
+      156,
+      86,
+      56,
+      16,
+      54,
+      156,
+      69,
+      158,
+      53,
+      4,
+      0
+    ],
+    "token_count": 535,
+    "word_lookup_trace": [
+      {
+        "word": "welcome",
+        "source": "common_english_ipa",
+        "ipa": "wˈɛlkʌm",
+        "kokoro_token_ids": [
+          0,
+          65,
+          156,
+          86,
+          54,
+          53,
+          138,
+          55,
+          0
+        ]
+      },
+      {
+        "word": "to",
+        "source": "common_english_ipa",
+        "ipa": "tuː",
+        "kokoro_token_ids": [
+          0,
+          62,
+          63,
+          158,
+          0
+        ]
+      },
+      {
+        "word": "pycentric",
+        "source": "south_african_lexicon",
+        "ipa": "paɪˈsɛntɹɪk",
+        "kokoro_token_ids": [
+          0,
+          58,
+          43,
+          102,
+          61,
+          156,
+          86,
+          56,
+          62,
+          123,
+          102,
+          53,
+          0
+        ]
+      },
+      {
+        "word": "treasury",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "tɹˈɛʒɚɹi",
+        "kokoro_token_ids": [
+          0,
+          62,
+          123,
+          156,
+          86,
+          147,
+          85,
+          123,
+          51,
+          0
+        ]
+      },
+      {
+        "word": "a",
+        "source": "common_english_ipa",
+        "ipa": "ˈeɪ",
+        "kokoro_token_ids": [
+          0,
+          156,
+          47,
+          102,
+          0
+        ]
+      },
+      {
+        "word": "fortune-500",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "fˈɔːɹʧʊn fˈaɪvhˈʌndɹɪd",
+        "kokoro_token_ids": [
+          0,
+          48,
+          156,
+          76,
+          158,
+          123,
+          133,
+          135,
+          56,
+          16,
+          48,
+          156,
+          43,
+          102,
+          64,
+          50,
+          156,
+          138,
+          56,
+          46,
+          123,
+          102,
+          46,
+          0
+        ]
+      },
+      {
+        "word": "offline",
+        "source": "common_english_ipa",
+        "ipa": "ˈɔflaɪn",
+        "kokoro_token_ids": [
+          0,
+          156,
+          76,
+          48,
+          54,
+          43,
+          102,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "private",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "pɹˈaɪvət",
+        "kokoro_token_ids": [
+          0,
+          58,
+          123,
+          156,
+          43,
+          102,
+          64,
+          83,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "banking",
+        "source": "common_english_ipa",
+        "ipa": "bˈæŋkɪŋ",
+        "kokoro_token_ids": [
+          0,
+          44,
+          156,
+          72,
+          112,
+          53,
+          102,
+          112,
+          0
+        ]
+      },
+      {
+        "word": "and",
+        "source": "common_english_ipa",
+        "ipa": "ænd",
+        "kokoro_token_ids": [
+          0,
+          72,
+          56,
+          46,
+          0
+        ]
+      },
+      {
+        "word": "multi-workspace",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "mˈʌltaɪwˈɜːkspeɪs",
+        "kokoro_token_ids": [
+          0,
+          55,
+          156,
+          138,
+          54,
+          62,
+          43,
+          102,
+          65,
+          156,
+          87,
+          158,
+          53,
+          61,
+          58,
+          47,
+          102,
+          61,
+          0
+        ]
+      },
+      {
+        "word": "zar",
+        "source": "south_african_lexicon",
+        "ipa": "ˈzɑːɹ",
+        "kokoro_token_ids": [
+          0,
+          68,
+          156,
+          69,
+          158,
+          123,
+          0
+        ]
+      },
+      {
+        "word": "budget",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "bˈʌʤɪt",
+        "kokoro_token_ids": [
+          0,
+          44,
+          156,
+          138,
+          82,
+          102,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "ledger",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "lˈɛʤɚ",
+        "kokoro_token_ids": [
+          0,
+          54,
+          156,
+          86,
+          82,
+          85,
+          0
+        ]
+      },
+      {
+        "word": "switch",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "swˈɪʧ",
+        "kokoro_token_ids": [
+          0,
+          61,
+          65,
+          156,
+          102,
+          133,
+          0
+        ]
+      },
+      {
+        "word": "seamlessly",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "sˈiːmləsli",
+        "kokoro_token_ids": [
+          0,
+          61,
+          156,
+          51,
+          158,
+          55,
+          54,
+          83,
+          61,
+          54,
+          51,
+          0
+        ]
+      },
+      {
+        "word": "between",
+        "source": "common_english_ipa",
+        "ipa": "bᵻtwˈiːn",
+        "kokoro_token_ids": [
+          0,
+          44,
+          177,
+          62,
+          65,
+          156,
+          51,
+          158,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "obsidian",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "əbsˈɪdiən",
+        "kokoro_token_ids": [
+          0,
+          83,
+          44,
+          61,
+          156,
+          102,
+          46,
+          51,
+          83,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "dark",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "dˈɑːɹk",
+        "kokoro_token_ids": [
+          0,
+          46,
+          156,
+          69,
+          158,
+          123,
+          53,
+          0
+        ]
+      },
+      {
+        "word": "and",
+        "source": "common_english_ipa",
+        "ipa": "ænd",
+        "kokoro_token_ids": [
+          0,
+          72,
+          56,
+          46,
+          0
+        ]
+      },
+      {
+        "word": "daylight",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "dˈeɪlaɪt",
+        "kokoro_token_ids": [
+          0,
+          46,
+          156,
+          47,
+          102,
+          54,
+          43,
+          102,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "ivory",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ˈaɪvɚɹi",
+        "kokoro_token_ids": [
+          0,
+          156,
+          43,
+          102,
+          64,
+          85,
+          123,
+          51,
+          0
+        ]
+      },
+      {
+        "word": "themes",
+        "source": "inflected_lexicon_stem",
+        "ipa": "θˈiːmz",
+        "kokoro_token_ids": [
+          0,
+          119,
+          156,
+          51,
+          158,
+          55,
+          68,
+          0
+        ]
+      },
+      {
+        "word": "while",
+        "source": "common_english_ipa",
+        "ipa": "wˈaɪl",
+        "kokoro_token_ids": [
+          0,
+          65,
+          156,
+          43,
+          102,
+          54,
+          0
+        ]
+      },
+      {
+        "word": "tracking",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "tɹˈækɪŋ",
+        "kokoro_token_ids": [
+          0,
+          62,
+          123,
+          156,
+          72,
+          53,
+          102,
+          112,
+          0
+        ]
+      },
+      {
+        "word": "net",
+        "source": "common_english_ipa",
+        "ipa": "nˈɛt",
+        "kokoro_token_ids": [
+          0,
+          56,
+          156,
+          86,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "worth",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "wˈɜːθ",
+        "kokoro_token_ids": [
+          0,
+          65,
+          156,
+          87,
+          158,
+          119,
+          0
+        ]
+      },
+      {
+        "word": "monthly",
+        "source": "inflected_lexicon_stem",
+        "ipa": "mˈʌnθli",
+        "kokoro_token_ids": [
+          0,
+          55,
+          156,
+          138,
+          56,
+          119,
+          54,
+          51,
+          0
+        ]
+      },
+      {
+        "word": "burn",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "bˈɜːn",
+        "kokoro_token_ids": [
+          0,
+          44,
+          156,
+          87,
+          158,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "and",
+        "source": "common_english_ipa",
+        "ipa": "ænd",
+        "kokoro_token_ids": [
+          0,
+          72,
+          56,
+          46,
+          0
+        ]
+      },
+      {
+        "word": "capital",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "kˈæpɪɾəl",
+        "kokoro_token_ids": [
+          0,
+          53,
+          156,
+          72,
+          58,
+          102,
+          125,
+          83,
+          54,
+          0
+        ]
+      },
+      {
+        "word": "goals",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ɡˈoʊlz",
+        "kokoro_token_ids": [
+          0,
+          92,
+          156,
+          57,
+          135,
+          54,
+          68,
+          0
+        ]
+      },
+      {
+        "word": "in",
+        "source": "common_english_ipa",
+        "ipa": "ˈɪn",
+        "kokoro_token_ids": [
+          0,
+          156,
+          102,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "exact",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ɛɡzˈækt",
+        "kokoro_token_ids": [
+          0,
+          86,
+          92,
+          68,
+          156,
+          72,
+          53,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "integer",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ˈɪntɪʤɚ",
+        "kokoro_token_ids": [
+          0,
+          156,
+          102,
+          56,
+          62,
+          102,
+          82,
+          85,
+          0
+        ]
+      },
+      {
+        "word": "cents",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "sˈɛnts",
+        "kokoro_token_ids": [
+          0,
+          61,
+          156,
+          86,
+          56,
+          62,
+          61,
+          0
+        ]
+      },
+      {
+        "word": "audit",
+        "source": "common_english_ipa",
+        "ipa": "ˈɔːdɪt",
+        "kokoro_token_ids": [
+          0,
+          156,
+          76,
+          158,
+          46,
+          102,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "transactions",
+        "source": "common_english_ipa",
+        "ipa": "tɹænsˈækʃənz",
+        "kokoro_token_ids": [
+          0,
+          62,
+          123,
+          72,
+          56,
+          61,
+          156,
+          72,
+          53,
+          131,
+          83,
+          56,
+          68,
+          0
+        ]
+      },
+      {
+        "word": "split",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "splˈɪt",
+        "kokoro_token_ids": [
+          0,
+          61,
+          58,
+          54,
+          156,
+          102,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "entries",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ˈɛntɹiz",
+        "kokoro_token_ids": [
+          0,
+          156,
+          86,
+          56,
+          62,
+          123,
+          51,
+          68,
+          0
+        ]
+      },
+      {
+        "word": "export",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ˈɛkspɔːɹt",
+        "kokoro_token_ids": [
+          0,
+          156,
+          86,
+          53,
+          61,
+          58,
+          76,
+          158,
+          123,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "csv",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "sˌiːˌɛsvˈiː",
+        "kokoro_token_ids": [
+          0,
+          61,
+          157,
+          51,
+          158,
+          157,
+          86,
+          61,
+          64,
+          156,
+          51,
+          158,
+          0
+        ]
+      },
+      {
+        "word": "and",
+        "source": "common_english_ipa",
+        "ipa": "ænd",
+        "kokoro_token_ids": [
+          0,
+          72,
+          56,
+          46,
+          0
+        ]
+      },
+      {
+        "word": "ofx",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ˈɑːfks",
+        "kokoro_token_ids": [
+          0,
+          156,
+          69,
+          158,
+          48,
+          53,
+          61,
+          0
+        ]
+      },
+      {
+        "word": "statements",
+        "source": "inflected_lexicon_stem",
+        "ipa": "stˈeɪtmənts",
+        "kokoro_token_ids": [
+          0,
+          61,
+          62,
+          156,
+          47,
+          102,
+          62,
+          55,
+          83,
+          56,
+          62,
+          61,
+          0
+        ]
+      },
+      {
+        "word": "manage",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "mˈænɪʤ",
+        "kokoro_token_ids": [
+          0,
+          55,
+          156,
+          72,
+          56,
+          102,
+          82,
+          0
+        ]
+      },
+      {
+        "word": "recurring",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ɹᵻkˈɜːɹɪŋ",
+        "kokoro_token_ids": [
+          0,
+          123,
+          177,
+          53,
+          156,
+          87,
+          158,
+          123,
+          102,
+          112,
+          0
+        ]
+      },
+      {
+        "word": "bills",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "bˈɪlz",
+        "kokoro_token_ids": [
+          0,
+          44,
+          156,
+          102,
+          54,
+          68,
+          0
+        ]
+      },
+      {
+        "word": "on",
+        "source": "common_english_ipa",
+        "ipa": "ˈɔn",
+        "kokoro_token_ids": [
+          0,
+          156,
+          76,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "the",
+        "source": "common_english_ipa",
+        "ipa": "ðə",
+        "kokoro_token_ids": [
+          0,
+          81,
+          83,
+          0
+        ]
+      },
+      {
+        "word": "calendar",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "kˈæləndɚ",
+        "kokoro_token_ids": [
+          0,
+          53,
+          156,
+          72,
+          54,
+          83,
+          56,
+          46,
+          85,
+          0
+        ]
+      },
+      {
+        "word": "stress-test",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "stɹˈɛstˈɛst",
+        "kokoro_token_ids": [
+          0,
+          61,
+          62,
+          123,
+          156,
+          86,
+          61,
+          62,
+          156,
+          86,
+          61,
+          62,
+          0
+        ]
+      },
+      {
+        "word": "six-month",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "sˈɪksmˈʌnθ",
+        "kokoro_token_ids": [
+          0,
+          61,
+          156,
+          102,
+          53,
+          61,
+          55,
+          156,
+          138,
+          56,
+          119,
+          0
+        ]
+      },
+      {
+        "word": "cashflow",
+        "source": "common_english_ipa",
+        "ipa": "kˈæʃfloʊ",
+        "kokoro_token_ids": [
+          0,
+          53,
+          156,
+          72,
+          131,
+          48,
+          54,
+          57,
+          135,
+          0
+        ]
+      },
+      {
+        "word": "forecasts",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "fˈɔːɹkæsts",
+        "kokoro_token_ids": [
+          0,
+          48,
+          156,
+          76,
+          158,
+          123,
+          53,
+          72,
+          61,
+          62,
+          61,
+          0
+        ]
+      },
+      {
+        "word": "govern",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "ɡˈʌvɚn",
+        "kokoro_token_ids": [
+          0,
+          92,
+          156,
+          138,
+          64,
+          85,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "stokvel",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "stˈɑːkvəl",
+        "kokoro_token_ids": [
+          0,
+          61,
+          62,
+          156,
+          69,
+          158,
+          53,
+          64,
+          83,
+          54,
+          0
+        ]
+      },
+      {
+        "word": "payouts",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "pˈeɪaʊts",
+        "kokoro_token_ids": [
+          0,
+          58,
+          156,
+          47,
+          102,
+          43,
+          135,
+          62,
+          61,
+          0
+        ]
+      },
+      {
+        "word": "and",
+        "source": "common_english_ipa",
+        "ipa": "ænd",
+        "kokoro_token_ids": [
+          0,
+          72,
+          56,
+          46,
+          0
+        ]
+      },
+      {
+        "word": "secure",
+        "source": "common_english_ipa",
+        "ipa": "sᵻkjˈʊɹ",
+        "kokoro_token_ids": [
+          0,
+          61,
+          177,
+          53,
+          52,
+          156,
+          135,
+          123,
+          0
+        ]
+      },
+      {
+        "word": "sessions",
+        "source": "common_english_ipa",
+        "ipa": "sˈɛʃənz",
+        "kokoro_token_ids": [
+          0,
+          61,
+          156,
+          86,
+          131,
+          83,
+          56,
+          68,
+          0
+        ]
+      },
+      {
+        "word": "with",
+        "source": "common_english_ipa",
+        "ipa": "wɪð",
+        "kokoro_token_ids": [
+          0,
+          65,
+          102,
+          81,
+          0
+        ]
+      },
+      {
+        "word": "an",
+        "source": "common_english_ipa",
+        "ipa": "æn",
+        "kokoro_token_ids": [
+          0,
+          72,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "offline",
+        "source": "common_english_ipa",
+        "ipa": "ˈɔflaɪn",
+        "kokoro_token_ids": [
+          0,
+          156,
+          76,
+          48,
+          54,
+          43,
+          102,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "pin",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "pˈɪn",
+        "kokoro_token_ids": [
+          0,
+          58,
+          156,
+          102,
+          56,
+          0
+        ]
+      },
+      {
+        "word": "lock",
+        "source": "rule_based_g2p_scanner",
+        "ipa": "lˈɑːk",
+        "kokoro_token_ids": [
+          0,
+          54,
+          156,
+          69,
+          158,
+          53,
+          0
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "status": "PASS",
+    "passed_all_gates": true,
+    "min_adherence_target": 60.0,
+    "auto_retry_performed": false,
+    "wav_output_path": "/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narration.wav",
+    "synthesis": {
+      "status": "success",
+      "sample_rate_hz": 24000,
+      "duration_sec": 30.914,
+      "engine_resolved": "kokoro_onnx",
+      "turns": [
+        {
+          "turn_index": 0,
+          "speaker": "SPEAKER",
+          "voice_id": "bf_emma",
+          "emotion": "neutral",
+          "cadence": "natural",
+          "speaking_rate": 1.0,
+          "pitch_semitones": 0.0,
+          "cue_start_ms": null,
+          "wrylies": [],
+          "breath_cues": [],
+          "pause_cues_ms": [],
+          "tool_cues": [],
+          "start_ms": 0,
+          "end_ms": 7089,
+          "duration_ms": 7089,
+          "clean_text": "Welcome to PyCentric Treasury, a Fortune-500 offline private banking and multi-workspace ZAR budget ledger."
+        },
+        {
+          "turn_index": 1,
+          "speaker": "SPEAKER",
+          "voice_id": "bf_emma",
+          "emotion": "neutral",
+          "cadence": "natural",
+          "speaking_rate": 1.0,
+          "pitch_semitones": 0.0,
+          "cue_start_ms": null,
+          "wrylies": [],
+          "breath_cues": [],
+          "pause_cues_ms": [],
+          "tool_cues": [],
+          "start_ms": 7509,
+          "end_ms": 16362,
+          "duration_ms": 8853,
+          "clean_text": "Switch seamlessly between Obsidian Dark and Daylight Ivory themes while tracking net worth, monthly burn, and capital goals in exact integer cents."
+        },
+        {
+          "turn_index": 2,
+          "speaker": "SPEAKER",
+          "voice_id": "bf_emma",
+          "emotion": "neutral",
+          "cadence": "natural",
+          "speaking_rate": 1.0,
+          "pitch_semitones": 0.0,
+          "cue_start_ms": null,
+          "wrylies": [],
+          "breath_cues": [
+            "auto:inhale"
+          ],
+          "pause_cues_ms": [],
+          "tool_cues": [],
+          "start_ms": 16782,
+          "end_ms": 30914,
+          "duration_ms": 14132,
+          "clean_text": "Audit transactions, split entries, export CSV and OFX statements, manage recurring bills on the calendar, stress-test six-month cashflow forecasts, govern stokvel payouts, and secure sessions with an offline PIN lock."
+        }
+      ]
+    },
+    "subtitles": {
+      "cue_count": 8,
+      "srt_output_path": "/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.srt",
+      "vtt_output_path": "/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.vtt",
+      "broadcast_validation": {
+        "passed": true,
+        "max_observed_cps": 17.83,
+        "mean_observed_cps": 13.52,
+        "violation_count": 0
+      }
+    },
+    "stt": {
+      "status": "success",
+      "transcript": "Welcome to PICENTRIC TREASURY. A Fortune 500 offline private banking and multi-workspace ZARA budget ledger. Switch seamlessly between obsidian dark and daylight ivory themes, while tracking net worth, monthly burn, and capital goals in exact integer sense. Audit transactions, split entries, export CSV and OFX statements. Manage recurring bills on the calendar. Stressed-est six-month cash flow forecasts govern stockful payouts and secure sessions with an offline PIN lock.",
+      "stt_engine_resolved": "faster_whisper_small",
+      "segments": [
+        {
+          "text": "Welcome to PICENTRIC TREASURY. A Fortune 500 offline private banking and multi-workspace",
+          "start_ms": 0,
+          "end_ms": 5900,
+          "confidence": 0.819
+        },
+        {
+          "text": "ZARA budget ledger. Switch seamlessly between obsidian dark and daylight ivory themes, while",
+          "start_ms": 5900,
+          "end_ms": 11460,
+          "confidence": 0.885
+        },
+        {
+          "text": "tracking net worth, monthly burn, and capital goals in exact integer sense.",
+          "start_ms": 11460,
+          "end_ms": 16140,
+          "confidence": 0.98
+        },
+        {
+          "text": "Audit transactions, split entries, export CSV and OFX statements. Manage recurring",
+          "start_ms": 17360,
+          "end_ms": 22820,
+          "confidence": 0.941
+        },
+        {
+          "text": "bills on the calendar. Stressed-est six-month cash flow forecasts govern stockful payouts",
+          "start_ms": 22820,
+          "end_ms": 28080,
+          "confidence": 0.82
+        },
+        {
+          "text": "and secure sessions with an offline PIN lock.",
+          "start_ms": 28080,
+          "end_ms": 30700,
+          "confidence": 0.926
+        }
+      ]
+    },
+    "score": {
+      "adherence_score": 68.18,
+      "wer": 0.3182,
+      "cer": 0.0825,
+      "total_reference_words": 66,
+      "correct_words": 47,
+      "substitutions": 19,
+      "deletions": 0,
+      "insertions": 2,
+      "wrylies_detected": [],
+      "statutory_compliance_passed": true,
+      "statutory_findings": {
+        "treasury": true,
+        "offline": true
+      },
+      "alignment_diff": [
+        {
+          "type": "equal",
+          "expected": [
+            "Welcome",
+            "to"
+          ],
+          "actual": [
+            "Welcome",
+            "to"
+          ]
+        },
+        {
+          "type": "insert",
+          "expected": [],
+          "actual": [
+            "PICENTRIC"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "PyCentric",
+            "Treasury,",
+            "a",
+            "Fortune-500"
+          ],
+          "actual": [
+            "TREASURY.",
+            "A",
+            "Fortune",
+            "500"
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "offline",
+            "private",
+            "banking",
+            "and",
+            "multi-workspace"
+          ],
+          "actual": [
+            "offline",
+            "private",
+            "banking",
+            "and",
+            "multi-workspace"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "ZAR"
+          ],
+          "actual": [
+            "ZARA"
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "budget",
+            "ledger.",
+            "Switch",
+            "seamlessly",
+            "between"
+          ],
+          "actual": [
+            "budget",
+            "ledger.",
+            "Switch",
+            "seamlessly",
+            "between"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "Obsidian",
+            "Dark"
+          ],
+          "actual": [
+            "obsidian",
+            "dark"
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "and"
+          ],
+          "actual": [
+            "and"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "Daylight",
+            "Ivory",
+            "themes"
+          ],
+          "actual": [
+            "daylight",
+            "ivory",
+            "themes,"
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "while",
+            "tracking",
+            "net",
+            "worth,",
+            "monthly",
+            "burn,",
+            "and",
+            "capital",
+            "goals",
+            "in",
+            "exact",
+            "integer"
+          ],
+          "actual": [
+            "while",
+            "tracking",
+            "net",
+            "worth,",
+            "monthly",
+            "burn,",
+            "and",
+            "capital",
+            "goals",
+            "in",
+            "exact",
+            "integer"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "cents."
+          ],
+          "actual": [
+            "sense."
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "Audit",
+            "transactions,",
+            "split",
+            "entries,",
+            "export",
+            "CSV",
+            "and",
+            "OFX"
+          ],
+          "actual": [
+            "Audit",
+            "transactions,",
+            "split",
+            "entries,",
+            "export",
+            "CSV",
+            "and",
+            "OFX"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "statements,",
+            "manage"
+          ],
+          "actual": [
+            "statements.",
+            "Manage"
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "recurring",
+            "bills",
+            "on",
+            "the"
+          ],
+          "actual": [
+            "recurring",
+            "bills",
+            "on",
+            "the"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "calendar,",
+            "stress-test"
+          ],
+          "actual": [
+            "calendar.",
+            "Stressed-est"
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "six-month"
+          ],
+          "actual": [
+            "six-month"
+          ]
+        },
+        {
+          "type": "insert",
+          "expected": [],
+          "actual": [
+            "cash"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "cashflow",
+            "forecasts,"
+          ],
+          "actual": [
+            "flow",
+            "forecasts"
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "govern"
+          ],
+          "actual": [
+            "govern"
+          ]
+        },
+        {
+          "type": "substitute",
+          "expected": [
+            "stokvel",
+            "payouts,"
+          ],
+          "actual": [
+            "stockful",
+            "payouts"
+          ]
+        },
+        {
+          "type": "equal",
+          "expected": [
+            "and",
+            "secure",
+            "sessions",
+            "with",
+            "an",
+            "offline",
+            "PIN",
+            "lock."
+          ],
+          "actual": [
+            "and",
+            "secure",
+            "sessions",
+            "with",
+            "an",
+            "offline",
+            "PIN",
+            "lock."
+          ]
+        }
+      ],
+      "normalized_reference": "Welcome to PyCentric Treasury, a Fortune-500 offline private banking and multi-workspace ZAR budget ledger. Switch seamlessly between Obsidian Dark and Daylight Ivory themes while tracking net worth, monthly burn, and capital goals in exact integer cents. Audit transactions, split entries, export CSV and OFX statements, manage recurring bills on the calendar, stress-test six-month cashflow forecasts, govern stokvel payouts, and secure sessions with an offline PIN lock.",
+      "normalized_hypothesis": "Welcome to PICENTRIC TREASURY. A Fortune 500 offline private banking and multi-workspace ZARA budget ledger. Switch seamlessly between obsidian dark and daylight ivory themes, while tracking net worth, monthly burn, and capital goals in exact integer sense. Audit transactions, split entries, export CSV and OFX statements. Manage recurring bills on the calendar. Stressed-est six-month cash flow forecasts govern stockful payouts and secure sessions with an offline PIN lock."
+    },
+    "audio_quality_audit": {
+      "duration_sec": 30.914,
+      "sample_rate_hz": 24000,
+      "num_samples": 741943,
+      "clipping_ratio": 0.0,
+      "clipped_samples": 0,
+      "dropout_count": 1,
+      "dropout_duration_sec": 0.5,
+      "rms_jump_count": 55,
+      "integrated_lufs": -20.86,
+      "dc_offset": -1e-05,
+      "quality_score": 60.0,
+      "is_acceptable": false,
+      "issues": [
+        "Sudden gain fluctuations detected: 55 abrupt RMS jumps (> 18 dB).",
+        "Sub-10ms transient clicks or chunk-boundary discontinuities detected: 74 instances."
+      ],
+      "transient_click_count": 74,
+      "plosive_pop_count": 0,
+      "presence_ratio_db": -8.24,
+      "sibilance_centroid_hz": 5047.4
+    },
+    "custom_dictionary_applied": {},
+    "recommended_dictionary_entries": {
+      "pycentric": "paɪˈsɛntɹɪk",
+      "treasury": "tɹˈɛʒɚɹi",
+      "a": "ˈeɪ",
+      "fortune-500": "fˈɔːɹʧʊn fˈaɪvhˈʌndɹɪd",
+      "zar": "ˈzɑːɹ",
+      "obsidian": "əbsˈɪdiən",
+      "dark": "dˈɑːɹk",
+      "daylight": "dˈeɪlaɪt",
+      "ivory": "ˈaɪvɚɹi",
+      "themes": "θˈiːmz",
+      "cents": "sˈɛnts",
+      "statements": "stˈeɪtmənts",
+      "manage": "mˈænɪʤ",
+      "calendar": "kˈæləndɚ",
+      "stress-test": "stɹˈɛstˈɛst",
+      "cashflow": "kˈæʃfloʊ",
+      "forecasts": "fˈɔːɹkæsts",
+      "stokvel": "stˈɑːkvəl",
+      "payouts": "pˈeɪaʊts"
+    },
+    "video_mux": {
+      "status": "success",
+      "video_output_path": "/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.mp4",
+      "video_size_bytes": 2345865,
+      "had_existing_audio_mixed": false,
+      "bg_volume": 0.15,
+      "embedded_soft_subtitles": true
+    }
+  },
+  "preset_export": {
+    "id": "custom_studio_pipeline",
+    "title": "CIP Voice Studio Pipeline Script",
+    "domain": "Custom Conversational Flow",
+    "language": "en-GB",
+    "script": "Welcome to PyCentric Treasury, a Fortune-500 offline private banking and multi-workspace ZAR budget ledger.\nSwitch seamlessly between Obsidian Dark and Daylight Ivory themes while tracking net worth, monthly burn, and capital goals in exact integer cents.\nAudit transactions, split entries, export CSV and OFX statements, manage recurring bills on the calendar, stress-test six-month cashflow forecasts, govern stokvel payouts, and secure sessions with an offline PIN lock.\n",
+    "mandatory_keywords": [
+      "treasury",
+      "offline"
+    ],
+    "expected_wrylies": []
+  }
+}

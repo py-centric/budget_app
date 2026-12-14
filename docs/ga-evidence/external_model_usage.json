@@ -1,0 +1,15 @@
+{
+  "logged": {
+    "timestamp": "2026-12-11T00:12:28.864748+00:00",
+    "provider": "opencode-nvidia",
+    "model": "nvidia/moonshotai/kimi-k3.1-pro",
+    "session_id": "ses_d9d909120ffea86d8z4Fc0H6NW",
+    "repo_tier": "oss",
+    "project": "budget_app",
+    "credits": 0.0,
+    "notes": "Attempted free opencode/deepseek-v4.1-flash-free (429 FreeUsageLimitError) and fallback nvidia/moonshotai/kimi-k3.1-pro (rate-limited after 2 tool turns)"
+  },
+  "pc_atlas_sync": {
+    "status": "skipped"
+  }
+}

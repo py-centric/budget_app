@@ -128,7 +128,10 @@ class ExportReconciliationAuditPack {
             ),
           ),
           pw.Text('Period: $periodLabel | Currency: $currencyCode'),
-          pw.Text('CSV SHA-256: $sha256Checksum', style: const pw.TextStyle(fontSize: 9)),
+          pw.Text(
+            'CSV SHA-256: $sha256Checksum',
+            style: const pw.TextStyle(fontSize: 9),
+          ),
           pw.SizedBox(height: 12),
           pw.TableHelper.fromTextArray(
             headers: const ['Metric', 'Value'],
@@ -157,7 +160,9 @@ class ExportReconciliationAuditPack {
                       r.item.isoDate,
                       r.normalizedMerchant,
                       fmt(r.item.amountCents),
-                      r.flags.isEmpty ? 'clean' : r.flags.map((f) => f.name).join(', '),
+                      r.flags.isEmpty
+                          ? 'clean'
+                          : r.flags.map((f) => f.name).join(', '),
                     ],
                   )
                   .toList(),
