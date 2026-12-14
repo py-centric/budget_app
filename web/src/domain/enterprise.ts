@@ -369,3 +369,39 @@ export function parseMultiWorkspaceMeta(raw: string): MultiWorkspaceStore | null
     return null;
   }
 }
+
+export function updateGoalById(
+  goals: readonly SavingsGoal[],
+  id: string,
+  patch: Partial<Omit<SavingsGoal, 'id'>>,
+): SavingsGoal[] {
+  return goals.map((goal) => (goal.id === id ? { ...goal, ...patch } : goal));
+}
+
+export function deleteGoalById(goals: readonly SavingsGoal[], id: string): SavingsGoal[] {
+  return goals.filter((goal) => goal.id !== id);
+}
+
+export function updateBillById(
+  bills: readonly RecurringBill[],
+  id: string,
+  patch: Partial<Omit<RecurringBill, 'id'>>,
+): RecurringBill[] {
+  return bills.map((bill) => (bill.id === id ? { ...bill, ...patch } : bill));
+}
+
+export function deleteBillById(bills: readonly RecurringBill[], id: string): RecurringBill[] {
+  return bills.filter((bill) => bill.id !== id);
+}
+
+export function deleteWorkspaceById(
+  workspaces: readonly WorkspaceExtension[],
+  id: string,
+  activeWorkspaceId: string,
+): { workspaces: WorkspaceExtension[]; activeWorkspaceId: string } | null {
+  if (workspaces.length <= 1) return null;
+  const target = workspaces.find((workspace) => workspace.profile.id === id);
+  if (!target || id === activeWorkspaceId) return null;
+  const next = workspaces.filter((workspace) => workspace.profile.id !== id);
+  return { workspaces: next, activeWorkspaceId: next[0]!.profile.id };
+}

@@ -82,6 +82,7 @@ export function renderStokvelView(stokvel: StokvelConfig, selectedMonth: string)
                             <td class="align-right">
                               <button type="button" class="btn sm" data-stokvel-mark-paid="${escapeHtml(row.member.id)}">Mark Paid</button>
                               <button type="button" class="btn sm subtle" data-stokvel-move-up="${escapeHtml(row.member.id)}" aria-label="Move up">Up</button>
+                              <button type="button" class="btn sm danger" data-delete-stokvel-member="${escapeHtml(row.member.id)}">Delete</button>
                             </td>
                           </tr>
                         `;

@@ -236,3 +236,7 @@ export function createPrepaidTopUp(
     tokenLast4: (draft.tokenLast4 ?? '').replace(/\D/g, '').slice(-4),
   };
 }
+
+export function deleteTopUp(topUps: readonly PrepaidTopUp[], id: string): PrepaidTopUp[] {
+  return topUps.filter((topUp) => topUp.id !== id);
+}

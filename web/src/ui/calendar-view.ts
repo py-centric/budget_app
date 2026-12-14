@@ -124,6 +124,7 @@ export function renderCalendarView(bills: readonly RecurringBill[], selectedMont
                                 ? '<span class="field-hint">Settled</span>'
                                 : `<button type="button" class="btn sm primary" data-pay-bill="${escapeHtml(bill.id)}">Mark Paid</button>`
                             }
+                            <button type="button" class="btn sm subtle" data-edit-bill="${escapeHtml(bill.id)}">Edit</button>
                             <button type="button" class="btn sm danger" data-delete-bill="${escapeHtml(bill.id)}">Remove</button>
                           </td>
                         </tr>

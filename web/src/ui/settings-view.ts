@@ -36,7 +36,7 @@ export function renderSettingsView(params: {
                     ${
                       isActive
                         ? '<span class="field-hint">Current workspace</span>'
-                        : `<button type="button" class="btn sm" data-switch-workspace="${escapeHtml(ws.profile.id)}">Switch</button>`
+                        : `<div style="display:flex;gap:6px;"><button type="button" class="btn sm" data-switch-workspace="${escapeHtml(ws.profile.id)}">Switch</button>${meta.workspaces.length > 1 ? `<button type="button" class="btn sm danger" data-delete-workspace="${escapeHtml(ws.profile.id)}">Delete</button>` : ''}</div>`
                     }
                   </div>
                 </div>

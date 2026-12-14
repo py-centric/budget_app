@@ -265,3 +265,7 @@ export function buildPayoutSchedule(
   }
   return points;
 }
+
+export function deleteStokvelMember(members: readonly StokvelMember[], id: string): StokvelMember[] {
+  return members.filter((member) => member.id !== id);
+}

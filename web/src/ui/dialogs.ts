@@ -17,6 +17,7 @@ export function renderDialogsHtml(): string {
         <button type="button" class="btn icon-only sm" data-close-dialog aria-label="Close">X</button>
       </div>
       <form id="tx-form" class="form-stack">
+        <input type="hidden" id="tx-id" name="id" />
         <div class="form-grid-2">
           <div class="field">
             <label for="tx-type">Type</label>
@@ -51,7 +52,7 @@ export function renderDialogsHtml(): string {
         <div class="form-error" id="tx-errors" role="alert"></div>
         <div class="dialog-actions">
           <button type="button" class="btn" data-close-dialog>Cancel</button>
-          <button type="submit" class="btn primary">Save Transaction</button>
+          <button type="submit" class="btn primary" data-edit-tx-action>Save Transaction</button>
         </div>
       </form>
     </div>
@@ -134,6 +135,7 @@ export function renderDialogsHtml(): string {
         <button type="button" class="btn icon-only sm" data-close-dialog aria-label="Close">X</button>
       </div>
       <form id="goal-form" class="form-stack">
+        <input type="hidden" id="goal-id" name="id" />
         <div class="field">
           <label for="goal-name">Goal Name</label>
           <input id="goal-name" name="name" class="input" required placeholder="e.g. Tax Reserve Vault" />
@@ -161,7 +163,7 @@ export function renderDialogsHtml(): string {
         <div class="form-error" id="goal-errors" role="alert"></div>
         <div class="dialog-actions">
           <button type="button" class="btn" data-close-dialog>Cancel</button>
-          <button type="submit" class="btn primary">Create Goal</button>
+          <button type="submit" class="btn primary" data-edit-goal-action>Create Goal</button>
         </div>
       </form>
     </div>
@@ -177,6 +179,7 @@ export function renderDialogsHtml(): string {
         <button type="button" class="btn icon-only sm" data-close-dialog aria-label="Close">X</button>
       </div>
       <form id="bill-form" class="form-stack">
+        <input type="hidden" id="bill-id" name="id" />
         <div class="field">
           <label for="bill-name">Obligation Name</label>
           <input id="bill-name" name="name" class="input" required placeholder="e.g. Fibre Connectivity" />

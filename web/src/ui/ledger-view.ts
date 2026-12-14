@@ -1,4 +1,4 @@
-import { CATEGORIES, type Category, type Transaction, type TransactionType } from '../domain/ledger.ts';
+import { CATEGORIES, type Category, type Transaction } from '../domain/ledger.ts';
 import { escapeHtml, formatZar } from './format.ts';
 
 export interface LedgerFilterState {
@@ -111,6 +111,7 @@ export function renderLedgerView(params: {
                         </td>
                         <td class="align-right" style="white-space:nowrap;">
                           <button type="button" class="btn sm subtle" data-split-tx="${escapeHtml(tx.id)}">Split</button>
+                          <button type="button" class="btn sm subtle" data-edit-tx="${escapeHtml(tx.id)}">Edit</button>
                           <button type="button" class="btn sm danger" data-delete-tx="${escapeHtml(tx.id)}">Delete</button>
                         </td>
                       </tr>
