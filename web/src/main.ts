@@ -1255,8 +1255,8 @@ root.addEventListener('click', (event) => {
     return;
   }
   if (target.dataset.toggleCalm) {
-    const isCalm = document.documentElement.dataset.calm === 'true';
-    document.documentElement.dataset.calm = isCalm ? 'false' : 'true';
+    calmMode = !calmMode;
+    document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
     localStorage.setItem('pycentric_calm_mode', document.documentElement.dataset.calm);
     renderApp();
     return;
