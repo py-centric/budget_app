@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/adaptive_test_harness.dart';
@@ -15,28 +15,27 @@ void main() {
       );
     });
 
-    testWidgets(
-      'platformVariant drives the override and restores it in-zone',
-      (tester) async {
-        await AdaptiveTestHarness.pump(
-          tester,
-          platform: TargetPlatform.iOS,
-          child: const SizedBox(key: Key('probe')),
-        );
+    testWidgets('platformVariant drives the override and restores it in-zone', (
+      tester,
+    ) async {
+      await AdaptiveTestHarness.pump(
+        tester,
+        platform: TargetPlatform.iOS,
+        child: const SizedBox(key: Key('probe')),
+      );
 
-        final BuildContext context = tester.element(find.byKey(const Key('probe')));
-        expect(Theme.of(context).platform, TargetPlatform.iOS);
-        expect(debugDefaultTargetPlatformOverride, TargetPlatform.iOS);
-      },
-      variant: AdaptiveTestHarness.platformVariant(TargetPlatform.iOS),
-    );
+      final BuildContext context = tester.element(
+        find.byKey(const Key('probe')),
+      );
+      expect(Theme.of(context).platform, TargetPlatform.iOS);
+      expect(debugDefaultTargetPlatformOverride, TargetPlatform.iOS);
+    }, variant: AdaptiveTestHarness.platformVariant(TargetPlatform.iOS));
 
-    testWidgets(
-      'override is null again at the start of the next test',
-      (tester) async {
-        expect(debugDefaultTargetPlatformOverride, isNull);
-      },
-    );
+    testWidgets('override is null again at the start of the next test', (
+      tester,
+    ) async {
+      expect(debugDefaultTargetPlatformOverride, isNull);
+    });
 
     testWidgets(
       'pump forces the theme platform for all three branch platforms',
@@ -51,7 +50,9 @@ void main() {
             platform: platform,
             child: const SizedBox(key: Key('probe')),
           );
-          final BuildContext context = tester.element(find.byKey(const Key('probe')));
+          final BuildContext context = tester.element(
+            find.byKey(const Key('probe')),
+          );
           expect(Theme.of(context).platform, platform);
           expect(
             AdaptiveTestHarness.isCupertino(platform),

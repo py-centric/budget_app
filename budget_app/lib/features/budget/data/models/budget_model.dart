@@ -1,3 +1,4 @@
+import 'package:budget_app/core/utils/money_units.dart';
 import '../../domain/entities/budget.dart';
 
 class BudgetModel extends Budget {
@@ -28,12 +29,16 @@ class BudgetModel extends Budget {
       currencyCode: map['currency_code'] as String?,
       targetCurrencyCode: map['target_currency_code'] as String?,
       exchangeRate: map['exchange_rate'] as double?,
-      convertedAmount: map['converted_amount'] as double?,
+      convertedAmount: map['converted_amount'] != null
+          ? MoneyUnits.quantizeMajorUnits(map['converted_amount'] as double)
+          : null,
       type: BudgetType.values.firstWhere(
         (e) => e.name == typeStr,
         orElse: () => BudgetType.regular,
       ),
-      targetIncome: map['target_income'] as double?,
+      targetIncome: map['target_income'] != null
+          ? MoneyUnits.quantizeMajorUnits(map['target_income'] as double)
+          : null,
       sourceDescription: map['source_description'] as String?,
       linkedIncomeId: map['linked_income_id'] as String?,
     );
@@ -49,9 +54,13 @@ class BudgetModel extends Budget {
       'currency_code': currencyCode,
       'target_currency_code': targetCurrencyCode,
       'exchange_rate': exchangeRate,
-      'converted_amount': convertedAmount,
+      'converted_amount': convertedAmount == null
+          ? null
+          : MoneyUnits.quantizeMajorUnits(convertedAmount!),
       'type': type.name,
-      'target_income': targetIncome,
+      'target_income': targetIncome == null
+          ? null
+          : MoneyUnits.quantizeMajorUnits(targetIncome!),
       'source_description': sourceDescription,
       'linked_income_id': linkedIncomeId,
     };

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChartColorUtils {
   /// Calculates gradient stops for a sharp transition at [threshold].

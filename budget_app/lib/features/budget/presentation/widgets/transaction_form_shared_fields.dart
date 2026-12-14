@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../../../features/accounts/domain/entities/account.dart';
 import '../../domain/entities/recurring_transaction.dart';
@@ -45,10 +45,7 @@ class TransactionSplitSection extends StatelessWidget {
               style: TextStyle(color: splitColor),
             ),
           ),
-          TextButton(
-            onPressed: onCancelSplit,
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: onCancelSplit, child: const Text('Cancel')),
         ],
       ),
     );

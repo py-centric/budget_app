@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'adaptive_date_picker.dart';
 
@@ -165,7 +165,9 @@ class _CupertinoDropdownField<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AdaptiveDropdownItem<T>? selected = items.cast<AdaptiveDropdownItem<T>?>().firstWhere(
+    final AdaptiveDropdownItem<T>? selected = items
+        .cast<AdaptiveDropdownItem<T>?>()
+        .firstWhere(
           (AdaptiveDropdownItem<T>? item) => item?.value == value,
           orElse: () => null,
         );
@@ -184,7 +186,9 @@ class _CupertinoDropdownField<T extends Object> extends StatelessWidget {
               bottom: BorderSide(color: CupertinoColors.separator),
             ),
           ),
-          child: selected != null ? selected.label : (hint ?? const SizedBox.shrink()),
+          child: selected != null
+              ? selected.label
+              : (hint ?? const SizedBox.shrink()),
         ),
       ),
     );

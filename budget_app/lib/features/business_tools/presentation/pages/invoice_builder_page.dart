@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import 'package:intl/intl.dart';
@@ -44,7 +44,12 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
   final List<InvoiceItem> _items = [];
   DateTime _date = DateTime.now();
 
-  void _applyBankFields({String? bankName, String? bankIban, String? bankBic, String? bankHolder}) {
+  void _applyBankFields({
+    String? bankName,
+    String? bankIban,
+    String? bankBic,
+    String? bankHolder,
+  }) {
     _bankNameController.text = bankName ?? '';
     _bankIbanController.text = bankIban ?? '';
     _bankBicController.text = bankBic ?? '';
@@ -62,14 +67,19 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
       _notesController.text = inv.notes ?? '';
       _date = inv.date;
       _applyBankFields(
-        bankName: inv.bankName, bankIban: inv.bankIban, bankBic: inv.bankBic, bankHolder: inv.bankHolder,
+        bankName: inv.bankName,
+        bankIban: inv.bankIban,
+        bankBic: inv.bankBic,
+        bankHolder: inv.bankHolder,
       );
     }
 
     final state = context.read<BusinessBloc>().state;
     if (state.profiles.isNotEmpty) {
       if (inv != null) {
-        _selectedProfile = state.profiles.where((p) => p.id == inv.profileId).firstOrNull;
+        _selectedProfile = state.profiles
+            .where((p) => p.id == inv.profileId)
+            .firstOrNull;
       } else {
         _selectedProfile = state.profiles.first;
         _applyBankFields(
@@ -86,7 +96,12 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
     setState(() {
       _selectedProfile = p;
       if (p != null && widget.initialInvoice == null) {
-        _applyBankFields(bankName: p.bankName, bankIban: p.bankIban, bankBic: p.bankBic, bankHolder: p.bankHolder);
+        _applyBankFields(
+          bankName: p.bankName,
+          bankIban: p.bankIban,
+          bankBic: p.bankBic,
+          bankHolder: p.bankHolder,
+        );
       }
     });
   }
@@ -101,15 +116,20 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
     });
   }
 
-  double get _subTotal => _items.fold(0, (sum, item) => sum + (item.quantity * item.rate));
-  double get _taxTotal => _items.fold(0, (sum, item) => sum + (item.quantity * item.rate * (item.taxRate / 100)));
+  double get _subTotal =>
+      _items.fold(0, (sum, item) => sum + (item.quantity * item.rate));
+  double get _taxTotal => _items.fold(
+    0,
+    (sum, item) => sum + (item.quantity * item.rate * (item.taxRate / 100)),
+  );
   double get _grandTotal => _subTotal + _taxTotal;
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<BusinessBloc, BusinessState>(
       listenWhen: (previous, current) =>
-          (current.lastSavedInvoice != null && previous.lastSavedInvoice == null) ||
+          (current.lastSavedInvoice != null &&
+              previous.lastSavedInvoice == null) ||
           (previous.profiles.isEmpty && current.profiles.isNotEmpty),
       listener: (context, state) {
         if (state.lastSavedInvoice != null && state.lastSavedItems != null) {
@@ -122,7 +142,9 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
               builder: (context) => PdfPreviewPage(
                 invoice: invoice,
                 items: items,
-                profile: state.profiles.firstWhere((p) => p.id == invoice.profileId),
+                profile: state.profiles.firstWhere(
+                  (p) => p.id == invoice.profileId,
+                ),
               ),
             ),
           );
@@ -135,12 +157,17 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
         selectedIndex: 3,
         appBar: AppBar(
           title: const Text('New Invoice'),
-          actions: [IconButton(icon: const Icon(Icons.save), onPressed: _saveInvoice)],
+          actions: [
+            IconButton(icon: const Icon(Icons.save), onPressed: _saveInvoice),
+          ],
         ),
         body: BlocBuilder<BusinessBloc, BusinessState>(
           builder: (context, state) {
-            if (_selectedClient == null && widget.initialInvoice?.clientId != null) {
-              _selectedClient = state.clients.where((c) => c.id == widget.initialInvoice!.clientId).firstOrNull;
+            if (_selectedClient == null &&
+                widget.initialInvoice?.clientId != null) {
+              _selectedClient = state.clients
+                  .where((c) => c.id == widget.initialInvoice!.clientId)
+                  .firstOrNull;
             }
             return SingleChildScrollView(
               padding: const EdgeInsets.all(16),
@@ -157,7 +184,10 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
                   const SizedBox(height: 32),
                   TextField(
                     controller: _notesController,
-                    decoration: const InputDecoration(labelText: 'Notes / Footer', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(
+                      labelText: 'Notes / Footer',
+                      border: OutlineInputBorder(),
+                    ),
                     maxLines: 3,
                   ),
                   const BrandingFooter(),
@@ -208,7 +238,11 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
           ],
         ),
         const SizedBox(height: 16),
-        _buildField(_clientDetailsController, 'Client Details (Address, etc)', maxLines: 2),
+        _buildField(
+          _clientDetailsController,
+          'Client Details (Address, etc)',
+          maxLines: 2,
+        ),
       ],
     );
   }
@@ -256,7 +290,10 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
                 '${item.quantity} x ${CurrencyFormatter.format(item.rate)} (${item.taxRate}% VAT)',
               ),
               trailing: IconButton(
-                icon: Icon(Icons.remove_circle_outline, color: Theme.of(context).colorScheme.error),
+                icon: Icon(
+                  Icons.remove_circle_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 onPressed: () => setState(() => _items.removeAt(index)),
               ),
             );
@@ -267,11 +304,21 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
   }
 
   Widget _buildSummary() {
-    final currencyCode = context.read<SettingsBloc>().state.settings.currencyCode;
+    final currencyCode = context
+        .read<SettingsBloc>()
+        .state
+        .settings
+        .currencyCode;
     return Column(
       children: [
-        _summaryRow('Sub-total', CurrencyFormatter.format(_subTotal, currencyCode: currencyCode)),
-        _summaryRow('Tax Total', CurrencyFormatter.format(_taxTotal, currencyCode: currencyCode)),
+        _summaryRow(
+          'Sub-total',
+          CurrencyFormatter.format(_subTotal, currencyCode: currencyCode),
+        ),
+        _summaryRow(
+          'Tax Total',
+          CurrencyFormatter.format(_taxTotal, currencyCode: currencyCode),
+        ),
         const Divider(),
         _summaryRow(
           'Grand Total',
@@ -283,12 +330,18 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
   }
 
   Widget _summaryRow(String label, String value, {bool isBold = false}) {
-    final style = TextStyle(fontWeight: isBold ? FontWeight.bold : null, fontSize: isBold ? 18 : 14);
+    final style = TextStyle(
+      fontWeight: isBold ? FontWeight.bold : null,
+      fontSize: isBold ? 18 : 14,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text(label, style: style), Text(value, style: style)],
+        children: [
+          Text(label, style: style),
+          Text(value, style: style),
+        ],
       ),
     );
   }
@@ -309,13 +362,28 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildField(descController, 'Description'),
-            _buildField(qtyController, 'Quantity', keyboardType: TextInputType.number),
-            _buildField(rateController, 'Rate', keyboardType: TextInputType.number),
-            _buildField(taxController, 'Tax Rate (%)', keyboardType: TextInputType.number),
+            _buildField(
+              qtyController,
+              'Quantity',
+              keyboardType: TextInputType.number,
+            ),
+            _buildField(
+              rateController,
+              'Rate',
+              keyboardType: TextInputType.number,
+            ),
+            _buildField(
+              taxController,
+              'Tax Rate (%)',
+              keyboardType: TextInputType.number,
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () {
               final qty = double.tryParse(qtyController.text) ?? 0.0;
@@ -344,9 +412,15 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
   }
 
   void _saveInvoice() {
-    if (_selectedProfile == null || _clientNameController.text.isEmpty || _items.isEmpty) {
+    if (_selectedProfile == null ||
+        _clientNameController.text.isEmpty ||
+        _items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all required fields and add at least one item.')),
+        const SnackBar(
+          content: Text(
+            'Please fill all required fields and add at least one item.',
+          ),
+        ),
       );
       return;
     }
@@ -372,7 +446,9 @@ class _InvoiceBuilderPageState extends State<InvoiceBuilderPage> {
       bankHolder: _bankHolderController.text,
     );
 
-    final finalItems = _items.map((it) => it.copyWith(invoiceId: invoiceId)).toList();
+    final finalItems = _items
+        .map((it) => it.copyWith(invoiceId: invoiceId))
+        .toList();
     context.read<BusinessBloc>().add(SaveInvoice(invoice, finalItems));
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/amortization_point.dart';
 import '../../../../core/utils/currency_formatter.dart';
 

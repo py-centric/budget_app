@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/category_limit.dart';
 import '../../../../core/widgets/adaptive_segmented_control.dart';

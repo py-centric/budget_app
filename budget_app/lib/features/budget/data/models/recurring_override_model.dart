@@ -1,3 +1,4 @@
+import 'package:budget_app/core/utils/money_units.dart';
 import '../../domain/entities/recurring_override.dart';
 
 class RecurringOverrideModel extends RecurringOverride {
@@ -16,7 +17,7 @@ class RecurringOverrideModel extends RecurringOverride {
       recurringTransactionId: map['recurring_transaction_id'] as String,
       targetDate: DateTime.parse(map['target_date'] as String),
       newAmount: map['new_amount'] != null
-          ? (map['new_amount'] as num).toDouble()
+          ? MoneyUnits.quantizeMajorUnits((map['new_amount'] as num).toDouble())
           : null,
       newDate: map['new_date'] != null
           ? DateTime.parse(map['new_date'] as String)
@@ -30,7 +31,9 @@ class RecurringOverrideModel extends RecurringOverride {
       'id': id,
       'recurring_transaction_id': recurringTransactionId,
       'target_date': targetDate.toIso8601String(),
-      'new_amount': newAmount,
+      'new_amount': newAmount == null
+          ? null
+          : MoneyUnits.quantizeMajorUnits(newAmount!),
       'new_date': newDate?.toIso8601String(),
       'is_deleted': isDeleted ? 1 : 0,
     };

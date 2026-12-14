@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:budget_app/core/utils/currency_formatter.dart';
 import 'package:budget_app/features/budget/domain/entities/expense_entry.dart';
@@ -60,16 +60,27 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
     final fallback = widget.isExpense ? Icons.money_off : Icons.attach_money;
     if (iconName == null || iconName.isEmpty) return fallback;
     const iconMap = <String, IconData>{
-      'attach_money': Icons.attach_money, 'card_giftcard': Icons.card_giftcard,
-      'restaurant': Icons.restaurant, 'directions_car': Icons.directions_car,
-      'home': Icons.home, 'shopping_cart': Icons.shopping_cart,
-      'flight': Icons.flight, 'school': Icons.school,
-      'medical_services': Icons.medical_services, 'sports_esports': Icons.sports_esports,
-      'checkroom': Icons.checkroom, 'pets': Icons.pets,
-      'fitness_center': Icons.fitness_center, 'local_pharmacy': Icons.local_pharmacy,
-      'electrical_services': Icons.electrical_services, 'handyman': Icons.handyman,
-      'payments': Icons.payments, 'savings': Icons.savings,
-      'work': Icons.work, 'business': Icons.business, 'money_off': Icons.money_off,
+      'attach_money': Icons.attach_money,
+      'card_giftcard': Icons.card_giftcard,
+      'restaurant': Icons.restaurant,
+      'directions_car': Icons.directions_car,
+      'home': Icons.home,
+      'shopping_cart': Icons.shopping_cart,
+      'flight': Icons.flight,
+      'school': Icons.school,
+      'medical_services': Icons.medical_services,
+      'sports_esports': Icons.sports_esports,
+      'checkroom': Icons.checkroom,
+      'pets': Icons.pets,
+      'fitness_center': Icons.fitness_center,
+      'local_pharmacy': Icons.local_pharmacy,
+      'electrical_services': Icons.electrical_services,
+      'handyman': Icons.handyman,
+      'payments': Icons.payments,
+      'savings': Icons.savings,
+      'work': Icons.work,
+      'business': Icons.business,
+      'money_off': Icons.money_off,
     };
     return iconMap[iconName] ?? fallback;
   }
@@ -111,8 +122,9 @@ class _CategoryGroupedListState extends State<CategoryGroupedList> {
   static DateTime _dateOf(dynamic e) =>
       e is ExpenseEntry ? e.date : (e is IncomeEntry ? e.date : DateTime(0));
 
-  static String? _descriptionOf(dynamic e) =>
-      e is ExpenseEntry ? e.description : (e is IncomeEntry ? e.description : null);
+  static String? _descriptionOf(dynamic e) => e is ExpenseEntry
+      ? e.description
+      : (e is IncomeEntry ? e.description : null);
 
   @override
   Widget build(BuildContext context) {

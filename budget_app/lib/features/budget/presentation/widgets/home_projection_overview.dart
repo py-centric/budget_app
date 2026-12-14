@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../bloc/projection_bloc.dart';
@@ -233,9 +233,9 @@ class _HomeProjectionOverviewState extends State<HomeProjectionOverview> {
             ),
             belowBarData: BarAreaData(
               show: true,
-              color: DomainColors.of(context).incomeColor.withValues(
-                alpha: 0.1,
-              ),
+              color: DomainColors.of(
+                context,
+              ).incomeColor.withValues(alpha: 0.1),
               applyCutOffY: true,
               cutOffY: 0,
             ),

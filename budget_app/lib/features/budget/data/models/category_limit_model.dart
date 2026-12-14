@@ -1,3 +1,4 @@
+import 'package:budget_app/core/utils/money_units.dart';
 import '../../domain/entities/category_limit.dart';
 
 class CategoryLimitModel extends CategoryLimit {
@@ -14,7 +15,7 @@ class CategoryLimitModel extends CategoryLimit {
     return CategoryLimitModel(
       id: map['id'] as String,
       categoryId: map['category_id'] as String,
-      amount: (map['amount'] as num).toDouble(),
+      amount: MoneyUnits.quantizeMajorUnits((map['amount'] as num).toDouble()),
       period: map['period'] == 'weekly'
           ? LimitPeriod.weekly
           : LimitPeriod.monthly,
@@ -27,7 +28,7 @@ class CategoryLimitModel extends CategoryLimit {
     return {
       'id': id,
       'category_id': categoryId,
-      'amount': amount,
+      'amount': MoneyUnits.quantizeMajorUnits(amount),
       'period': period == LimitPeriod.weekly ? 'weekly' : 'monthly',
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),

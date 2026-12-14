@@ -52,7 +52,9 @@ void main() {
       );
 
       final foodRule = updated.firstWhere((r) => r.categoryId == 'food');
-      final transportRule = updated.firstWhere((r) => r.categoryId == 'transport');
+      final transportRule = updated.firstWhere(
+        (r) => r.categoryId == 'transport',
+      );
       expect(foodRule.source, LearningSource.correction);
       expect(foodRule.weight, greaterThan(transportRule.weight));
 

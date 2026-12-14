@@ -67,8 +67,7 @@ class ReconciliationState extends Equatable {
       selectedReceiptId: clearSelectedReceipt
           ? null
           : (selectedReceiptId ?? this.selectedReceiptId),
-      resolvedDuplicateIds:
-          resolvedDuplicateIds ?? this.resolvedDuplicateIds,
+      resolvedDuplicateIds: resolvedDuplicateIds ?? this.resolvedDuplicateIds,
       excludedReceiptIds: excludedReceiptIds ?? this.excludedReceiptIds,
       lastExport: lastExport ?? this.lastExport,
       exporting: exporting ?? this.exporting,
@@ -148,7 +147,9 @@ class ReconciliationCubit extends Cubit<ReconciliationState> {
       );
 
       final receiptId = 'tx_rcpt_${expense.id}';
-      final existing = state.receipts.where((r) => r.id == receiptId).firstOrNull;
+      final existing = state.receipts
+          .where((r) => r.id == receiptId)
+          .firstOrNull;
       if (existing != null) {
         syncedReceipts.add(existing);
       } else {
@@ -192,10 +193,7 @@ class ReconciliationCubit extends Cubit<ReconciliationState> {
           ? ReconciliationStatus.discrepancy
           : ReconciliationStatus.reconciled;
       _statuses[transactionId] = nextStatus;
-      return e.copyWith(
-        bankAmountCents: bankAmountCents,
-        status: nextStatus,
-      );
+      return e.copyWith(bankAmountCents: bankAmountCents, status: nextStatus);
     }).toList();
     emit(state.copyWith(entries: updated));
   }

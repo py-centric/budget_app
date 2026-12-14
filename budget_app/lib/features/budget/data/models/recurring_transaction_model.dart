@@ -1,3 +1,4 @@
+import 'package:budget_app/core/utils/money_units.dart';
 import '../../domain/entities/recurring_transaction.dart';
 
 class RecurringTransactionModel extends RecurringTransaction {
@@ -19,7 +20,7 @@ class RecurringTransactionModel extends RecurringTransaction {
       id: map['id'] as String,
       budgetId: map['budget_id'] as String? ?? 'default',
       type: map['type'] as String,
-      amount: (map['amount'] as num).toDouble(),
+      amount: MoneyUnits.quantizeMajorUnits((map['amount'] as num).toDouble()),
       categoryId: map['category_id'] as String,
       description: map['description'] as String,
       startDate: DateTime.parse(map['start_date'] as String),
@@ -41,7 +42,7 @@ class RecurringTransactionModel extends RecurringTransaction {
       'id': id,
       'budget_id': budgetId,
       'type': type,
-      'amount': amount,
+      'amount': MoneyUnits.quantizeMajorUnits(amount),
       'category_id': categoryId,
       'description': description,
       'start_date': startDate.toIso8601String(),

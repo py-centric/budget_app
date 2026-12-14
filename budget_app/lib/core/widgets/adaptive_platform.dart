@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Returns `true` when the ambient [ThemeData.platform] is an Apple platform
 /// (`iOS` or `macOS`) so adaptive widgets render Cupertino equivalents.

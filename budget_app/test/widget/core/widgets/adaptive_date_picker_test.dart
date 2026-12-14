@@ -1,6 +1,6 @@
 import 'package:budget_app/core/widgets/adaptive_date_picker.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/adaptive_test_harness.dart';
@@ -33,23 +33,21 @@ void main() {
   }
 
   group('showAdaptiveDatePicker - Android branch', () {
-    testWidgets('opens the Material DatePickerDialog and resolves on OK',
-        (tester) async {
+    testWidgets('opens the Material DatePickerDialog and resolves on OK', (
+      tester,
+    ) async {
       late Future<DateTime?> future;
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
-        child: launcher(
-          (BuildContext context) {
-            future = showAdaptiveDatePicker(
-              context: context,
-              initialDate: initialDate,
-              firstDate: firstDate,
-              lastDate: lastDate,
-            );
-          },
-          (_) {},
-        ),
+        child: launcher((BuildContext context) {
+          future = showAdaptiveDatePicker(
+            context: context,
+            initialDate: initialDate,
+            firstDate: firstDate,
+            lastDate: lastDate,
+          );
+        }, (_) {}),
       );
 
       await tester.tap(find.text('Pick date'));
@@ -67,17 +65,14 @@ void main() {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
-        child: launcher(
-          (BuildContext context) {
-            future = showAdaptiveDatePicker(
-              context: context,
-              initialDate: initialDate,
-              firstDate: firstDate,
-              lastDate: lastDate,
-            );
-          },
-          (_) {},
-        ),
+        child: launcher((BuildContext context) {
+          future = showAdaptiveDatePicker(
+            context: context,
+            initialDate: initialDate,
+            firstDate: firstDate,
+            lastDate: lastDate,
+          );
+        }, (_) {}),
       );
 
       await tester.tap(find.text('Pick date'));
@@ -91,76 +86,71 @@ void main() {
 
   group('showAdaptiveDatePicker - iOS branch', () {
     testWidgets(
-        'hosts a CupertinoDatePicker in a popup with a Done/Cancel bar',
-        (tester) async {
-      late Future<DateTime?> future;
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.iOS,
-        child: launcher(
-          (BuildContext context) {
+      'hosts a CupertinoDatePicker in a popup with a Done/Cancel bar',
+      (tester) async {
+        late Future<DateTime?> future;
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.iOS,
+          child: launcher((BuildContext context) {
             future = showAdaptiveDatePicker(
               context: context,
               initialDate: initialDate,
               firstDate: firstDate,
               lastDate: lastDate,
             );
-          },
-          (_) {},
-        ),
-      );
+          }, (_) {}),
+        );
 
-      await tester.tap(find.text('Pick date'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Pick date'));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(CupertinoDatePicker), findsOneWidget);
-      expect(find.byType(DatePickerDialog), findsNothing);
-      expect(find.text('Done'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
-      expect(future, isNotNull);
-    });
+        expect(find.byType(CupertinoDatePicker), findsOneWidget);
+        expect(find.byType(DatePickerDialog), findsNothing);
+        expect(find.text('Done'), findsOneWidget);
+        expect(find.text('Cancel'), findsOneWidget);
+        expect(future, isNotNull);
+      },
+    );
 
     testWidgets(
-        'maps initial/first/last dates and truncates the initial value to day',
-        (tester) async {
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.iOS,
-        child: launcher(
-          (BuildContext context) {
+      'maps initial/first/last dates and truncates the initial value to day',
+      (tester) async {
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.iOS,
+          child: launcher((BuildContext context) {
             showAdaptiveDatePicker(
               context: context,
               initialDate: DateTime(2026, 11, 2, 15, 45),
               firstDate: firstDate,
               lastDate: lastDate,
             );
-          },
-          (_) {},
-        ),
-      );
+          }, (_) {}),
+        );
 
-      await tester.tap(find.text('Pick date'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Pick date'));
+        await tester.pumpAndSettle();
 
-      final CupertinoDatePicker picker = tester.widget(
-        find.byType(CupertinoDatePicker),
-      );
-      expect(picker.mode, CupertinoDatePickerMode.date);
-      expect(picker.initialDateTime, DateTime(2026, 11, 2));
-      expect(picker.minimumDate, firstDate);
-      expect(picker.maximumDate, lastDate);
-    });
+        final CupertinoDatePicker picker = tester.widget(
+          find.byType(CupertinoDatePicker),
+        );
+        expect(picker.mode, CupertinoDatePickerMode.date);
+        expect(picker.initialDateTime, DateTime(2026, 11, 2));
+        expect(picker.minimumDate, firstDate);
+        expect(picker.maximumDate, lastDate);
+      },
+    );
 
     testWidgets(
-        'wheel changes do not resolve before Done; Done returns the last value',
-        (tester) async {
-      bool completed = false;
-      DateTime? result;
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.iOS,
-        child: launcher(
-          (BuildContext context) {
+      'wheel changes do not resolve before Done; Done returns the last value',
+      (tester) async {
+        bool completed = false;
+        DateTime? result;
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.iOS,
+          child: launcher((BuildContext context) {
             showAdaptiveDatePicker(
               context: context,
               initialDate: initialDate,
@@ -170,45 +160,44 @@ void main() {
               completed = true;
               result = value;
             });
-          },
-          (_) {},
-        ),
-      );
+          }, (_) {}),
+        );
 
-      await tester.tap(find.text('Pick date'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Pick date'));
+        await tester.pumpAndSettle();
 
-      await tester.drag(
-        find.byType(CupertinoDatePicker),
-        const Offset(0, -72),
-      );
-      await tester.pumpAndSettle();
-      expect(completed, isFalse,
-          reason: 'the wheel must not resolve the Future while dragging');
+        await tester.drag(
+          find.byType(CupertinoDatePicker),
+          const Offset(0, -72),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          completed,
+          isFalse,
+          reason: 'the wheel must not resolve the Future while dragging',
+        );
 
-      await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
 
-      expect(completed, isTrue);
-      expect(result, isNotNull);
-    });
+        expect(completed, isTrue);
+        expect(result, isNotNull);
+      },
+    );
 
     testWidgets('Cancel resolves null', (tester) async {
       late Future<DateTime?> future;
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
-        child: launcher(
-          (BuildContext context) {
-            future = showAdaptiveDatePicker(
-              context: context,
-              initialDate: initialDate,
-              firstDate: firstDate,
-              lastDate: lastDate,
-            );
-          },
-          (_) {},
-        ),
+        child: launcher((BuildContext context) {
+          future = showAdaptiveDatePicker(
+            context: context,
+            initialDate: initialDate,
+            firstDate: firstDate,
+            lastDate: lastDate,
+          );
+        }, (_) {}),
       );
 
       await tester.tap(find.text('Pick date'));
@@ -221,21 +210,19 @@ void main() {
   });
 
   group('showAdaptiveTimePicker', () {
-    testWidgets('Android branch opens the Material TimePickerDialog',
-        (tester) async {
+    testWidgets('Android branch opens the Material TimePickerDialog', (
+      tester,
+    ) async {
       late Future<TimeOfDay?> future;
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
-        child: launcher(
-          (_) {},
-          (BuildContext context) {
-            future = showAdaptiveTimePicker(
-              context: context,
-              initialTime: initialTime,
-            );
-          },
-        ),
+        child: launcher((_) {}, (BuildContext context) {
+          future = showAdaptiveTimePicker(
+            context: context,
+            initialTime: initialTime,
+          );
+        }),
       );
 
       await tester.tap(find.text('Pick time'));
@@ -250,25 +237,23 @@ void main() {
       expect(result?.minute, 30);
     });
 
-    testWidgets('iOS branch hosts CupertinoDatePicker in time mode with Done',
-        (tester) async {
+    testWidgets('iOS branch hosts CupertinoDatePicker in time mode with Done', (
+      tester,
+    ) async {
       bool completed = false;
       TimeOfDay? result;
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
-        child: launcher(
-          (_) {},
-          (BuildContext context) {
-            showAdaptiveTimePicker(
-              context: context,
-              initialTime: initialTime,
-            ).then((TimeOfDay? value) {
-              completed = true;
-              result = value;
-            });
-          },
-        ),
+        child: launcher((_) {}, (BuildContext context) {
+          showAdaptiveTimePicker(
+            context: context,
+            initialTime: initialTime,
+          ).then((TimeOfDay? value) {
+            completed = true;
+            result = value;
+          });
+        }),
       );
 
       await tester.tap(find.text('Pick time'));
@@ -294,15 +279,12 @@ void main() {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
-        child: launcher(
-          (_) {},
-          (BuildContext context) {
-            future = showAdaptiveTimePicker(
-              context: context,
-              initialTime: initialTime,
-            );
-          },
-        ),
+        child: launcher((_) {}, (BuildContext context) {
+          future = showAdaptiveTimePicker(
+            context: context,
+            initialTime: initialTime,
+          );
+        }),
       );
 
       await tester.tap(find.text('Pick time'));
@@ -319,17 +301,14 @@ void main() {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.macOS,
-        child: launcher(
-          (BuildContext context) {
-            showAdaptiveDatePicker(
-              context: context,
-              initialDate: initialDate,
-              firstDate: firstDate,
-              lastDate: lastDate,
-            );
-          },
-          (_) {},
-        ),
+        child: launcher((BuildContext context) {
+          showAdaptiveDatePicker(
+            context: context,
+            initialDate: initialDate,
+            firstDate: firstDate,
+            lastDate: lastDate,
+          );
+        }, (_) {}),
       );
 
       await tester.tap(find.text('Pick date'));

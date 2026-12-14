@@ -1,3 +1,4 @@
+import 'package:budget_app/core/utils/money_units.dart';
 import '../../domain/entities/transaction_split.dart';
 
 class TransactionSplitModel extends TransactionSplit {
@@ -29,7 +30,7 @@ class TransactionSplitModel extends TransactionSplit {
       parentTransactionId: map['parent_transaction_id'] as String,
       parentTransactionType: map['parent_transaction_type'] as String,
       categoryId: map['category_id'] as String,
-      amount: (map['amount'] as num).toDouble(),
+      amount: MoneyUnits.quantizeMajorUnits((map['amount'] as num).toDouble()),
       note: map['note'] as String?,
       createdAt: DateTime.parse(map['created_at'] as String),
     );
@@ -41,7 +42,7 @@ class TransactionSplitModel extends TransactionSplit {
       'parent_transaction_id': parentTransactionId,
       'parent_transaction_type': parentTransactionType,
       'category_id': categoryId,
-      'amount': amount,
+      'amount': MoneyUnits.quantizeMajorUnits(amount),
       'note': note,
       'created_at': createdAt.toIso8601String(),
     };

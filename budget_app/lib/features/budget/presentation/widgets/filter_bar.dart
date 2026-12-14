@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/income_entry.dart';
 import '../../domain/entities/expense_entry.dart';
@@ -24,13 +24,25 @@ class FilterBar extends StatefulWidget {
   final Function(ExpenseEntry) onDeleteExpense;
   final Function(ExpenseEntry)? onConfirmExpense;
   final Widget Function(
-    List<IncomeEntry>, Function(IncomeEntry), Function(IncomeEntry), Function(IncomeEntry)?,
-    SortField, SortOrder, GroupMode,
-  ) incomeListBuilder;
+    List<IncomeEntry>,
+    Function(IncomeEntry),
+    Function(IncomeEntry),
+    Function(IncomeEntry)?,
+    SortField,
+    SortOrder,
+    GroupMode,
+  )
+  incomeListBuilder;
   final Widget Function(
-    List<ExpenseEntry>, Function(ExpenseEntry), Function(ExpenseEntry), Function(ExpenseEntry)?,
-    SortField, SortOrder, GroupMode,
-  ) expenseListBuilder;
+    List<ExpenseEntry>,
+    Function(ExpenseEntry),
+    Function(ExpenseEntry),
+    Function(ExpenseEntry)?,
+    SortField,
+    SortOrder,
+    GroupMode,
+  )
+  expenseListBuilder;
 
   const FilterBar({
     super.key,
@@ -53,26 +65,41 @@ class FilterBar extends StatefulWidget {
 class _FilterBarState extends State<FilterBar> {
   FilterState _filterState = const FilterState();
 
-  String get _currencyCode => context.read<SettingsBloc>().state.settings.currencyCode;
+  String get _currencyCode =>
+      context.read<SettingsBloc>().state.settings.currencyCode;
 
   void _updateSearchQuery(String query) => setState(
-    () => _filterState = _filterState.copyWith(searchQuery: query, clearSearchQuery: query.isEmpty),
+    () => _filterState = _filterState.copyWith(
+      searchQuery: query,
+      clearSearchQuery: query.isEmpty,
+    ),
   );
 
-  void _clearSearch() => setState(() => _filterState = _filterState.copyWith(clearSearchQuery: true));
+  void _clearSearch() => setState(
+    () => _filterState = _filterState.copyWith(clearSearchQuery: true),
+  );
 
   void _updateAmountFilter(AmountFilter? filter) => setState(
-    () => _filterState = _filterState.copyWith(amountFilter: filter, clearAmountFilter: filter == null),
+    () => _filterState = _filterState.copyWith(
+      amountFilter: filter,
+      clearAmountFilter: filter == null,
+    ),
   );
 
-  void _clearAmountFilter() => setState(() => _filterState = _filterState.copyWith(clearAmountFilter: true));
+  void _clearAmountFilter() => setState(
+    () => _filterState = _filterState.copyWith(clearAmountFilter: true),
+  );
 
   void _updateScope(FilterScope? scope) {
-    if (scope != null) setState(() => _filterState = _filterState.copyWith(scope: scope));
+    if (scope != null) {
+      setState(() => _filterState = _filterState.copyWith(scope: scope));
+    }
   }
 
   void _updateEntryStatus(EntryStatus? status) {
-    if (status != null) setState(() => _filterState = _filterState.copyWith(entryStatus: status));
+    if (status != null) {
+      setState(() => _filterState = _filterState.copyWith(entryStatus: status));
+    }
   }
 
   void _clearAll() => setState(() => _filterState = _filterState.clearAll());
@@ -83,7 +110,12 @@ class _FilterBarState extends State<FilterBar> {
       context: context,
       isScrollControlled: true,
       builder: (context) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(context).viewInsets.bottom + 16,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,7 +124,10 @@ class _FilterBarState extends State<FilterBar> {
               children: [
                 Text('Search', style: Theme.of(context).textTheme.titleLarge),
                 const Spacer(),
-                IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -102,7 +137,9 @@ class _FilterBarState extends State<FilterBar> {
               decoration: InputDecoration(
                 hintText: 'Search by description...',
                 prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               onSubmitted: (value) {
                 _updateSearchQuery(value);
@@ -143,7 +180,8 @@ class _FilterBarState extends State<FilterBar> {
       isScrollControlled: true,
       builder: (context) => AmountFilterSheet(
         initialValue: _filterState.amountFilter,
-        onChanged: (f) => f == null ? _clearAmountFilter() : _updateAmountFilter(f),
+        onChanged: (f) =>
+            f == null ? _clearAmountFilter() : _updateAmountFilter(f),
       ),
     );
   }
@@ -194,8 +232,14 @@ class _FilterBarState extends State<FilterBar> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredIncome = filterIncomeEntries(widget.incomeEntries, _filterState);
-    final filteredExpenses = filterExpenseEntries(widget.expenseEntries, _filterState);
+    final filteredIncome = filterIncomeEntries(
+      widget.incomeEntries,
+      _filterState,
+    );
+    final filteredExpenses = filterExpenseEntries(
+      widget.expenseEntries,
+      _filterState,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,7 +260,8 @@ class _FilterBarState extends State<FilterBar> {
                             FilterActionChipButton(
                               icon: Icons.search,
                               label: 'Search',
-                              isActive: _filterState.searchQuery?.isNotEmpty == true,
+                              isActive:
+                                  _filterState.searchQuery?.isNotEmpty == true,
                               onPressed: () => _showSearchSheet(context),
                             ),
                             const SizedBox(width: 8),
@@ -244,7 +289,8 @@ class _FilterBarState extends State<FilterBar> {
                         ),
                       ),
                     ),
-                    if (_filterState.hasActiveFilters || _filterState.hasActiveDisplayOptions) ...[
+                    if (_filterState.hasActiveFilters ||
+                        _filterState.hasActiveDisplayOptions) ...[
                       const SizedBox(width: 8),
                       TextButton.icon(
                         onPressed: _clearAll,
@@ -299,9 +345,11 @@ class _FilterBarState extends State<FilterBar> {
           ),
         ),
         const SizedBox(height: 8),
-        if (_filterState.scope == FilterScope.incomeOnly || _filterState.scope == FilterScope.both)
+        if (_filterState.scope == FilterScope.incomeOnly ||
+            _filterState.scope == FilterScope.both)
           _buildIncomeSection(filteredIncome),
-        if (_filterState.scope == FilterScope.expenseOnly || _filterState.scope == FilterScope.both)
+        if (_filterState.scope == FilterScope.expenseOnly ||
+            _filterState.scope == FilterScope.both)
           _buildExpenseSection(filteredExpenses),
       ],
     );
@@ -320,7 +368,9 @@ class _FilterBarState extends State<FilterBar> {
 
   Widget _buildIncomeSection(List<IncomeEntry> filtered) {
     final showEmptyState =
-        _filterState.hasActiveFilters && filtered.isEmpty && widget.incomeEntries.isNotEmpty;
+        _filterState.hasActiveFilters &&
+        filtered.isEmpty &&
+        widget.incomeEntries.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,7 +401,9 @@ class _FilterBarState extends State<FilterBar> {
 
   Widget _buildExpenseSection(List<ExpenseEntry> filtered) {
     final showEmptyState =
-        _filterState.hasActiveFilters && filtered.isEmpty && widget.expenseEntries.isNotEmpty;
+        _filterState.hasActiveFilters &&
+        filtered.isEmpty &&
+        widget.expenseEntries.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/math_expression_parser.dart';
@@ -257,7 +257,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
                 dropdownKey: const Key('expense_account_dropdown'),
                 selectedAccountId: _selectedAccountId,
                 availableAccounts: availableAccounts,
-                onChanged: (value) => setState(() => _selectedAccountId = value),
+                onChanged: (value) =>
+                    setState(() => _selectedAccountId = value),
               ),
               const SizedBox(height: 12),
               TextFormField(

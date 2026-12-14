@@ -42,49 +42,52 @@ void main() {
     const calculator = CalculateEmployeePayslip();
     const pdfGen = GeneratePayslipPdf();
 
-    test('calculates salaried employee with overtime, bonus, and PDF output', () async {
-      final employee = Employee(
-        id: 'emp_1',
-        employeeCode: 'EMP-001',
-        fullName: 'Thabo Mokoena',
-        roleTitle: 'Staff Engineer',
-        department: 'Engineering',
-        email: 'thabo@example.com',
-        employmentType: EmploymentType.fullTime,
-        payBasis: PayBasis.salaried,
-        baseRateCents: 4500000,
-        standardHoursPerMonth: 160,
-        taxSchedule: PayrollTaxSchedule.zaSars,
-        pensionContributionPct: 7.5,
-        medicalDeductionCents: 250000,
-        defaultAllowanceCents: 100000,
-        bankName: 'FNB',
-        bankAccountLast4: '4321',
-        startDate: DateTime(2025, 1, 1),
-      );
+    test(
+      'calculates salaried employee with overtime, bonus, and PDF output',
+      () async {
+        final employee = Employee(
+          id: 'emp_1',
+          employeeCode: 'EMP-001',
+          fullName: 'Thabo Mokoena',
+          roleTitle: 'Staff Engineer',
+          department: 'Engineering',
+          email: 'thabo@example.com',
+          employmentType: EmploymentType.fullTime,
+          payBasis: PayBasis.salaried,
+          baseRateCents: 4500000,
+          standardHoursPerMonth: 160,
+          taxSchedule: PayrollTaxSchedule.zaSars,
+          pensionContributionPct: 7.5,
+          medicalDeductionCents: 250000,
+          defaultAllowanceCents: 100000,
+          bankName: 'FNB',
+          bankAccountLast4: '4321',
+          startDate: DateTime(2025, 1, 1),
+        );
 
-      final slip = calculator.call(
-        employee: employee,
-        payrollRunId: 'run_1',
-        payslipId: 'ps_1',
-        payslipNumber: 'PS-2026-11-001',
-        periodMonth: '2026-11',
-        payDate: DateTime(2026, 11, 25),
-        currency: 'ZAR',
-        overtimeHours: 8,
-        bonusCents: 500000,
-      );
+        final slip = calculator.call(
+          employee: employee,
+          payrollRunId: 'run_1',
+          payslipId: 'ps_1',
+          payslipNumber: 'PS-2026-11-001',
+          periodMonth: '2026-11',
+          payDate: DateTime(2026, 11, 25),
+          currency: 'ZAR',
+          overtimeHours: 8,
+          bonusCents: 500000,
+        );
 
-      expect(slip.basePayCents, 4500000);
-      expect(slip.overtimePayCents, greaterThan(0));
-      expect(slip.bonusPayCents, 500000);
-      expect(slip.netPayCents, lessThan(slip.totalGrossCents));
-      expect(slip.totalEmployerCostCents, greaterThan(slip.totalGrossCents));
+        expect(slip.basePayCents, 4500000);
+        expect(slip.overtimePayCents, greaterThan(0));
+        expect(slip.bonusPayCents, 500000);
+        expect(slip.netPayCents, lessThan(slip.totalGrossCents));
+        expect(slip.totalEmployerCostCents, greaterThan(slip.totalGrossCents));
 
-      final pdfBytes = await pdfGen.call(slip, companyName: 'PyCentric Ltd');
-      expect(pdfBytes.length, greaterThan(400));
-      expect(String.fromCharCodes(pdfBytes.take(4)), '%PDF');
-    });
+        final pdfBytes = await pdfGen.call(slip, companyName: 'PyCentric Ltd');
+        expect(pdfBytes.length, greaterThan(400));
+        expect(String.fromCharCodes(pdfBytes.take(4)), '%PDF');
+      },
+    );
 
     test('exempts independent contractors from PAYE and statutory levies', () {
       final contractor = Employee(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
@@ -52,7 +52,9 @@ class _BudgetComparisonPageState extends State<BudgetComparisonPage> {
           return BlocBuilder<BudgetComparisonBloc, BudgetComparisonState>(
             builder: (context, state) {
               if (state is BudgetComparisonLoading) {
-                return const Center(child: CircularProgressIndicator.adaptive());
+                return const Center(
+                  child: CircularProgressIndicator.adaptive(),
+                );
               }
 
               if (state is BudgetComparisonError) {

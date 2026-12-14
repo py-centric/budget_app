@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import '../bloc/investment_bloc.dart';
@@ -30,7 +30,10 @@ class InvestmentsPage extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       'No investments yet',
-                      style: TextStyle(fontSize: 18, color: cs.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const Text('Tap + to add your first investment'),
@@ -57,9 +60,8 @@ class InvestmentsPage extends StatelessWidget {
                       children: [
                         Text(
                           'Total Value: \$${totalValue.toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -76,7 +78,10 @@ class InvestmentsPage extends StatelessWidget {
                 ),
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     itemCount: state.investments.length,
                     itemBuilder: (context, index) {
                       final investment = state.investments[index];

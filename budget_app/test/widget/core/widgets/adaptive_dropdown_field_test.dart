@@ -1,6 +1,6 @@
 import 'package:budget_app/core/widgets/adaptive_dropdown_field.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/adaptive_test_harness.dart';
@@ -24,10 +24,7 @@ void main() {
     ),
   ];
 
-  Widget buildField({
-    int? value = 1,
-    ValueChanged<int?>? onChanged,
-  }) {
+  Widget buildField({int? value = 1, ValueChanged<int?>? onChanged}) {
     return Material(
       child: Center(
         child: AdaptiveDropdownField<int>(
@@ -68,8 +65,7 @@ void main() {
       expect(reported, 2);
     });
 
-    testWidgets('null value renders the hint without crashing',
-        (tester) async {
+    testWidgets('null value renders the hint without crashing', (tester) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
@@ -82,42 +78,45 @@ void main() {
 
   group('AdaptiveDropdownField - iOS branch', () {
     testWidgets(
-        'tapping the field opens a CupertinoPicker wheel with Done/Cancel',
-        (tester) async {
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.iOS,
-        child: buildField(),
-      );
+      'tapping the field opens a CupertinoPicker wheel with Done/Cancel',
+      (tester) async {
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.iOS,
+          child: buildField(),
+        );
 
-      await tester.tap(find.text('One'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('One'));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(CupertinoPicker), findsOneWidget);
-      expect(find.byType(DropdownButtonFormField<int>), findsNothing);
-      expect(find.text('Done'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
-    });
+        expect(find.byType(CupertinoPicker), findsOneWidget);
+        expect(find.byType(DropdownButtonFormField<int>), findsNothing);
+        expect(find.text('Done'), findsOneWidget);
+        expect(find.text('Cancel'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-        'scroller starts at the selected value index (FixedExtentScrollController)',
-        (tester) async {
-      await AdaptiveTestHarness.pump(
-        tester,
-        platform: TargetPlatform.iOS,
-        child: buildField(value: 3),
-      );
+      'scroller starts at the selected value index (FixedExtentScrollController)',
+      (tester) async {
+        await AdaptiveTestHarness.pump(
+          tester,
+          platform: TargetPlatform.iOS,
+          child: buildField(value: 3),
+        );
 
-      await tester.tap(find.text('Three'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Three'));
+        await tester.pumpAndSettle();
 
-      final CupertinoPicker picker = tester.widget(find.byType(CupertinoPicker));
-      expect(picker.itemExtent, 36);
-      final FixedExtentScrollController? controller =
-          picker.scrollController;
-      expect(controller, isNotNull);
-      expect(controller!.initialItem, 2);
-    });
+        final CupertinoPicker picker = tester.widget(
+          find.byType(CupertinoPicker),
+        );
+        expect(picker.itemExtent, 36);
+        final FixedExtentScrollController? controller = picker.scrollController;
+        expect(controller, isNotNull);
+        expect(controller!.initialItem, 2);
+      },
+    );
 
     testWidgets('Cancel closes without calling onChanged', (tester) async {
       int? reported;
@@ -147,8 +146,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(find.byType(CupertinoPicker), const Offset(0, -120));
       await tester.pumpAndSettle();
-      expect(reported, isNull,
-          reason: 'dragging must not commit; only Done does');
+      expect(
+        reported,
+        isNull,
+        reason: 'dragging must not commit; only Done does',
+      );
 
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
@@ -157,8 +159,9 @@ void main() {
       expect(reported, isNot(1));
     });
 
-    testWidgets('null value renders the hint and the field stays tappable',
-        (tester) async {
+    testWidgets('null value renders the hint and the field stays tappable', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
@@ -171,8 +174,9 @@ void main() {
       expect(find.byType(CupertinoPicker), findsOneWidget);
     });
 
-    testWidgets('the field trigger provides a >= 48dp touch row',
-        (tester) async {
+    testWidgets('the field trigger provides a >= 48dp touch row', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,

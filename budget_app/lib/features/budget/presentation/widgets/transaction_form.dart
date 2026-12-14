@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/widgets/adaptive_date_picker.dart';
 import 'package:intl/intl.dart';
@@ -93,7 +93,9 @@ class _TransactionFormState extends State<TransactionForm> {
       _selectedDate = entry.date;
       _isPotential = entry.isPotential;
     } else {
-      final matching = widget.categories.where((c) => c.type == _categoryType).toList();
+      final matching = widget.categories
+          .where((c) => c.type == _categoryType)
+          .toList();
       if (matching.isNotEmpty) _selectedCategoryId = matching.first.id;
     }
   }
@@ -116,8 +118,9 @@ class _TransactionFormState extends State<TransactionForm> {
 
   String get _submitLabel => widget.isIncome ? 'Add Income' : 'Add Expense';
 
-  String get _successMessage =>
-      widget.isIncome ? 'Income added successfully!' : 'Expense added successfully!';
+  String get _successMessage => widget.isIncome
+      ? 'Income added successfully!'
+      : 'Expense added successfully!';
 
   CategoryType get _categoryType =>
       widget.isIncome ? CategoryType.income : CategoryType.expense;
@@ -137,7 +140,9 @@ class _TransactionFormState extends State<TransactionForm> {
         final newBudgetId = 'default_${newPeriod.year}_${newPeriod.month}';
         targetBudgetId = newBudgetId;
         final navBloc = context.read<NavigationBloc>();
-        final budgets = await navBloc.budgetRepository.getBudgetsForPeriod(newPeriod);
+        final budgets = await navBloc.budgetRepository.getBudgetsForPeriod(
+          newPeriod,
+        );
         if (budgets.isEmpty) {
           await navBloc.budgetRepository.addBudget(
             Budget(
@@ -162,7 +167,9 @@ class _TransactionFormState extends State<TransactionForm> {
         '',
         amount,
         effectiveCategoryId,
-        _descriptionController.text.isEmpty ? null : _descriptionController.text,
+        _descriptionController.text.isEmpty
+            ? null
+            : _descriptionController.text,
         _selectedDate,
         isRecurring: _isRecurring,
         interval: _isRecurring ? int.tryParse(_intervalController.text) : null,
@@ -187,13 +194,19 @@ class _TransactionFormState extends State<TransactionForm> {
       _isSplit = false;
       _splits = null;
     });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_successMessage)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(_successMessage)));
   }
 
   Future<_DateChoice> _showDateOutsidePeriodDialog() async {
-    final currentMonthName = DateFormat('MMMM').format(DateTime(widget.periodYear, widget.periodMonth, 1));
+    final currentMonthName = DateFormat(
+      'MMMM',
+    ).format(DateTime(widget.periodYear, widget.periodMonth, 1));
     final entryMonthName = DateFormat('MMMM').format(_selectedDate);
-    final formattedDate = DateFormat('EEEE, MMMM d, yyyy').format(_selectedDate);
+    final formattedDate = DateFormat(
+      'EEEE, MMMM d, yyyy',
+    ).format(_selectedDate);
     return await showDialog<_DateChoice>(
       context: context,
       builder: (context) => AlertDialog(
@@ -224,12 +237,16 @@ class _TransactionFormState extends State<TransactionForm> {
       return;
     }
 
-    final filteredCategories = widget.categories.where((c) => c.type == _categoryType).toList();
+    final filteredCategories = widget.categories
+        .where((c) => c.type == _categoryType)
+        .toList();
     if (filteredCategories.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            widget.isIncome ? 'No income categories available' : 'No expense categories available',
+            widget.isIncome
+                ? 'No income categories available'
+                : 'No expense categories available',
           ),
         ),
       );
@@ -274,13 +291,17 @@ class _TransactionFormState extends State<TransactionForm> {
             children: [
               Text(
                 _title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               BlocBuilder<SettingsBloc, SettingsState>(
                 builder: (context, state) {
                   final currencyCode = state.settings.currencyCode;
-                  final currencySymbol = CurrencyFormatter.getSymbol(currencyCode: currencyCode);
+                  final currencySymbol = CurrencyFormatter.getSymbol(
+                    currencyCode: currencyCode,
+                  );
 
                   return TextFormField(
                     controller: _amountController,
@@ -289,9 +310,14 @@ class _TransactionFormState extends State<TransactionForm> {
                       prefixText: '$currencySymbol ',
                       helperText: 'You can enter math like 10+5*2',
                     ),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: false),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: false,
+                    ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) return 'Please enter an amount';
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter an amount';
+                      }
                       final parsed = MathExpressionParser.evaluate(value);
                       if (parsed == null || parsed <= 0) {
                         return 'Please enter a valid positive amount or expression';
@@ -307,7 +333,8 @@ class _TransactionFormState extends State<TransactionForm> {
                 filterType: _categoryType,
                 initialValue: _selectedCategoryId,
                 labelText: 'Category',
-                onChanged: (value) => setState(() => _selectedCategoryId = value),
+                onChanged: (value) =>
+                    setState(() => _selectedCategoryId = value),
                 validator: (value) {
                   if ((value == null || value.isEmpty) && !_isSplit) {
                     return 'Please select a category';
@@ -330,19 +357,24 @@ class _TransactionFormState extends State<TransactionForm> {
                 dropdownKey: const Key('transaction_account_dropdown'),
                 selectedAccountId: _selectedAccountId,
                 availableAccounts: availableAccounts,
-                onChanged: (value) => setState(() => _selectedAccountId = value),
+                onChanged: (value) =>
+                    setState(() => _selectedAccountId = value),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Description (optional)'),
+                decoration: const InputDecoration(
+                  labelText: 'Description (optional)',
+                ),
                 maxLength: 200,
               ),
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.calendar_today),
-                title: Text('Date: ${_selectedDate.toLocal().toString().split(' ')[0]}'),
+                title: Text(
+                  'Date: ${_selectedDate.toLocal().toString().split(' ')[0]}',
+                ),
                 onTap: () async {
                   final picked = await showAdaptiveDatePicker(
                     context: context,
@@ -362,7 +394,8 @@ class _TransactionFormState extends State<TransactionForm> {
               ),
               TransactionRecurrenceSection(
                 isRecurring: _isRecurring,
-                onRecurringChanged: (value) => setState(() => _isRecurring = value),
+                onRecurringChanged: (value) =>
+                    setState(() => _isRecurring = value),
                 intervalController: _intervalController,
                 selectedUnit: _selectedUnit,
                 onUnitChanged: (value) => setState(() => _selectedUnit = value),
@@ -375,7 +408,9 @@ class _TransactionFormState extends State<TransactionForm> {
                 onPressed: _submit,
                 icon: Icon(_submitIcon),
                 label: Text(_submitLabel),
-                style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
               ),
             ],
           ),

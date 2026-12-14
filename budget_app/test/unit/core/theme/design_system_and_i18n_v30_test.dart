@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:budget_app/core/localization/app_localizations.dart';
 import 'package:budget_app/core/theme/accent_seed_presets.dart';
@@ -25,14 +25,19 @@ void main() {
       expect(AppSurfaceTokens.concentricRadius(8, 12), 0);
     });
 
-    test('resolves adaptive density tokens for compact, balanced, comfortable', () {
-      final compact = AppSurfaceTokens.forDensity(UiDensityMode.compact);
-      final balanced = AppSurfaceTokens.forDensity(UiDensityMode.balanced);
-      final comfortable = AppSurfaceTokens.forDensity(UiDensityMode.comfortable);
+    test(
+      'resolves adaptive density tokens for compact, balanced, comfortable',
+      () {
+        final compact = AppSurfaceTokens.forDensity(UiDensityMode.compact);
+        final balanced = AppSurfaceTokens.forDensity(UiDensityMode.balanced);
+        final comfortable = AppSurfaceTokens.forDensity(
+          UiDensityMode.comfortable,
+        );
 
-      expect(compact.cardPadding, lessThan(balanced.cardPadding));
-      expect(balanced.cardPadding, lessThan(comfortable.cardPadding));
-    });
+        expect(compact.cardPadding, lessThan(balanced.cardPadding));
+        expect(balanced.cardPadding, lessThan(comfortable.cardPadding));
+      },
+    );
   });
 
   group('DashboardConfig v30 Layout & Backward Compatibility', () {

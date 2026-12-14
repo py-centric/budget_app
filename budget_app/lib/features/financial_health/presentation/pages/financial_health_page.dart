@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/financial_health_bloc.dart';
 import '../bloc/financial_health_event.dart';
@@ -57,7 +57,9 @@ class _FinancialHealthPageState extends State<FinancialHealthPage> {
                 if (state is FinancialHealthLoaded) {
                   return _buildResults(state.score);
                 }
-                return const Center(child: CircularProgressIndicator.adaptive());
+                return const Center(
+                  child: CircularProgressIndicator.adaptive(),
+                );
               },
             ),
           ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/tax_estimate.dart';
 import '../../domain/usecases/calculate_tax.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';

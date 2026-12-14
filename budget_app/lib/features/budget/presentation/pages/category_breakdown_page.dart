@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
@@ -42,8 +42,16 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
   static const List<int> _durations = [1, 3, 6, 12];
   static const List<String> _durationLabels = ['1M', '3M', '6M', '1Y'];
   static const List<Color> _budgetColors = [
-    Colors.blue, Colors.teal, Colors.orange, Colors.purple, Colors.red,
-    Colors.green, Colors.indigo, Colors.pink, Colors.cyan, Colors.brown,
+    Colors.blue,
+    Colors.teal,
+    Colors.orange,
+    Colors.purple,
+    Colors.red,
+    Colors.green,
+    Colors.indigo,
+    Colors.pink,
+    Colors.cyan,
+    Colors.brown,
   ];
 
   @override
@@ -100,7 +108,8 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
   }
 
   List<BudgetPeriod> _buildRangePeriods() => [
-    for (int i = 0; i < _selectedDuration; i++) _offsetPeriod(_rangeEndPeriod, -i),
+    for (int i = 0; i < _selectedDuration; i++)
+      _offsetPeriod(_rangeEndPeriod, -i),
   ];
 
   Future<void> _startRangeLoad() async {
@@ -121,7 +130,9 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
         results['${period.year}-${period.month}'] = summary;
       }
       if (!mounted || generation != _loadGeneration) return;
-      _loadedSummaries..clear()..addAll(results);
+      _loadedSummaries
+        ..clear()
+        ..addAll(results);
       final available = _getAvailableBudgetIds();
       _selectedBudgetIds.retainWhere(available.contains);
       if (_selectedBudgetIds.isEmpty) _selectedBudgetIds.addAll(available);
@@ -175,9 +186,14 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
   String _rangeLabel() {
     final lastDate = DateTime(_rangeEndPeriod.year, _rangeEndPeriod.month);
     if (_selectedDuration == 1) return DateFormat('MMMM yyyy').format(lastDate);
-    final firstPeriod = _offsetPeriod(_rangeEndPeriod, -(_selectedDuration - 1));
+    final firstPeriod = _offsetPeriod(
+      _rangeEndPeriod,
+      -(_selectedDuration - 1),
+    );
     final firstDate = DateTime(firstPeriod.year, firstPeriod.month);
-    final firstFmt = firstPeriod.year == _rangeEndPeriod.year ? 'MMMM' : 'MMMM yyyy';
+    final firstFmt = firstPeriod.year == _rangeEndPeriod.year
+        ? 'MMMM'
+        : 'MMMM yyyy';
     return '${DateFormat(firstFmt).format(firstDate)} - ${DateFormat('MMMM yyyy').format(lastDate)}';
   }
 
@@ -240,7 +256,11 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline, size: 64, color: Theme.of(context).colorScheme.error),
+            Icon(
+              Icons.error_outline,
+              size: 64,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text('Error: $_rangeError'),
             const SizedBox(height: AppSpacing.md),
@@ -254,7 +274,11 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
     }
 
     final summary = _getFilteredSummary();
-    final currencyCode = context.watch<SettingsBloc>().state.settings.currencyCode;
+    final currencyCode = context
+        .watch<SettingsBloc>()
+        .state
+        .settings
+        .currencyCode;
     final totalIncome = summary.totalIncome;
     final totalExpenses = summary.totalExpenses;
     final net = totalIncome - totalExpenses;
@@ -296,8 +320,12 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
               budgetName: _budgetName,
               budgetColor: _budgetColor,
               onToggleBudget: (id, isSelected) => setState(() {
-                isSelected ? _selectedBudgetIds.add(id) : _selectedBudgetIds.remove(id);
-                if (_selectedBudgetIds.isEmpty) _selectedBudgetIds.addAll(_getAvailableBudgetIds());
+                isSelected
+                    ? _selectedBudgetIds.add(id)
+                    : _selectedBudgetIds.remove(id);
+                if (_selectedBudgetIds.isEmpty) {
+                  _selectedBudgetIds.addAll(_getAvailableBudgetIds());
+                }
               }),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -326,18 +354,28 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
           const SizedBox(height: AppSpacing.lg),
           if (incomeByCategory.isNotEmpty) ...[
             ..._buildCategorySection(
-              context: context, header: 'INCOME BY CATEGORY', totalLabel: 'Total Income',
-              groups: incomeByCategory, grandTotal: totalIncome, currencyCode: currencyCode,
-              isExpense: false, collapsedSet: _collapsedIncomeCategories,
+              context: context,
+              header: 'INCOME BY CATEGORY',
+              totalLabel: 'Total Income',
+              groups: incomeByCategory,
+              grandTotal: totalIncome,
+              currencyCode: currencyCode,
+              isExpense: false,
+              collapsedSet: _collapsedIncomeCategories,
               totalColor: Theme.of(context).colorScheme.primary,
             ),
             const SizedBox(height: AppSpacing.lg),
           ],
           if (expenseByCategory.isNotEmpty)
             ..._buildCategorySection(
-              context: context, header: 'EXPENSES BY CATEGORY', totalLabel: 'Total Expenses',
-              groups: expenseByCategory, grandTotal: totalExpenses, currencyCode: currencyCode,
-              isExpense: true, collapsedSet: _collapsedExpenseCategories,
+              context: context,
+              header: 'EXPENSES BY CATEGORY',
+              totalLabel: 'Total Expenses',
+              groups: expenseByCategory,
+              grandTotal: totalExpenses,
+              currencyCode: currencyCode,
+              isExpense: true,
+              collapsedSet: _collapsedExpenseCategories,
               totalColor: Theme.of(context).colorScheme.error,
             ),
           if (incomeByCategory.isEmpty && expenseByCategory.isEmpty)
@@ -393,6 +431,11 @@ class _CategoryBreakdownPageState extends State<CategoryBreakdownPage> {
           if (!collapsedSet.remove(e.key)) collapsedSet.add(e.key);
         }),
       ),
-    CategoryBreakdownTotalRow(label: totalLabel, total: grandTotal, currencyCode: currencyCode, color: totalColor),
+    CategoryBreakdownTotalRow(
+      label: totalLabel,
+      total: grandTotal,
+      currencyCode: currencyCode,
+      color: totalColor,
+    ),
   ];
 }

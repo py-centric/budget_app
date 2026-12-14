@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:budget_app/features/loans/domain/entities/loan.dart';
@@ -24,7 +24,9 @@ class LoansPage extends StatelessWidget {
             child: BlocBuilder<LoanBloc, LoanState>(
               builder: (context, state) {
                 if (state is LoanLoading) {
-                  return const Center(child: CircularProgressIndicator.adaptive());
+                  return const Center(
+                    child: CircularProgressIndicator.adaptive(),
+                  );
                 }
 
                 if (state is LoanError) {

@@ -189,9 +189,7 @@ class ExportServiceImpl implements ExportService {
     summarySheet.appendRow([
       TextCellValue('Balance'),
       TextCellValue(
-        currencyFormat.format(
-          summary['balance'] ?? summary['netBalance'] ?? 0,
-        ),
+        currencyFormat.format(summary['balance'] ?? summary['netBalance'] ?? 0),
       ),
     ]);
     summarySheet.appendRow([]);

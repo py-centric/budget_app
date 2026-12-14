@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
@@ -169,12 +169,13 @@ class _LedgerMatchingTab extends StatelessWidget {
                         ),
                         Text(
                           'Variance: ${MoneyUnits.formatCents(totalDiscrepancyCents, currencyCode)}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: totalDiscrepancyCents == 0
-                                ? domainColors.incomeColor
-                                : cs.error,
-                            fontFeatures: AppTheme.tabularFigures,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: totalDiscrepancyCents == 0
+                                    ? domainColors.incomeColor
+                                    : cs.error,
+                                fontFeatures: AppTheme.tabularFigures,
+                              ),
                         ),
                       ],
                     ),

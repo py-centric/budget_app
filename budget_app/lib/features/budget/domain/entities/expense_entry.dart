@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:budget_app/core/utils/money_units.dart';
 
 /// A single expense transaction within a budget period.
 /// Records money spent or committed, categorized for tracking and summary.
@@ -37,7 +38,7 @@ class ExpenseEntry extends Equatable {
     return ExpenseEntry(
       id: map['id'] as String,
       budgetId: map['budget_id'] as String? ?? 'default', // Fallback for legacy
-      amount: map['amount'] as double,
+      amount: MoneyUnits.quantizeMajorUnits(map['amount'] as double),
       categoryId: map['category_id'] as String? ?? map['category'] as String,
       description: map['description'] as String?,
       date: DateTime.parse(map['date'] as String),
@@ -55,7 +56,7 @@ class ExpenseEntry extends Equatable {
     return {
       'id': id,
       'budget_id': budgetId,
-      'amount': amount,
+      'amount': MoneyUnits.quantizeMajorUnits(amount),
       'category_id': categoryId,
       'description': description,
       'date': date.toIso8601String(),

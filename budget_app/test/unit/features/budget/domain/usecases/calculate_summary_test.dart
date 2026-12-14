@@ -292,10 +292,18 @@ void main() {
 
       final result = await usecase.call(budgetId: 'b-1');
 
+      // Recurring instances use the dedup-safe id scheme
+      // '<templateId>_<year>_<month>_<day>' (see CalculateSummary).
       final recurringIncome = result.incomeEntries.where(
-        (e) => e.id == 'rec-1',
+        (e) => e.id == 'rec-1' || e.id.startsWith('rec-1_'),
       );
       expect(recurringIncome.isNotEmpty, true);
+      expect(
+        result.incomeEntries.any((e) => e.id.startsWith('rec-2')),
+        false,
+        reason: 'Templates from other budgets must not leak into b-1',
+      );
+      expect(result.incomeEntries.every((e) => e.budgetId == 'b-1'), true);
     });
   });
 

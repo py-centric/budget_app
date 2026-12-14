@@ -4,10 +4,12 @@ schema_version = "1.0.0"
 [project]
 name = "budget_app"
 version = "1.0.0"
-layer = "layer3_consumer_blueprints"
+layer = "L3"
+engagement_tier = "internal"
 kind = "product"
-allow_forking = false
+allow_forking = true
 license = "AGPL-3.0-only"
+license_posture = "dual-licensed"
 description = "Sovereign personal and business financial planning and ledger portal"
 tags = [
   "layer3",
@@ -20,16 +22,41 @@ tags = [
   "wave2-intake",
 ]
 
+[surfaces.ui]
+status = "required"
+target = "flutter-m3e"
+notes = "Primary Flutter Material 3 Expressive app (budget_app/); sovereign offline web SPA (web/, Afrihost static) and Tauri v2 desktop shell (src-tauri/) share the integer ZAR cents domain."
+
+[surfaces.tui]
+status = "none"
+target = "none"
+
+[surfaces.cli]
+status = "none"
+target = "none"
+
+[surfaces.mcp]
+status = "none"
+target = "none"
+
 [toolchain]
 flutter = ">=3.24.0"
 task = ">=3.38.0"
+bun = ">=1.4.0"
+rust = ">=1.85"
 
 [tasks]
+install = "install"
 test = "test"
 "test:fast" = "test:fast"
 lint = "lint"
 fmt = "fmt"
+audit = "audit"
+tea = "tea"
+pummel = "pummel"
+cordon = "cordon"
 clean = "clean"
+ci = "ci"
 
 [sandbox]
 profile = "package-build"

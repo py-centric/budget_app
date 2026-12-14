@@ -1,0 +1,25 @@
+# Test: PyCentric Treasury GA E2E Suite
+# Validates local preview HTTP delivery, offline CSP headers, and Fortune-500 shell integrity.
+
+## Step 1: Root HTML Shell and Strict Offline CSP
+GET http://127.0.0.1:5234/
+---
+Assert status is 200
+Assert response contains "PyCentric Treasury"
+Assert response contains "connect-src 'none'"
+Assert response contains "Private Banking"
+Assert response contains "pc-splash"
+
+## Step 2: Explicit Index Document Delivery
+GET http://127.0.0.1:5234/index.html
+---
+Assert status is 200
+Assert response contains "PyCentric Treasury"
+Assert response contains "Offline ZAR Vault"
+Assert response contains "Initializing local vault engine"
+
+## Step 3: SPA Route Fallback Resilience
+GET http://127.0.0.1:5234/ledger
+---
+Assert status is 200
+Assert response contains "PyCentric Treasury"

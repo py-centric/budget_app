@@ -2,7 +2,7 @@ import 'package:budget_app/core/widgets/adaptive_date_picker.dart';
 import 'package:budget_app/core/widgets/adaptive_dropdown_field.dart';
 import 'package:budget_app/core/widgets/adaptive_modal_sheet.dart';
 import 'package:budget_app/core/widgets/adaptive_segmented_control.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/adaptive_test_harness.dart';
@@ -28,29 +28,31 @@ void main() {
 
   final List<AdaptiveDropdownItem<int>> dropdownItems =
       <AdaptiveDropdownItem<int>>[
-    const AdaptiveDropdownItem<int>(
-      value: 1,
-      label: Text('One'),
-      semanticsLabel: 'One',
-    ),
-    const AdaptiveDropdownItem<int>(
-      value: 2,
-      label: Text('Two'),
-      semanticsLabel: 'Two',
-    ),
-    const AdaptiveDropdownItem<int>(
-      value: 3,
-      label: Text('Three'),
-      semanticsLabel: 'Three',
-    ),
-  ];
+        const AdaptiveDropdownItem<int>(
+          value: 1,
+          label: Text('One'),
+          semanticsLabel: 'One',
+        ),
+        const AdaptiveDropdownItem<int>(
+          value: 2,
+          label: Text('Two'),
+          semanticsLabel: 'Two',
+        ),
+        const AdaptiveDropdownItem<int>(
+          value: 3,
+          label: Text('Three'),
+          semanticsLabel: 'Three',
+        ),
+      ];
 
   for (final TargetPlatform platform in platforms) {
-    final String platformName =
-        platform == TargetPlatform.android ? 'android' : 'ios';
+    final String platformName = platform == TargetPlatform.android
+        ? 'android'
+        : 'ios';
     for (final String mode in modes) {
-      final Brightness brightness =
-          mode == 'light' ? Brightness.light : Brightness.dark;
+      final Brightness brightness = mode == 'light'
+          ? Brightness.light
+          : Brightness.dark;
       final ThemeData theme = ThemeData(
         brightness: brightness,
         colorScheme: ColorScheme.fromSeed(

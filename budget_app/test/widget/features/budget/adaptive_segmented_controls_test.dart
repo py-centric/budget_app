@@ -4,8 +4,8 @@ import 'package:budget_app/features/export/domain/entities/export_format.dart';
 import 'package:budget_app/features/export/presentation/bloc/export_bloc.dart';
 import 'package:budget_app/features/export/presentation/bloc/export_state.dart';
 import 'package:budget_app/features/export/presentation/widgets/export_dialog.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -48,8 +48,9 @@ void main() {
   }
 
   group('segmented call sites - Android branch (zero-regression)', () {
-    testWidgets('category limit period stays a Material SegmentedButton',
-        (tester) async {
+    testWidgets('category limit period stays a Material SegmentedButton', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
@@ -63,8 +64,9 @@ void main() {
       );
     });
 
-    testWidgets('export format stays a Material SegmentedButton',
-        (tester) async {
+    testWidgets('export format stays a Material SegmentedButton', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.android,
@@ -80,8 +82,9 @@ void main() {
   });
 
   group('segmented call sites - iOS branch', () {
-    testWidgets('category limit period renders the Cupertino sliding control',
-        (tester) async {
+    testWidgets('category limit period renders the Cupertino sliding control', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
@@ -95,8 +98,9 @@ void main() {
       expect(find.byType(SegmentedButton<LimitPeriod>), findsNothing);
     });
 
-    testWidgets('export format renders the Cupertino sliding control',
-        (tester) async {
+    testWidgets('export format renders the Cupertino sliding control', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
@@ -110,15 +114,18 @@ void main() {
       expect(find.byType(SegmentedButton<ExportFormat>), findsNothing);
     });
 
-    testWidgets('single-select behavior is preserved (tap does not throw)',
-        (tester) async {
+    testWidgets('single-select behavior is preserved (tap does not throw)', (
+      tester,
+    ) async {
       await AdaptiveTestHarness.pump(
         tester,
         platform: TargetPlatform.iOS,
         child: limitDialogSurface(),
       );
 
-      await tester.tap(find.byType(CupertinoSlidingSegmentedControl<LimitPeriod>));
+      await tester.tap(
+        find.byType(CupertinoSlidingSegmentedControl<LimitPeriod>),
+      );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });

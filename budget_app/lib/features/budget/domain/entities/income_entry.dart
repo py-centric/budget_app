@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:budget_app/core/utils/money_units.dart';
 
 /// A single income transaction within a budget period.
 /// Records earned or potential money tracked against a budget category.
@@ -37,7 +38,7 @@ class IncomeEntry extends Equatable {
     return IncomeEntry(
       id: map['id'] as String,
       budgetId: map['budget_id'] as String? ?? 'default', // Fallback for legacy
-      amount: map['amount'] as double,
+      amount: MoneyUnits.quantizeMajorUnits(map['amount'] as double),
       description: map['description'] as String?,
       date: DateTime.parse(map['date'] as String),
       periodMonth: map['period_month'] as int?,
@@ -55,7 +56,7 @@ class IncomeEntry extends Equatable {
     return {
       'id': id,
       'budget_id': budgetId,
-      'amount': amount,
+      'amount': MoneyUnits.quantizeMajorUnits(amount),
       'description': description,
       'date': date.toIso8601String(),
       'period_month': periodMonth ?? date.month,

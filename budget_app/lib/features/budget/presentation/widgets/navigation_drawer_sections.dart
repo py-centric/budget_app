@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:budget_app/features/budget/domain/entities/budget.dart';
@@ -255,9 +255,9 @@ Future<bool> showCloneBudgetDialog({
           final targetLabel = DateFormat(
             'MMMM yyyy',
           ).format(DateTime(targetYear, targetMonth));
-          final sourceLabel = DateFormat('MMMM yyyy').format(
-            DateTime(sourceBudget.periodYear, sourceBudget.periodMonth),
-          );
+          final sourceLabel = DateFormat(
+            'MMMM yyyy',
+          ).format(DateTime(sourceBudget.periodYear, sourceBudget.periodMonth));
 
           Future<void> pickDate() async {
             final picked = await showDatePicker(

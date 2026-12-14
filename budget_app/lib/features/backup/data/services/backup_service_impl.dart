@@ -80,8 +80,9 @@ class BackupServiceImpl implements BackupService {
         );
 
         final integrityRows = await db2.rawQuery('PRAGMA integrity_check');
-        final integrityStatus =
-            integrityRows.isNotEmpty ? integrityRows.first.values.first : null;
+        final integrityStatus = integrityRows.isNotEmpty
+            ? integrityRows.first.values.first
+            : null;
         if (integrityStatus != 'ok') {
           throw Exception('Backup database failed integrity check');
         }

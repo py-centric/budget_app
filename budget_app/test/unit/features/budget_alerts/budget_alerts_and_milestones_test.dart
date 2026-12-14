@@ -11,7 +11,11 @@ void main() {
     test('triggers warning at threshold and critical at >=100%', () {
       final alerts = evaluator.call(
         budgetId: 'b_2026_11',
-        categoryNames: {'food': 'Food', 'travel': 'Travel', 'util': 'Utilities'},
+        categoryNames: {
+          'food': 'Food',
+          'travel': 'Travel',
+          'util': 'Utilities',
+        },
         limitsCents: {'food': 100000, 'travel': 50000, 'util': 40000},
         thresholdsPct: {'food': 80.0, 'travel': 75.0, 'util': 80.0},
         spentCents: {'food': 85000, 'travel': 60000, 'util': 20000},

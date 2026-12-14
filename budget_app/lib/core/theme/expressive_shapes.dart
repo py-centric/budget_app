@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material 3 Expressive shape scale tokens.
 ///
@@ -38,7 +38,7 @@ class ExpressiveShapes {
   static final RoundedRectangleBorder dialogShape = RoundedRectangleBorder(
     borderRadius: dialogRadius,
   );
-  static final RoundedRectangleBorder sheetShape = RoundedRectangleBorder(
+  static const RoundedRectangleBorder sheetShape = RoundedRectangleBorder(
     borderRadius: sheetRadius,
   );
   static const StadiumBorder pillShape = StadiumBorder();

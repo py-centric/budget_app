@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/feature_flags/models/feature_flag.dart';
 import 'package:budget_app/core/feature_flags/presentation/widgets/feature_gate.dart';
@@ -26,11 +26,7 @@ class CollapsedSidebarRail extends StatelessWidget {
   final VoidCallback? onExpand;
   final int? selectedIndex;
 
-  const CollapsedSidebarRail({
-    super.key,
-    this.onExpand,
-    this.selectedIndex,
-  });
+  const CollapsedSidebarRail({super.key, this.onExpand, this.selectedIndex});
 
   void _navigateTo(BuildContext context, Widget page) {
     closeDrawerIfOpen(context);
@@ -131,7 +127,10 @@ class CollapsedSidebarRail extends StatelessWidget {
                     color: cs.error,
                     shape: BoxShape.circle,
                   ),
-                  constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                  constraints: const BoxConstraints(
+                    minWidth: 14,
+                    minHeight: 14,
+                  ),
                   child: Text(
                     unreadCount > 9 ? '9+' : '$unreadCount',
                     style: TextStyle(
@@ -163,7 +162,9 @@ class CollapsedSidebarRail extends StatelessWidget {
               colors: [cs.primaryContainer, cs.surfaceContainerHighest],
             ),
             border: Border(
-              bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
+              bottom: BorderSide(
+                color: cs.outlineVariant.withValues(alpha: 0.5),
+              ),
             ),
           ),
           child: Column(
@@ -213,7 +214,8 @@ class CollapsedSidebarRail extends StatelessWidget {
                 icon: Icons.pie_chart_outline,
                 tooltip: 'Category Breakdown',
                 isSelected: selectedIndex == 1,
-                onTap: () => _navigateTo(context, const CategoryBreakdownPage()),
+                onTap: () =>
+                    _navigateTo(context, const CategoryBreakdownPage()),
               ),
               _railButton(
                 context: context,

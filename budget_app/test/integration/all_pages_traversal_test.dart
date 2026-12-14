@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -57,7 +57,9 @@ void main() {
 
   setUp(() async {
     mockStorage = _MockStorage();
-    when(() => mockStorage.write(any(), any<dynamic>())).thenAnswer((_) async {});
+    when(
+      () => mockStorage.write(any(), any<dynamic>()),
+    ).thenAnswer((_) async {});
     when(() => mockStorage.read(any())).thenReturn(null);
     HydratedBloc.storage = mockStorage;
 
@@ -86,13 +88,17 @@ void main() {
       final budgetRepository = BudgetRepositoryImpl(localDatabase);
       final recurringRepository = RecurringRepositoryImpl(localDatabase);
       final financialRepository = FinancialRepositoryImpl(localDatabase);
-      final emergencyFundRepository = EmergencyFundRepositoryImpl(localDatabase);
+      final emergencyFundRepository = EmergencyFundRepositoryImpl(
+        localDatabase,
+      );
       final businessRepository = BusinessRepositoryImpl(localDatabase);
       final accountRepository = AccountRepositoryImpl(localDatabase);
       final creditCardRepository = CreditCardRepositoryImpl(localDatabase);
       final investmentRepository = InvestmentRepositoryImpl(localDatabase);
       final loanRepository = LoanRepositoryImpl(localDatabase);
-      final categoryLimitRepository = CategoryLimitRepositoryImpl(localDatabase);
+      final categoryLimitRepository = CategoryLimitRepositoryImpl(
+        localDatabase,
+      );
       final savingsRepository = SavingsRepositoryImpl(localDatabase);
       final reminderRepository = ReminderRepositoryImpl(localDatabase);
       final tagsRepository = TagsRepositoryImpl(localDatabase);
@@ -104,7 +110,10 @@ void main() {
 
       // Traverse every repository query path
       expect(await budgetRepository.getCategories(), isNotEmpty);
-      expect(await budgetRepository.getAvailablePeriods(), isA<List<dynamic>>());
+      expect(
+        await budgetRepository.getAvailablePeriods(),
+        isA<List<dynamic>>(),
+      );
       expect(
         await recurringRepository.getAllRecurringTransactions(),
         isA<List<dynamic>>(),
@@ -114,10 +123,7 @@ void main() {
         await financialRepository.getSavedCalculations(),
         isA<List<dynamic>>(),
       );
-      expect(
-        await emergencyFundRepository.getExpenses(),
-        isA<List<dynamic>>(),
-      );
+      expect(await emergencyFundRepository.getExpenses(), isA<List<dynamic>>());
       expect(await businessRepository.getProfiles(), isA<List<dynamic>>());
       expect(await businessRepository.getInvoices(), isA<List<dynamic>>());
       expect(await businessRepository.getClients(), isA<List<dynamic>>());
@@ -161,10 +167,7 @@ void main() {
         await budgetTemplatesRepository.getAllTemplates(),
         isA<List<dynamic>>(),
       );
-      expect(
-        await netWorthRepository.getSnapshots(),
-        isA<List<dynamic>>(),
-      );
+      expect(await netWorthRepository.getSnapshots(), isA<List<dynamic>>());
 
       // Exercise Loans feature end-to-end (LoansPage, AddLoanPage, LoanDetailPage data paths)
       final now = DateTime(2026, 8, 20);

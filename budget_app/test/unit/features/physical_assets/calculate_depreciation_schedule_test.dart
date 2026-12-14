@@ -43,28 +43,34 @@ void main() {
 
       final result = calculator.call(asset, referenceYear: 2026);
       expect(result.schedule.first.annualDepreciationCents, 2000000);
-      expect(result.schedule.last.endingBookValueCents, greaterThanOrEqualTo(1000000));
-    });
-
-    test('computes Sum-of-Years-Digits schedule totaling exact depreciable base', () {
-      final asset = PhysicalAsset(
-        id: 'pa_3',
-        name: 'Server Rack',
-        category: PhysicalAssetCategory.technology,
-        purchaseDate: DateTime(2026, 1, 1),
-        purchaseCostCents: 6000000,
-        salvageValueCents: 0,
-        usefulLifeYears: 3,
-        depreciationMethod: DepreciationMethod.sumOfYearsDigits,
-        expenseCategoryId: 'tech',
-        accountId: 'acc_1',
+      expect(
+        result.schedule.last.endingBookValueCents,
+        greaterThanOrEqualTo(1000000),
       );
-
-      final result = calculator.call(asset, referenceYear: 2026);
-      expect(result.schedule[0].annualDepreciationCents, 3000000);
-      expect(result.schedule[1].annualDepreciationCents, 2000000);
-      expect(result.schedule[2].annualDepreciationCents, 1000000);
-      expect(result.schedule.last.endingBookValueCents, 0);
     });
+
+    test(
+      'computes Sum-of-Years-Digits schedule totaling exact depreciable base',
+      () {
+        final asset = PhysicalAsset(
+          id: 'pa_3',
+          name: 'Server Rack',
+          category: PhysicalAssetCategory.technology,
+          purchaseDate: DateTime(2026, 1, 1),
+          purchaseCostCents: 6000000,
+          salvageValueCents: 0,
+          usefulLifeYears: 3,
+          depreciationMethod: DepreciationMethod.sumOfYearsDigits,
+          expenseCategoryId: 'tech',
+          accountId: 'acc_1',
+        );
+
+        final result = calculator.call(asset, referenceYear: 2026);
+        expect(result.schedule[0].annualDepreciationCents, 3000000);
+        expect(result.schedule[1].annualDepreciationCents, 2000000);
+        expect(result.schedule[2].annualDepreciationCents, 1000000);
+        expect(result.schedule.last.endingBookValueCents, 0);
+      },
+    );
   });
 }

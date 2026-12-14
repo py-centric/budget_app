@@ -5,7 +5,7 @@ import 'package:budget_app/features/business_tools/domain/entities/invoice_item.
 import 'package:budget_app/features/business_tools/domain/entities/invoice_payment.dart';
 import 'package:budget_app/features/business_tools/domain/entities/client.dart';
 import 'package:budget_app/features/business_tools/domain/entities/received_invoice.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract class BusinessEvent extends Equatable {
   const BusinessEvent();

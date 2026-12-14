@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'app_spacing.dart';
 import 'app_theme_extensions.dart';
 import 'domain_colors.dart';
@@ -171,7 +171,9 @@ class AppTheme {
       barBackgroundColor: scheme.surfaceContainerLow.withValues(alpha: 0.94),
       textTheme: CupertinoTextThemeData(
         primaryColor: scheme.primary,
-        textStyle: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
+        textStyle: theme.textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurface,
+        ),
         navTitleTextStyle: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: scheme.onSurface,
@@ -299,7 +301,9 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: ExpressiveShapes.chipRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: ExpressiveShapes.chipRadius,
+        ),
         side: BorderSide(color: outlineSubtle),
       ),
       dividerTheme: DividerThemeData(color: outlineSubtle, thickness: 1),

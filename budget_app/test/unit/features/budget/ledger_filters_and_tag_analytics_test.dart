@@ -7,49 +7,52 @@ void main() {
   group('FilterLedgerEntries', () {
     const filter = FilterLedgerEntries();
 
-    test('filters by date range, amount cents, text query, status, and tags', () {
-      final items = [
-        LedgerEntrySnapshot(
-          id: 't1',
-          description: 'Woolworths Groceries',
-          vendor: 'Woolworths',
-          amountCents: 45000,
-          date: DateTime(2026, 11, 10),
-          isIncome: false,
-          isPotential: false,
-          categoryId: 'food',
-          accountId: 'acc_1',
-          tagIds: const ['tag_home', 'tag_essential'],
-        ),
-        LedgerEntrySnapshot(
-          id: 't2',
-          description: 'Flight ticket',
-          vendor: 'FlySafair',
-          amountCents: 180000,
-          date: DateTime(2026, 11, 18),
-          isIncome: false,
-          isPotential: true,
-          categoryId: 'travel',
-          accountId: 'acc_2',
-          tagIds: const ['tag_trip'],
-        ),
-      ];
+    test(
+      'filters by date range, amount cents, text query, status, and tags',
+      () {
+        final items = [
+          LedgerEntrySnapshot(
+            id: 't1',
+            description: 'Woolworths Groceries',
+            vendor: 'Woolworths',
+            amountCents: 45000,
+            date: DateTime(2026, 11, 10),
+            isIncome: false,
+            isPotential: false,
+            categoryId: 'food',
+            accountId: 'acc_1',
+            tagIds: const ['tag_home', 'tag_essential'],
+          ),
+          LedgerEntrySnapshot(
+            id: 't2',
+            description: 'Flight ticket',
+            vendor: 'FlySafair',
+            amountCents: 180000,
+            date: DateTime(2026, 11, 18),
+            isIncome: false,
+            isPotential: true,
+            categoryId: 'travel',
+            accountId: 'acc_2',
+            tagIds: const ['tag_trip'],
+          ),
+        ];
 
-      final matched = filter.call(
-        entries: items,
-        criteria: LedgerFilterCriteria(
-          query: 'woolworths',
-          minAmountCents: 20000,
-          maxAmountCents: 60000,
-          startDate: DateTime(2026, 11, 1),
-          endDate: DateTime(2026, 11, 15),
-          onlyActual: true,
-          requiredTagIds: const {'tag_home'},
-        ),
-      );
+        final matched = filter.call(
+          entries: items,
+          criteria: LedgerFilterCriteria(
+            query: 'woolworths',
+            minAmountCents: 20000,
+            maxAmountCents: 60000,
+            startDate: DateTime(2026, 11, 1),
+            endDate: DateTime(2026, 11, 15),
+            onlyActual: true,
+            requiredTagIds: const {'tag_home'},
+          ),
+        );
 
-      expect(matched.map((e) => e.id), ['t1']);
-    });
+        expect(matched.map((e) => e.id), ['t1']);
+      },
+    );
   });
 
   group('CalculateTagAnalytics', () {

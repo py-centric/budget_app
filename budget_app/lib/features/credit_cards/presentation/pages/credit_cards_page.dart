@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
 import '../bloc/credit_card_bloc.dart';
@@ -30,7 +30,10 @@ class CreditCardsPage extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       'No credit cards yet',
-                      style: TextStyle(fontSize: 18, color: cs.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const Text('Tap + to add your first credit card'),

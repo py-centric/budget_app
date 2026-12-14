@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
@@ -113,7 +113,9 @@ void showHomeTransactionDialog({
                           );
                         }).toList(),
                         onChanged: (b) {
-                          if (b != null) setSheetState(() => selectedBudget = b);
+                          if (b != null) {
+                            setSheetState(() => selectedBudget = b);
+                          }
                         },
                       ),
                     ),
@@ -130,74 +132,75 @@ void showHomeTransactionDialog({
                         .toList(),
                     periodYear: period.year,
                     periodMonth: period.month,
-                    onSubmit: (
-                      id,
-                      amount,
-                      categoryId,
-                      description,
-                      date, {
-                      bool isRecurring = false,
-                      int? interval,
-                      RecurrenceUnit? unit,
-                      DateTime? endDate,
-                      bool isPotential = false,
-                      List<SplitItem>? splits,
-                      String? targetBudgetId,
-                      String? accountId,
-                    }) {
-                      final effectiveBudgetId =
-                          targetBudgetId ?? selectedBudget?.id ?? budgetId;
-                      final bloc = outerContext.read<BudgetBloc>();
-                      if (isRecurring && interval != null && unit != null) {
-                        bloc.add(
-                          SaveRecurringTransactionEvent(
-                            RecurringTransaction(
-                              id: _uuid.v4(),
-                              budgetId: effectiveBudgetId,
-                              type: showIncomeForm ? 'INCOME' : 'EXPENSE',
-                              amount: amount,
-                              categoryId: categoryId,
-                              description:
-                                  description ??
-                                  (showIncomeForm
-                                      ? 'Recurring Income'
-                                      : 'Recurring Expense'),
-                              startDate: date,
-                              endDate: endDate,
-                              interval: interval,
-                              unit: unit,
-                            ),
-                          ),
-                        );
-                      } else if (showIncomeForm) {
-                        bloc.add(
-                          AddIncomeEvent(
-                            id: id,
-                            budgetId: effectiveBudgetId,
-                            amount: amount,
-                            categoryId: categoryId,
-                            description: description,
-                            date: date,
-                            accountId: accountId,
-                            isPotential: isPotential,
-                          ),
-                        );
-                      } else {
-                        bloc.add(
-                          AddExpenseEvent(
-                            id: id,
-                            budgetId: effectiveBudgetId,
-                            amount: amount,
-                            category: categoryId,
-                            description: description,
-                            date: date,
-                            accountId: accountId,
-                            isPotential: isPotential,
-                          ),
-                        );
-                      }
-                      Navigator.pop(sheetContext);
-                    },
+                    onSubmit:
+                        (
+                          id,
+                          amount,
+                          categoryId,
+                          description,
+                          date, {
+                          bool isRecurring = false,
+                          int? interval,
+                          RecurrenceUnit? unit,
+                          DateTime? endDate,
+                          bool isPotential = false,
+                          List<SplitItem>? splits,
+                          String? targetBudgetId,
+                          String? accountId,
+                        }) {
+                          final effectiveBudgetId =
+                              targetBudgetId ?? selectedBudget?.id ?? budgetId;
+                          final bloc = outerContext.read<BudgetBloc>();
+                          if (isRecurring && interval != null && unit != null) {
+                            bloc.add(
+                              SaveRecurringTransactionEvent(
+                                RecurringTransaction(
+                                  id: _uuid.v4(),
+                                  budgetId: effectiveBudgetId,
+                                  type: showIncomeForm ? 'INCOME' : 'EXPENSE',
+                                  amount: amount,
+                                  categoryId: categoryId,
+                                  description:
+                                      description ??
+                                      (showIncomeForm
+                                          ? 'Recurring Income'
+                                          : 'Recurring Expense'),
+                                  startDate: date,
+                                  endDate: endDate,
+                                  interval: interval,
+                                  unit: unit,
+                                ),
+                              ),
+                            );
+                          } else if (showIncomeForm) {
+                            bloc.add(
+                              AddIncomeEvent(
+                                id: id,
+                                budgetId: effectiveBudgetId,
+                                amount: amount,
+                                categoryId: categoryId,
+                                description: description,
+                                date: date,
+                                accountId: accountId,
+                                isPotential: isPotential,
+                              ),
+                            );
+                          } else {
+                            bloc.add(
+                              AddExpenseEvent(
+                                id: id,
+                                budgetId: effectiveBudgetId,
+                                amount: amount,
+                                category: categoryId,
+                                description: description,
+                                date: date,
+                                accountId: accountId,
+                                isPotential: isPotential,
+                              ),
+                            );
+                          }
+                          Navigator.pop(sheetContext);
+                        },
                   ),
                 ],
               ),

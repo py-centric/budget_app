@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
@@ -282,7 +282,11 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
 
   Widget _buildDayDetail(BuildContext context, CalendarLoaded state) {
     final theme = Theme.of(context);
-    final currencyCode = context.read<SettingsBloc>().state.settings.currencyCode;
+    final currencyCode = context
+        .read<SettingsBloc>()
+        .state
+        .settings
+        .currencyCode;
     final normalizedSelectedDay = DateTime(
       _selectedDay!.year,
       _selectedDay!.month,
@@ -306,13 +310,19 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
               children: [
                 Text(
                   '${_selectedDay!.day}/${_selectedDay!.month}/${_selectedDay!.year}',
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (runningBalance != null)
                   Row(
                     children: [
-                      Icon(Icons.play_arrow, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                      Icon(
+                        Icons.play_arrow,
+                        size: 16,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
                         'Running: ${CurrencyFormatter.format(runningBalance, currencyCode: currencyCode)}',
@@ -324,15 +334,21 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
                   Row(
                     children: [
                       Icon(
-                        endBalance >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
+                        endBalance >= 0
+                            ? Icons.arrow_upward
+                            : Icons.arrow_downward,
                         size: 16,
-                        color: endBalance >= 0 ? theme.colorScheme.primary : theme.colorScheme.error,
+                        color: endBalance >= 0
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.error,
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
                         'End: ${CurrencyFormatter.format(endBalance, currencyCode: currencyCode)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: endBalance >= 0 ? theme.colorScheme.primary : theme.colorScheme.error,
+                          color: endBalance >= 0
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.error,
                         ),
                       ),
                     ],
@@ -347,7 +363,11 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.event_available, size: 48, color: theme.colorScheme.outline),
+                        Icon(
+                          Icons.event_available,
+                          size: 48,
+                          color: theme.colorScheme.outline,
+                        ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           'No transactions',
@@ -367,14 +387,21 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
                           : theme.colorScheme.primary;
                       return ListTile(
                         leading: Icon(
-                          transaction.isExpense ? Icons.arrow_downward : Icons.arrow_upward,
+                          transaction.isExpense
+                              ? Icons.arrow_downward
+                              : Icons.arrow_upward,
                           color: color,
                         ),
                         title: Text(transaction.description),
-                        subtitle: Text(transaction.categoryName ?? 'Uncategorized'),
+                        subtitle: Text(
+                          transaction.categoryName ?? 'Uncategorized',
+                        ),
                         trailing: Text(
                           '${transaction.isExpense ? '-' : '+'}${CurrencyFormatter.format(transaction.amount, currencyCode: currencyCode)}',
-                          style: TextStyle(color: color, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       );
                     },

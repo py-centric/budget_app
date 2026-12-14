@@ -1,0 +1,58 @@
+# PyCentric Treasury GA Walkthrough & Evidence Capture
+record video start "docs/ga-evidence/video_tmp"
+goto "http://127.0.0.1:5234/"
+wait for_selector "#page-heading"
+wait 1200
+screenshot "docs/ga-evidence/screenshots/01_dashboard_obsidian.png"
+
+# Switch to Daylight Ivory enterprise theme
+click "button[data-theme-choice='light']"
+wait 800
+screenshot "docs/ga-evidence/screenshots/02_dashboard_ivory.png"
+
+# Switch back to Obsidian Dark and visit Transactions Ledger
+click "button[data-theme-choice='dark']"
+wait 600
+click "button[data-nav-target='ledger']"
+wait for_selector "#ledger-search"
+wait 900
+screenshot "docs/ga-evidence/screenshots/03_ledger.png"
+
+# Open New Entry modal and create a live ZAR transaction
+click "button[data-add-tx]"
+wait for_selector "#tx-description"
+fill "#tx-description" "Executive Advisory Retainer - Sandton"
+fill "#tx-amount" "14500.00"
+wait 700
+screenshot "docs/ga-evidence/screenshots/04_new_entry_modal.png"
+click "#tx-form button[type='submit']"
+wait 900
+
+# Navigate to Recurring Bills & Subscriptions Calendar
+click "button[data-nav-target='calendar']"
+wait 900
+screenshot "docs/ga-evidence/screenshots/05_bills_calendar.png"
+
+# Navigate to Analytics & 6-Month Cashflow Forecast
+click "button[data-nav-target='forecast']"
+wait 900
+screenshot "docs/ga-evidence/screenshots/06_forecast.png"
+
+# Navigate to Stokvel Circle
+click "button[data-nav-target='stokvel']"
+wait 900
+screenshot "docs/ga-evidence/screenshots/07_stokvel.png"
+
+# Navigate to Settings (Workspaces, PIN Lock, Portability, Shortcuts)
+click "button[data-nav-target='settings']"
+wait 900
+screenshot "docs/ga-evidence/screenshots/08_settings.png"
+
+# Switch to Business Workspace and return to Dashboard
+click "button[data-switch-workspace='ws-business']"
+wait 700
+click "button[data-nav-target='dashboard']"
+wait 900
+screenshot "docs/ga-evidence/screenshots/09_business_dashboard.png"
+
+record video stop

@@ -1,6 +1,6 @@
 import 'package:budget_app/core/localization/app_localizations.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 bool _isCupertinoPlatform(TargetPlatform platform) =>
     platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
@@ -78,7 +78,11 @@ Future<DateTime?> showAdaptiveDatePicker({
     );
   }
 
-  DateTime picked = DateTime(initialDate.year, initialDate.month, initialDate.day);
+  DateTime picked = DateTime(
+    initialDate.year,
+    initialDate.month,
+    initialDate.day,
+  );
   return showCupertinoModalPopup<DateTime>(
     context: context,
     routeSettings: routeSettings,
@@ -126,7 +130,13 @@ Future<TimeOfDay?> showAdaptiveTimePicker({
     return showTimePicker(context: context, initialTime: initialTime);
   }
 
-  final DateTime anchor = DateTime(2000, 1, 1, initialTime.hour, initialTime.minute);
+  final DateTime anchor = DateTime(
+    2000,
+    1,
+    1,
+    initialTime.hour,
+    initialTime.minute,
+  );
   DateTime picked = anchor;
   return showCupertinoModalPopup<TimeOfDay>(
     context: context,
@@ -139,16 +149,17 @@ Future<TimeOfDay?> showAdaptiveTimePicker({
             children: <Widget>[
               AdaptivePickerActionBar(
                 onCancel: () => Navigator.of(popupContext).pop(),
-                onDone: () => Navigator.of(popupContext).pop(
-                      TimeOfDay.fromDateTime(picked),
-                    ),
+                onDone: () => Navigator.of(
+                  popupContext,
+                ).pop(TimeOfDay.fromDateTime(picked)),
               ),
               SizedBox(
                 height: 216,
                 child: CupertinoDatePicker(
                   mode: CupertinoDatePickerMode.time,
-                  use24hFormat:
-                      MediaQuery.of(popupContext).alwaysUse24HourFormat,
+                  use24hFormat: MediaQuery.of(
+                    popupContext,
+                  ).alwaysUse24HourFormat,
                   initialDateTime: anchor,
                   onDateTimeChanged: (DateTime value) => picked = value,
                 ),

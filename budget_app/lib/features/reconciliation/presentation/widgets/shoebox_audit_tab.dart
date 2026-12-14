@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
 import 'package:budget_app/core/theme/app_theme.dart';
@@ -142,14 +142,19 @@ class ShoeboxAuditTab extends StatelessWidget {
                 color: domainColors.incomeContainer(brightness),
                 child: ListTile(
                   key: const ValueKey('audit_export_summary_tile'),
-                  leading: Icon(Icons.verified, color: domainColors.incomeColor),
+                  leading: Icon(
+                    Icons.verified,
+                    color: domainColors.incomeColor,
+                  ),
                   title: Text(
                     'Audit Pack Ready | ${state.lastExport!.receiptCount} receipts | '
                     '${state.lastExport!.pdfBytes.length} PDF bytes',
                   ),
                   subtitle: Text(
                     'SHA-256: ${state.lastExport!.sha256Checksum}',
-                    style: const TextStyle(fontFeatures: AppTheme.tabularFigures),
+                    style: const TextStyle(
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
                   ),
                 ),
               ),
@@ -164,22 +169,23 @@ class ShoeboxAuditTab extends StatelessWidget {
                   selectedProof.item.id,
                 ),
                 onSelectReceipt: cubit.selectProofReceipt,
-                onUpdateReceipt: ({
-                  String? rawMerchant,
-                  String? category,
-                  int? amountCents,
-                  int? taxCents,
-                  bool? hasProofAttachment,
-                }) {
-                  cubit.updateReceiptDetails(
-                    selectedProof.item.id,
-                    rawMerchant: rawMerchant,
-                    category: category,
-                    amountCents: amountCents,
-                    taxCents: taxCents,
-                    hasProofAttachment: hasProofAttachment,
-                  );
-                },
+                onUpdateReceipt:
+                    ({
+                      String? rawMerchant,
+                      String? category,
+                      int? amountCents,
+                      int? taxCents,
+                      bool? hasProofAttachment,
+                    }) {
+                      cubit.updateReceiptDetails(
+                        selectedProof.item.id,
+                        rawMerchant: rawMerchant,
+                        category: category,
+                        amountCents: amountCents,
+                        taxCents: taxCents,
+                        hasProofAttachment: hasProofAttachment,
+                      );
+                    },
                 onResolveDuplicate: (keep) => cubit.resolveDuplicate(
                   selectedProof.item.id,
                   keepAsSeparate: keep,
@@ -205,22 +211,21 @@ class ShoeboxAuditTab extends StatelessWidget {
               for (final analyzed in summary.analyzed)
                 Card(
                   child: ListTile(
-                    selected:
-                        state.selectedReceiptId == analyzed.item.id,
+                    selected: state.selectedReceiptId == analyzed.item.id,
                     onTap: () => cubit.selectProofReceipt(analyzed.item.id),
                     leading: Icon(
                       analyzed.isDuplicate
                           ? Icons.content_copy
                           : analyzed.flags.contains(
-                                  ReceiptAuditFlag.missingTaxReceipt,
-                                )
-                              ? Icons.warning_amber_rounded
-                              : Icons.verified_outlined,
+                              ReceiptAuditFlag.missingTaxReceipt,
+                            )
+                          ? Icons.warning_amber_rounded
+                          : Icons.verified_outlined,
                       color: analyzed.isDuplicate
                           ? cs.error
                           : analyzed.flags.isNotEmpty
-                              ? domainColors.warningColor
-                              : domainColors.incomeColor,
+                          ? domainColors.warningColor
+                          : domainColors.incomeColor,
                     ),
                     title: Text(analyzed.normalizedMerchant),
                     subtitle: Text(
@@ -284,9 +289,7 @@ class ShoeboxAuditTab extends StatelessWidget {
                 initialValue: sourceType,
                 decoration: const InputDecoration(labelText: 'Source'),
                 items: ReceiptSourceType.values
-                    .map(
-                      (s) => DropdownMenuItem(value: s, child: Text(s.name)),
-                    )
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s.name)))
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => sourceType = v);

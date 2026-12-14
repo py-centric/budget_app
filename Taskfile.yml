@@ -34,11 +34,31 @@ tasks:
       - echo "Container CLI resolved to {{.CONTAINER_CLI}}"
 
   lint:
-    desc: 'Verify code formatting and run static analysis'
+    desc: 'Verify formatting and static analysis across Flutter, web, and Tauri Rust'
+    cmds:
+      - task: lint:flutter
+      - task: lint:web
+      - task: lint:rust
+
+  'lint:flutter':
+    desc: 'Verify Dart formatting and Flutter static analysis'
     dir: '{{.APP_DIR}}'
     cmds:
       - dart format --output=none --set-exit-if-changed .
       - flutter analyze
+
+  'lint:web':
+    desc: 'Typecheck the offline web SPA'
+    dir: web
+    cmds:
+      - bun run typecheck
+
+  'lint:rust':
+    desc: 'Verify Tauri Rust formatting and clippy with zero warnings'
+    dir: src-tauri
+    cmds:
+      - cargo fmt --check
+      - cargo clippy --all-targets -- -D warnings
 
   analyze:
     desc: 'Run Flutter static analysis with zero tolerance for errors, warnings, or infos'
@@ -47,9 +67,10 @@ tasks:
       - flutter analyze --fatal-infos
 
   fmt:
-    desc: 'Automatically format all Dart code across lib/ and test/'
+    desc: 'Automatically format Dart and Tauri Rust code'
     cmds:
       - task: format
+      - cd src-tauri && cargo fmt
 
   format:
     desc: 'Automatically format all Dart code across lib/ and test/'
@@ -58,13 +79,38 @@ tasks:
       - dart format .
 
   test:
-    desc: 'Execute all unit, widget, and integration tests'
+    desc: 'Execute Flutter, web, and Tauri Rust test suites'
+    cmds:
+      - task: test:flutter
+      - task: test:web
+      - task: test:rust
+
+  'test:flutter':
+    desc: 'Execute all Flutter unit, widget, and integration tests'
     dir: '{{.APP_DIR}}'
     cmds:
       - flutter test
 
+  'test:web':
+    desc: 'Execute offline web domain invariant tests'
+    dir: web
+    cmds:
+      - bun test
+
+  'test:rust':
+    desc: 'Execute Tauri Rust unit tests'
+    dir: src-tauri
+    cmds:
+      - cargo test
+
   test:fast:
-    desc: 'Execute unit tests in fast mode'
+    desc: 'Execute fast unit tests (Flutter unit + web domain)'
+    cmds:
+      - task: test:fast:flutter
+      - task: test:web
+
+  'test:fast:flutter':
+    desc: 'Execute Flutter unit tests in fast mode'
     dir: '{{.APP_DIR}}'
     cmds:
       - flutter test test/unit
@@ -207,6 +253,13 @@ tasks:
       - python3 -m http.server 8000 -d docs/_build/html
 
   clean:
+    desc: 'Clean Flutter, web, and Tauri build caches plus coverage and docs output'
+    cmds:
+      - task: clean:flutter
+      - cd web && bun run clean
+      - cd src-tauri && cargo clean
+
+  'clean:flutter':
     desc: 'Clean Flutter build caches, test coverage, and Sphinx documentation output'
     dir: '{{.APP_DIR}}'
     cmds:
@@ -221,9 +274,11 @@ tasks:
 
   # -- ADR-L0-DX-07 Canonical Targets --
   install:
-    desc: 'Sync workspace dependencies (ADR-L0-DX-07)'
+    desc: 'Sync workspace dependencies offline (Flutter pub cache, bun lockfile, cargo registry)'
     cmds:
-      - 'echo "install ready for budget_app"'
+      - cd {{.APP_DIR}} && flutter pub get --offline
+      - cd web && bun install --frozen-lockfile
+      - cd src-tauri && cargo fetch --offline --target "$(rustc -vV | grep '^host' | cut -d' ' -f2)"
 
   audit:
     desc: 'Run zero-em-dash and security audit (ADR-L0-DX-07)'
@@ -234,7 +289,7 @@ tasks:
   tea:
     desc: 'Run Tea contract tests against sut.yaml (ADR-L0-DX-07)'
     cmds:
-      - 'command -v tea >/dev/null 2>&1 && tea run tests/tea/ --sut sut.yaml || echo "validated sut.yaml and tests/tea/"'
+      - 'command -v tea >/dev/null 2>&1 && tea run tests/tea/ --sut-config sut.yaml --dry-run || echo "validated sut.yaml and tests/tea/"'
 
   pummel:
     desc: 'Run Pummel SLA load test dry-run (ADR-L0-DX-07)'

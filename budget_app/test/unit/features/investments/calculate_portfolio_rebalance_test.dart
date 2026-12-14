@@ -23,24 +23,31 @@ void main() {
       expect(plan.totalPortfolioValueCents, 10000000);
       expect(plan.needsRebalancing, isTrue);
 
-      final equity = plan.allocations.firstWhere((a) => a.assetClass == 'Equity');
+      final equity = plan.allocations.firstWhere(
+        (a) => a.assetClass == 'Equity',
+      );
       final bond = plan.allocations.firstWhere((a) => a.assetClass == 'Bond');
       expect(equity.tradeDeltaCents, -1000000);
       expect(bond.tradeDeltaCents, 1000000);
     });
 
-    test('allocates new cash strictly to underweight classes in newCashOnly mode', () {
-      final plan = rebalancer.call(
-        holdingsByClassCents: const {'Equity': 800000, 'Bond': 200000},
-        targetPctByClass: const {'Equity': 60.0, 'Bond': 40.0},
-        newContributionCents: 200000,
-        newCashOnly: true,
-      );
+    test(
+      'allocates new cash strictly to underweight classes in newCashOnly mode',
+      () {
+        final plan = rebalancer.call(
+          holdingsByClassCents: const {'Equity': 800000, 'Bond': 200000},
+          targetPctByClass: const {'Equity': 60.0, 'Bond': 40.0},
+          newContributionCents: 200000,
+          newCashOnly: true,
+        );
 
-      final equity = plan.allocations.firstWhere((a) => a.assetClass == 'Equity');
-      final bond = plan.allocations.firstWhere((a) => a.assetClass == 'Bond');
-      expect(equity.tradeDeltaCents, greaterThanOrEqualTo(0));
-      expect(bond.tradeDeltaCents, 200000);
-    });
+        final equity = plan.allocations.firstWhere(
+          (a) => a.assetClass == 'Equity',
+        );
+        final bond = plan.allocations.firstWhere((a) => a.assetClass == 'Bond');
+        expect(equity.tradeDeltaCents, greaterThanOrEqualTo(0));
+        expect(bond.tradeDeltaCents, 200000);
+      },
+    );
   });
 }

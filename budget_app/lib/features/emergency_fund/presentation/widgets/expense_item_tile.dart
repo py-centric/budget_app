@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:budget_app/features/emergency_fund/domain/entities/emergency_expense.dart';
 
 class ExpenseItemTile extends StatefulWidget {

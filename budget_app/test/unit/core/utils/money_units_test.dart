@@ -77,4 +77,33 @@ void main() {
       );
     });
   });
+
+  group('MoneyUnits.quantizeMajorUnits legacy cent bridge', () {
+    test('snaps fractional-cent drift to the nearest whole cent', () {
+      expect(MoneyUnits.quantizeMajorUnits(0.1 + 0.2), 0.3);
+      expect(MoneyUnits.quantizeMajorUnits(19.999999999), 20.0);
+      expect(MoneyUnits.quantizeMajorUnits(123.456), 123.46);
+      expect(MoneyUnits.quantizeMajorUnits(-123.456), -123.46);
+      expect(MoneyUnits.quantizeMajorUnits(0), 0);
+    });
+
+    test('is idempotent on clean cent values', () {
+      for (final value in [0.0, 0.05, 19.99, 500.0, 1234567.89, -42.5]) {
+        expect(MoneyUnits.quantizeMajorUnits(value), value);
+      }
+    });
+
+    test('guards non-finite inputs to zero', () {
+      expect(MoneyUnits.quantizeMajorUnits(double.nan), 0);
+      expect(MoneyUnits.quantizeMajorUnits(double.infinity), 0);
+      expect(MoneyUnits.quantizeMajorUnits(double.negativeInfinity), 0);
+    });
+
+    test('round-trips through toCents without losing a cent', () {
+      for (final value in [0.1 + 0.2, 19.999999999, 123.456, -0.005]) {
+        final quantized = MoneyUnits.quantizeMajorUnits(value);
+        expect(MoneyUnits.fromCents(MoneyUnits.toCents(quantized)), quantized);
+      }
+    });
+  });
 }

@@ -104,7 +104,9 @@ class ReceiptShoeboxSummary extends Equatable {
 
 /// Deterministic offline shoebox analyzer ported from Wave 2 expense-receipts-analytics.
 class ReceiptShoeboxAnalyzer {
-  static final RegExp _trailingStoreDigits = RegExp(r'(?:\s+#?\d{3,}|\*+\d{4,})$');
+  static final RegExp _trailingStoreDigits = RegExp(
+    r'(?:\s+#?\d{3,}|\*+\d{4,})$',
+  );
   static final RegExp _multiSpace = RegExp(r'\s+');
 
   /// Normalizes merchant strings by stripping trailing store/card references.

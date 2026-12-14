@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/projection_bloc.dart';
 import '../bloc/projection_event.dart';
@@ -37,7 +37,9 @@ class ProjectionPage extends StatelessWidget {
             child: BlocBuilder<ProjectionBloc, ProjectionState>(
               builder: (context, state) {
                 if (state is ProjectionLoading || state is ProjectionInitial) {
-                  return const Center(child: CircularProgressIndicator.adaptive());
+                  return const Center(
+                    child: CircularProgressIndicator.adaptive(),
+                  );
                 }
 
                 if (state is ProjectionError) {
@@ -83,7 +85,8 @@ class ProjectionPage extends StatelessWidget {
                                   const Text('Horizon:'),
                                   const SizedBox(width: 8),
                                   DropdownButton<String>(
-                                    value: state.settings.defaultProjectionHorizon,
+                                    value:
+                                        state.settings.defaultProjectionHorizon,
                                     items: const [
                                       DropdownMenuItem(
                                         value: 'MONTH',

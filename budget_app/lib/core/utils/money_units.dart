@@ -17,6 +17,17 @@ class MoneyUnits {
     return cents / 100.0;
   }
 
+  /// Quantizes a legacy major-unit double to the nearest whole cent.
+  ///
+  /// The v1-v29 SQLite columns are REAL, so every persisted value must be an
+  /// exact cent multiple (within double precision). Sums of cent-quantized
+  /// doubles stay exact below 2^53 cents. New code must use integer cents
+  /// directly instead of this bridge.
+  static double quantizeMajorUnits(double amount) {
+    if (!amount.isFinite) return 0;
+    return (amount * 100).roundToDouble() / 100;
+  }
+
   /// Computes a percentage of [cents] rounded to the nearest integer cent.
   static int percentOfCents(int cents, double ratePercent) {
     if (!ratePercent.isFinite || cents == 0) return 0;
