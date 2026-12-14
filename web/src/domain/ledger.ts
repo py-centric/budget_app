@@ -187,3 +187,17 @@ export function filterTransactions(
     }),
   );
 }
+
+export function updateTransactionById(
+  transactions: readonly Transaction[],
+  id: string,
+  patch: Partial<Omit<Transaction, 'id'>>,
+): Transaction[] {
+  return transactions.map((transaction) =>
+    transaction.id === id ? { ...transaction, ...patch } : transaction,
+  );
+}
+
+export function deleteTransactionById(transactions: readonly Transaction[], id: string): Transaction[] {
+  return transactions.filter((transaction) => transaction.id !== id);
+}

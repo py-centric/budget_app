@@ -37,6 +37,9 @@ import { centsToDecimalString, formatZarCents, tryParseZarCents } from './domain
 import { createSeedLedger } from './domain/seed.ts';
 import {
   createDefaultMultiWorkspaceMeta,
+  deleteBillById,
+  deleteGoalById,
+  deleteWorkspaceById,
   exportTransactionsToOfx,
   hashPinOffline,
   importTransactionsFromOfx,
@@ -48,9 +51,11 @@ import {
   type MultiWorkspaceMeta,
   type WorkspaceExtension,
   type WorkspaceKind,
+  updateBillById,
+  updateGoalById,
 } from './domain/enterprise.ts';
 import { LocalVaultAdvisor } from './ports/ai-port.ts';
-import { escapeHtml } from './ui/format.ts';
+import { escapeHtml, formatZar } from './ui/format.ts';
 import { renderDashboardView } from './ui/dashboard.ts';
 import { renderLedgerView, type LedgerFilterState } from './ui/ledger-view.ts';
 import { renderCalendarView } from './ui/calendar-view.ts';
@@ -132,6 +137,18 @@ let vault: VaultState = loadVaultForWorkspace(meta.activeWorkspaceId);
 let activeRoute: RouteId = 'dashboard';
 let selectedMonth = monthKey();
 let theme: ThemeId = loadTheme();
+let calmMode = false;
+
+function loadCalmMode(): boolean {
+  try {
+    return localStorage.getItem('pycentric_calm_mode') === 'true';
+  } catch {
+    return false;
+  }
+}
+
+calmMode = loadCalmMode();
+document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
 let sidebarCollapsed = false;
 let isLocked = meta.pinLock.enabled && Boolean(meta.pinLock.pinHash);
 let expenseDeltaBps = 0;
@@ -279,6 +296,7 @@ function renderActiveRouteContent(): string {
 
 function renderApp(): void {
   applyTheme(theme);
+  document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
   const ws = activeWorkspace();
   const routeMeta = ROUTES.find((r) => r.id === activeRoute) ?? ROUTES[0]!;
 
@@ -369,6 +387,8 @@ function renderApp(): void {
               ).join('')}
             </div>
 
+            <button type="button" class="btn sm" data-toggle-calm="1" aria-pressed="${calmMode}" title="Calm Mode (reduce motion & saturate)">${calmMode ? 'Calm: On' : 'Calm'}</button>
+
             ${
               meta.pinLock.enabled
                 ? '<button type="button" class="btn sm" data-lock-now title="Lock vault (L)">Lock</button>'
@@ -433,13 +453,40 @@ function openDialog(id: string): HTMLDialogElement | null {
   return dlg;
 }
 
-function openTransactionDialog(): void {
+function openTransactionDialog(editTxId: string | null = null): void {
   const dlg = openDialog('tx-dialog');
   if (!dlg) return;
   const dateInput = document.getElementById('tx-date') as HTMLInputElement | null;
   if (dateInput) dateInput.value = `${selectedMonth}-15`;
   const errEl = document.getElementById('tx-errors');
   if (errEl) errEl.textContent = '';
+  const txForm = document.getElementById('tx-form') as HTMLFormElement | null;
+  const titleEl = document.getElementById('tx-dialog-title');
+  const submitBtn = txForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+  if (editTxId) {
+    const tx = vault.transactions.find((t) => t.id === editTxId);
+    if (!tx) return;
+    if (txForm) txForm.setAttribute('data-edit-tx-action', '');
+    const idInput = document.getElementById('tx-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = tx.id;
+    if (titleEl) titleEl.textContent = 'Edit Ledger Transaction';
+    if (submitBtn) submitBtn.textContent = 'Save Changes';
+    (document.getElementById('tx-type') as HTMLSelectElement).value = tx.type;
+    (document.getElementById('tx-description') as HTMLInputElement).value = tx.description;
+    (document.getElementById('tx-amount') as HTMLInputElement).value = formatZar(tx.amountCents);
+    (document.getElementById('tx-date') as HTMLInputElement).value = tx.date;
+    (document.getElementById('tx-category') as HTMLSelectElement).value = tx.category;
+    (document.getElementById('tx-account') as HTMLInputElement).value = tx.account;
+  } else {
+    // Default to expense for new entries
+    if (txForm) txForm.removeAttribute('data-edit-tx-action');
+    const idInput = document.getElementById('tx-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = '';
+    if (titleEl) titleEl.textContent = 'Record Ledger Transaction';
+    if (submitBtn) submitBtn.textContent = 'Save Transaction';
+    (document.getElementById('tx-type') as HTMLSelectElement).value = 'expense';
+  }
 }
 
 function openSplitDialog(txId: string): void {
@@ -451,7 +498,7 @@ function openSplitDialog(txId: string): void {
   const half = tx.amountCents / 2n;
   const rem = tx.amountCents - half;
   idEl.value = tx.id;
-  subEl.textContent = `Splitting "${tx.description}" (${formatZarCents(tx.amountCents)}). Exact cents required.`;
+  subEl.textContent = `Splitting "${tx.description}" (${formatZar(tx.amountCents)}). Exact cents required.`;
   (document.getElementById('split-cat-1') as HTMLSelectElement).value = tx.category;
   (document.getElementById('split-cat-2') as HTMLSelectElement).value = 'Other';
   (document.getElementById('split-amt-1') as HTMLInputElement).value = centsToDecimalString(half);
@@ -607,21 +654,81 @@ function bindDynamicHandlers(): void {
       document.getElementById('tx-errors')!.textContent = errors.join(' ');
       return;
     }
-    const created = createTransaction({
-      date,
-      description,
-      category: String(fd.get('category')) as Category,
-      type: String(fd.get('type')) as TransactionType,
-      amountCents: amountCents!,
-      account: String(fd.get('account') ?? 'Cheque account'),
-    });
-    vault.transactions = [created, ...vault.transactions];
-    saveVault();
-    showToast(`Saved ${created.description} (${formatZarCents(created.amountCents)})`);
+    if (e.currentTarget.hasAttribute('data-edit-tx-action')) {
+      const id = String(fd.get('id') ?? '');
+      vault.transactions = updateTransactionById(vault.transactions, id, {
+        date: String(fd.get('date') ?? ''),
+        description,
+        category: String(fd.get('category')) as Category,
+        type: String(fd.get('type')) as TransactionType,
+        amountCents: amountCents!,
+        account: String(fd.get('account') ?? 'Cheque account'),
+      });
+      saveVault();
+      showToast(`Updated transaction ${description} (${formatZarCents(amountCents!)})`);
+    } else {
+      const created = createTransaction({
+        date,
+        description,
+        category: String(fd.get('category')) as Category,
+        type: String(fd.get('type')) as TransactionType,
+        amountCents: amountCents!,
+        account: String(fd.get('account') ?? 'Cheque account'),
+      });
+      vault.transactions = [created, ...vault.transactions];
+      saveVault();
+      showToast(`Saved ${created.description} (${formatZarCents(created.amountCents)})`);
+    }
     renderApp();
   });
 
-  document.getElementById('split-form')?.addEventListener('submit', (e) => {
+function openBillDialog(editBillId: string | null = null): void {
+  const ws = activeWorkspace();
+  const dlg = openDialog('bill-dialog');
+  if (!dlg) return;
+  const billForm = document.getElementById('bill-form') as HTMLFormElement | null;
+  const titleEl = document.getElementById('bill-dialog-title');
+  const submitBtn = billForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (editBillId) {
+    const bill = ws.bills.find((b) => b.id === editBillId);
+    if (!bill) return;
+    if (billForm) billForm.setAttribute('data-edit-bill-action', '');
+    const idInput = document.getElementById('bill-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = bill.id;
+    if (titleEl) titleEl.textContent = 'Edit Recurring Bill';
+    if (submitBtn) submitBtn.textContent = 'Save Changes';
+    (document.getElementById('bill-name') as HTMLInputElement).value = bill.name;
+    (document.getElementById('bill-amount') as HTMLInputElement).value = formatZar(bill.amountCents);
+    (document.getElementById('bill-day') as HTMLInputElement).value = String(bill.dayOfMonth);
+    (document.getElementById('bill-category') as HTMLSelectElement).value = bill.category;
+    (document.getElementById('bill-frequency') as HTMLSelectElement).value = bill.frequency;
+    const autopayInput = document.getElementById('bill-autopay') as HTMLInputElement | null;
+    if (autopayInput) {
+      autopayInput.checked = bill.autopay;
+    }
+    (document.getElementById('bill-account') as HTMLInputElement).value = bill.account;
+  } else {
+    if (billForm) billForm.removeAttribute('data-edit-bill-action');
+    const idInput = document.getElementById('bill-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = '';
+    if (titleEl) titleEl.textContent = 'Add Recurring Bill or Subscription';
+    if (submitBtn) submitBtn.textContent = 'Save Bill';
+    (document.getElementById('bill-name') as HTMLInputElement).value = 'Recurring Bill';
+    (document.getElementById('bill-amount') as HTMLInputElement).value = '';
+    (document.getElementById('bill-day') as HTMLInputElement).value = '1';
+    (document.getElementById('bill-category') as HTMLSelectElement).value = 'Housing';
+    (document.getElementById('bill-frequency') as HTMLSelectElement).value = 'monthly';
+    const autopayInput = document.getElementById('bill-autopay') as HTMLInputElement | null;
+    if (autopayInput) {
+      autopayInput.checked = true;
+    }
+    (document.getElementById('bill-account') as HTMLInputElement).value = 'Cheque account';
+  }
+  const errEl = document.getElementById('bill-errors');
+  if (errEl) errEl.textContent = '';
+}
+
+document.getElementById('split-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget as HTMLFormElement);
     const txId = String(fd.get('txId') ?? '');
@@ -661,7 +768,43 @@ function bindDynamicHandlers(): void {
     renderApp();
   });
 
-  document.getElementById('goal-form')?.addEventListener('submit', (e) => {
+function openGoalDialog(editGoalId: string | null = null): void {
+  const dlg = openDialog('goal-dialog');
+  if (!dlg) return;
+  const goalForm = document.getElementById('goal-form') as HTMLFormElement | null;
+  const titleEl = document.getElementById('goal-dialog-title');
+  const submitBtn = goalForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (editGoalId) {
+    const ws = activeWorkspace();
+    const goal = ws.goals.find((g) => g.id === editGoalId);
+    if (!goal) return;
+    if (goalForm) goalForm.setAttribute('data-edit-goal-action', '');
+    const idInput = document.getElementById('goal-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = goal.id;
+    if (titleEl) titleEl.textContent = 'Edit Savings / Capital Goal';
+    if (submitBtn) submitBtn.textContent = 'Save Changes';
+    (document.getElementById('goal-name') as HTMLInputElement).value = goal.name;
+    (document.getElementById('goal-target') as HTMLInputElement).value = formatZar(goal.targetCents);
+    (document.getElementById('goal-current') as HTMLInputElement).value = formatZar(goal.currentCents);
+    (document.getElementById('goal-date') as HTMLInputElement).value = goal.targetDate;
+    (document.getElementById('goal-category') as HTMLInputElement).value = goal.category ?? 'Liquidity';
+  } else {
+    if (goalForm) goalForm.removeAttribute('data-edit-goal-action');
+    const idInput = document.getElementById('goal-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = '';
+    if (titleEl) titleEl.textContent = 'Add Savings / Capital Goal';
+    if (submitBtn) submitBtn.textContent = 'Create Goal';
+    (document.getElementById('goal-name') as HTMLInputElement).value = '';
+    (document.getElementById('goal-target') as HTMLInputElement).value = '';
+    (document.getElementById('goal-current') as HTMLInputElement).value = '0.00';
+    (document.getElementById('goal-date') as HTMLInputElement).value = '';
+    (document.getElementById('goal-category') as HTMLInputElement).value = 'Liquidity';
+  }
+  const errEl = document.getElementById('goal-errors');
+  if (errEl) errEl.textContent = '';
+}
+
+document.getElementById('goal-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget as HTMLFormElement);
     const targetCents = tryParseZarCents(String(fd.get('target') ?? ''));
@@ -670,17 +813,27 @@ function bindDynamicHandlers(): void {
       document.getElementById('goal-errors')!.textContent = 'Target must be greater than R 0.00.';
       return;
     }
-    const ws = activeWorkspace();
-    ws.goals.push({
-      id: `goal-${Date.now().toString(36)}`,
-      name: String(fd.get('name') ?? 'Capital Goal').trim(),
-      targetCents,
-      currentCents,
-      targetDate: String(fd.get('targetDate') ?? ''),
-      category: String(fd.get('category') ?? 'Liquidity').trim(),
-    });
-    saveMeta();
-    showToast('Capital goal created.');
+    if (e.currentTarget.hasAttribute('data-edit-goal-action')) {
+      const id = String(fd.get('id') ?? '');
+      const ws = activeWorkspace();
+      ws.goals = ws.goals.map((g) =>
+        g.id === id ? { ...g, name: String(fd.get('name')).trim(), targetCents, currentCents, targetDate: String(fd.get('targetDate')), category: String(fd.get('category')).trim() } : g,
+      );
+      saveMeta();
+      showToast(`Updated goal ${String(fd.get('name')).trim()}`);
+    } else {
+      const ws = activeWorkspace();
+      ws.goals.push({
+        id: `goal-${Date.now().toString(36)}`,
+        name: String(fd.get('name') ?? 'Capital Goal').trim(),
+        targetCents,
+        currentCents,
+        targetDate: String(fd.get('targetDate') ?? ''),
+        category: String(fd.get('category') ?? 'Liquidity').trim(),
+      });
+      saveMeta();
+      showToast('Capital goal created.');
+    }
     renderApp();
   });
 
@@ -693,19 +846,34 @@ function bindDynamicHandlers(): void {
       return;
     }
     const ws = activeWorkspace();
-    ws.bills.push({
-      id: `bill-${Date.now().toString(36)}`,
-      name: String(fd.get('name') ?? 'Recurring Bill').trim(),
-      category: String(fd.get('category')) as Category,
-      amountCents,
-      dayOfMonth: Math.max(1, Math.min(28, Number(fd.get('dayOfMonth')) || 1)),
-      account: String(fd.get('account') ?? 'Cheque account').trim(),
-      frequency: String(fd.get('frequency') ?? 'monthly') as BillFrequency,
-      autopay: fd.get('autopay') !== null,
-      lastPaidMonth: null,
-    });
+    if (e.currentTarget.hasAttribute('data-edit-bill-action')) {
+      const id = String(fd.get('id') ?? '');
+      ws.bills = updateBillById(ws.bills, id, {
+        name: String(fd.get('name') ?? 'Recurring Bill').trim(),
+        category: String(fd.get('category')) as Category,
+        amountCents,
+        dayOfMonth: Math.max(1, Math.min(28, Number(fd.get('dayOfMonth')) || 1)),
+        account: String(fd.get('account') ?? 'Cheque account').trim(),
+        frequency: String(fd.get('frequency') ?? 'monthly') as BillFrequency,
+        autopay: fd.get('autopay') !== null,
+        lastPaidMonth: ws.bills.find((b) => b.id === id)?.lastPaidMonth ?? null,
+      });
+      showToast(`Updated bill ${String(fd.get('name')).trim()}`);
+    } else {
+      ws.bills.push({
+        id: `bill-${Date.now().toString(36)}`,
+        name: String(fd.get('name') ?? 'Recurring Bill').trim(),
+        category: String(fd.get('category')) as Category,
+        amountCents,
+        dayOfMonth: Math.max(1, Math.min(28, Number(fd.get('dayOfMonth')) || 1)),
+        account: String(fd.get('account') ?? 'Cheque account').trim(),
+        frequency: String(fd.get('frequency') ?? 'monthly') as BillFrequency,
+        autopay: fd.get('autopay') !== null,
+        lastPaidMonth: null,
+      });
+      showToast('Recurring obligation added.');
+    }
     saveMeta();
-    showToast('Recurring obligation added.');
     renderApp();
   });
 
@@ -917,10 +1085,29 @@ root.addEventListener('click', (event) => {
   }
   if (target.dataset.deleteTx) {
     const id = target.dataset.deleteTx;
-    vault.transactions = vault.transactions.filter((t) => t.id !== id);
+    vault.transactions = deleteTransactionById(vault.transactions, id);
     saveVault();
     showToast('Transaction removed.');
     renderApp();
+    return;
+  }
+  if (target.dataset.editTx) {
+    const id = target.dataset.editTx;
+    openTransactionDialog(id);
+    return;
+  }
+  if (target.dataset.deleteGoal) {
+    const id = target.dataset.deleteGoal;
+    const ws = activeWorkspace();
+    ws.goals = deleteGoalById(ws.goals, id);
+    saveMeta();
+    showToast('Goal deleted.');
+    renderApp();
+    return;
+  }
+  if (target.dataset.editGoal) {
+    const id = target.dataset.editGoal;
+    openGoalDialog(id);
     return;
   }
   if (target.hasAttribute('data-open-limits')) {
@@ -978,6 +1165,11 @@ root.addEventListener('click', (event) => {
       showToast('Recurring bill removed.');
       renderApp();
     }
+    return;
+  }
+  if (target.dataset.editBill) {
+    const id = target.dataset.editBill;
+    openBillDialog(id);
     return;
   }
   if (target.hasAttribute('data-open-workspace')) {
@@ -1043,6 +1235,29 @@ root.addEventListener('click', (event) => {
       members: moveMemberRotation(vault.stokvel.members, target.dataset.stokvelMoveUp, -1),
     };
     saveVault();
+    renderApp();
+    return;
+  }
+  if (target.dataset.deleteStokvelMember) {
+    const id = target.dataset.deleteStokvelMember;
+    vault.stokvel = { ...vault.stokvel, members: vault.stokvel.members.filter((m) => m.id !== id) };
+    saveVault();
+    showToast('Stokvel member removed.');
+    renderApp();
+    return;
+  }
+  if (target.dataset.deleteTopUp || target.dataset.deleteTopup) {
+    const id = target.dataset.deleteTopUp || target.dataset.deleteTopup;
+    vault.utilities = { ...vault.utilities, topUps: vault.utilities.topUps.filter((t) => t.id !== id) };
+    saveVault();
+    showToast('Prepaid top-up removed.');
+    renderApp();
+    return;
+  }
+  if (target.dataset.toggleCalm) {
+    const isCalm = document.documentElement.dataset.calm === 'true';
+    document.documentElement.dataset.calm = isCalm ? 'false' : 'true';
+    localStorage.setItem('pycentric_calm_mode', document.documentElement.dataset.calm);
     renderApp();
     return;
   }

@@ -68,12 +68,13 @@ export function renderUtilitiesView(utilities: UtilityTrackerConfig, selectedMon
                 <th>Token (Last 4)</th>
                 <th class="align-right">Units</th>
                 <th class="align-right">Amount</th>
+                <th class="align-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               ${
                 utilities.topUps.length === 0
-                  ? '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No top-ups logged yet.</td></tr>'
+                  ? '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No top-ups logged yet.</td></tr>'
                   : utilities.topUps
                       .map(
                         (top) => `
@@ -83,6 +84,7 @@ export function renderUtilitiesView(utilities: UtilityTrackerConfig, selectedMon
                           <td class="mono">****-${escapeHtml(top.tokenLast4 || '0000')}</td>
                           <td class="align-right num">${formatKwhTenths(top.kwhTenths)}</td>
                           <td class="align-right num">${escapeHtml(formatZar(top.amountCents))}</td>
+                          <td class="align-right"><button type="button" class="btn sm danger" data-delete-topup="${escapeHtml(top.id)}">Delete</button></td>
                         </tr>
                       `,
                       )

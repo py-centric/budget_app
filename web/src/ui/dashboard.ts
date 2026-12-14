@@ -141,6 +141,8 @@ export function renderDashboardView(params: {
                         <div class="kpi-meta">
                           <span class="num">${escapeHtml(formatZar(goal.currentCents))} / ${escapeHtml(formatZar(goal.targetCents))}</span>
                           <button type="button" class="btn sm subtle" data-goal-topup="${escapeHtml(goal.id)}">+ R 1 000</button>
+                          <button type="button" class="btn sm danger" data-delete-goal="${escapeHtml(goal.id)}">Delete</button>
+                          <button type="button" class="btn sm subtle" data-edit-goal="${escapeHtml(goal.id)}">Edit</button>
                         </div>
                       </div>
                     `;
