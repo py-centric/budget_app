@@ -1,0 +1,9 @@
+# PyCentric Treasury (budget_app) Customer Journey Regression Script
+# Validate: webcrawler run crawler/journey_budget_app.wc --dry-run
+
+goto "http://127.0.0.1:8144/"
+wait for_selector "main, #app", 10000
+verify "button[data-add-tx]" exists
+click "button[data-add-tx]"
+wait for_selector "#tx-form", 5000
+print "Budget App journey check completed"
