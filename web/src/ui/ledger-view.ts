@@ -1,4 +1,4 @@
-import { CATEGORIES, type Category, type Transaction } from '../domain/ledger.ts';
+import { CATEGORIES, type Category, type Transaction, type TransactionType } from '../domain/ledger.ts';
 import { escapeHtml, formatZar } from './format.ts';
 
 export interface LedgerFilterState {

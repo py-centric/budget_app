@@ -513,7 +513,9 @@ export async function importVaultSnapshotV2(snapshotJson: string): Promise<Vault
   try {
     parsed = JSON.parse(snapshotJson);
   } catch (err) {
-    throw new Error(`Invalid snapshot JSON: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(`Invalid snapshot JSON: ${err instanceof Error ? err.message : String(err)}`, {
+      cause: err,
+    });
   }
 
   const snap = parsed as Partial<VaultSnapshotV2>;

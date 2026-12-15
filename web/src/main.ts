@@ -3,11 +3,13 @@ import { initSplashDismissal } from './splash.ts';
 import {
   CATEGORIES,
   createTransaction,
+  deleteTransactionById,
   filterTransactions,
   monthKey,
   monthLabel,
   shiftMonth,
   summarizeMonth,
+  updateTransactionById,
   validateTransaction,
   type BudgetLimit,
   type Category,
@@ -162,6 +164,15 @@ function activeWorkspace(): WorkspaceExtension {
   );
 }
 
+function updateActiveWorkspace(updater: (ws: WorkspaceExtension) => WorkspaceExtension): void {
+  const cur = activeWorkspace();
+  const next = updater(cur);
+  meta = {
+    ...meta,
+    workspaces: meta.workspaces.map((w) => (w.profile.id === cur.profile.id ? next : w)),
+  };
+}
+
 function saveMeta(): void {
   try {
     localStorage.setItem(META_KEY, serializeMultiWorkspaceMeta(meta));
@@ -181,6 +192,9 @@ function saveVault(): void {
 function applyTheme(next: ThemeId): void {
   theme = next;
   document.documentElement.setAttribute('data-theme', next);
+  document
+    .querySelector('meta[name="color-scheme"]')
+    ?.setAttribute('content', next === 'dark' ? 'dark' : 'light');
   try {
     localStorage.setItem(THEME_KEY, next);
   } catch {
@@ -523,6 +537,88 @@ function openLimitsDialog(): void {
   openDialog('limits-dialog');
 }
 
+function openBillDialog(editBillId: string | null = null): void {
+  const ws = activeWorkspace();
+  const dlg = openDialog('bill-dialog');
+  if (!dlg) return;
+  const billForm = document.getElementById('bill-form') as HTMLFormElement | null;
+  const titleEl = document.getElementById('bill-dialog-title');
+  const submitBtn = billForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (editBillId) {
+    const bill = ws.bills.find((b) => b.id === editBillId);
+    if (!bill) return;
+    if (billForm) billForm.setAttribute('data-edit-bill-action', '');
+    const idInput = document.getElementById('bill-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = bill.id;
+    if (titleEl) titleEl.textContent = 'Edit Recurring Bill';
+    if (submitBtn) submitBtn.textContent = 'Save Changes';
+    (document.getElementById('bill-name') as HTMLInputElement).value = bill.name;
+    (document.getElementById('bill-amount') as HTMLInputElement).value = formatZar(bill.amountCents);
+    (document.getElementById('bill-day') as HTMLInputElement).value = String(bill.dayOfMonth);
+    (document.getElementById('bill-category') as HTMLSelectElement).value = bill.category;
+    (document.getElementById('bill-frequency') as HTMLSelectElement).value = bill.frequency;
+    const autopayInput = document.getElementById('bill-autopay') as HTMLInputElement | null;
+    if (autopayInput) {
+      autopayInput.checked = bill.autopay;
+    }
+    (document.getElementById('bill-account') as HTMLInputElement).value = bill.account;
+  } else {
+    if (billForm) billForm.removeAttribute('data-edit-bill-action');
+    const idInput = document.getElementById('bill-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = '';
+    if (titleEl) titleEl.textContent = 'Add Recurring Bill or Subscription';
+    if (submitBtn) submitBtn.textContent = 'Save Bill';
+    (document.getElementById('bill-name') as HTMLInputElement).value = 'Recurring Bill';
+    (document.getElementById('bill-amount') as HTMLInputElement).value = '';
+    (document.getElementById('bill-day') as HTMLInputElement).value = '1';
+    (document.getElementById('bill-category') as HTMLSelectElement).value = 'Housing';
+    (document.getElementById('bill-frequency') as HTMLSelectElement).value = 'monthly';
+    const autopayInput = document.getElementById('bill-autopay') as HTMLInputElement | null;
+    if (autopayInput) {
+      autopayInput.checked = true;
+    }
+    (document.getElementById('bill-account') as HTMLInputElement).value = 'Cheque account';
+  }
+  const errEl = document.getElementById('bill-errors');
+  if (errEl) errEl.textContent = '';
+}
+
+function openGoalDialog(editGoalId: string | null = null): void {
+  const dlg = openDialog('goal-dialog');
+  if (!dlg) return;
+  const goalForm = document.getElementById('goal-form') as HTMLFormElement | null;
+  const titleEl = document.getElementById('goal-dialog-title');
+  const submitBtn = goalForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (editGoalId) {
+    const ws = activeWorkspace();
+    const goal = ws.goals.find((g) => g.id === editGoalId);
+    if (!goal) return;
+    if (goalForm) goalForm.setAttribute('data-edit-goal-action', '');
+    const idInput = document.getElementById('goal-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = goal.id;
+    if (titleEl) titleEl.textContent = 'Edit Savings / Capital Goal';
+    if (submitBtn) submitBtn.textContent = 'Save Changes';
+    (document.getElementById('goal-name') as HTMLInputElement).value = goal.name;
+    (document.getElementById('goal-target') as HTMLInputElement).value = formatZar(goal.targetCents);
+    (document.getElementById('goal-current') as HTMLInputElement).value = formatZar(goal.currentCents);
+    (document.getElementById('goal-date') as HTMLInputElement).value = goal.targetDate;
+    (document.getElementById('goal-category') as HTMLInputElement).value = goal.category ?? 'Liquidity';
+  } else {
+    if (goalForm) goalForm.removeAttribute('data-edit-goal-action');
+    const idInput = document.getElementById('goal-id') as HTMLInputElement | null;
+    if (idInput) idInput.value = '';
+    if (titleEl) titleEl.textContent = 'Add Savings / Capital Goal';
+    if (submitBtn) submitBtn.textContent = 'Create Goal';
+    (document.getElementById('goal-name') as HTMLInputElement).value = '';
+    (document.getElementById('goal-target') as HTMLInputElement).value = '';
+    (document.getElementById('goal-current') as HTMLInputElement).value = '0.00';
+    (document.getElementById('goal-date') as HTMLInputElement).value = '';
+    (document.getElementById('goal-category') as HTMLInputElement).value = 'Liquidity';
+  }
+  const errEl = document.getElementById('goal-errors');
+  if (errEl) errEl.textContent = '';
+}
+
 function bindDynamicHandlers(): void {
   // PIN lock overlay: trap Tab focus inside the card and never let Escape
   // dismiss the lock. The unlock form is the only way back into the vault.
@@ -645,7 +741,8 @@ function bindDynamicHandlers(): void {
   // Forms
   document.getElementById('tx-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const form = e.currentTarget as HTMLFormElement;
+    const fd = new FormData(form);
     const amountCents = tryParseZarCents(String(fd.get('amount') ?? ''));
     const date = String(fd.get('date') ?? '');
     const description = String(fd.get('description') ?? '');
@@ -654,7 +751,7 @@ function bindDynamicHandlers(): void {
       document.getElementById('tx-errors')!.textContent = errors.join(' ');
       return;
     }
-    if (e.currentTarget.hasAttribute('data-edit-tx-action')) {
+    if (form.hasAttribute('data-edit-tx-action')) {
       const id = String(fd.get('id') ?? '');
       vault.transactions = updateTransactionById(vault.transactions, id, {
         date: String(fd.get('date') ?? ''),
@@ -682,53 +779,7 @@ function bindDynamicHandlers(): void {
     renderApp();
   });
 
-function openBillDialog(editBillId: string | null = null): void {
-  const ws = activeWorkspace();
-  const dlg = openDialog('bill-dialog');
-  if (!dlg) return;
-  const billForm = document.getElementById('bill-form') as HTMLFormElement | null;
-  const titleEl = document.getElementById('bill-dialog-title');
-  const submitBtn = billForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
-  if (editBillId) {
-    const bill = ws.bills.find((b) => b.id === editBillId);
-    if (!bill) return;
-    if (billForm) billForm.setAttribute('data-edit-bill-action', '');
-    const idInput = document.getElementById('bill-id') as HTMLInputElement | null;
-    if (idInput) idInput.value = bill.id;
-    if (titleEl) titleEl.textContent = 'Edit Recurring Bill';
-    if (submitBtn) submitBtn.textContent = 'Save Changes';
-    (document.getElementById('bill-name') as HTMLInputElement).value = bill.name;
-    (document.getElementById('bill-amount') as HTMLInputElement).value = formatZar(bill.amountCents);
-    (document.getElementById('bill-day') as HTMLInputElement).value = String(bill.dayOfMonth);
-    (document.getElementById('bill-category') as HTMLSelectElement).value = bill.category;
-    (document.getElementById('bill-frequency') as HTMLSelectElement).value = bill.frequency;
-    const autopayInput = document.getElementById('bill-autopay') as HTMLInputElement | null;
-    if (autopayInput) {
-      autopayInput.checked = bill.autopay;
-    }
-    (document.getElementById('bill-account') as HTMLInputElement).value = bill.account;
-  } else {
-    if (billForm) billForm.removeAttribute('data-edit-bill-action');
-    const idInput = document.getElementById('bill-id') as HTMLInputElement | null;
-    if (idInput) idInput.value = '';
-    if (titleEl) titleEl.textContent = 'Add Recurring Bill or Subscription';
-    if (submitBtn) submitBtn.textContent = 'Save Bill';
-    (document.getElementById('bill-name') as HTMLInputElement).value = 'Recurring Bill';
-    (document.getElementById('bill-amount') as HTMLInputElement).value = '';
-    (document.getElementById('bill-day') as HTMLInputElement).value = '1';
-    (document.getElementById('bill-category') as HTMLSelectElement).value = 'Housing';
-    (document.getElementById('bill-frequency') as HTMLSelectElement).value = 'monthly';
-    const autopayInput = document.getElementById('bill-autopay') as HTMLInputElement | null;
-    if (autopayInput) {
-      autopayInput.checked = true;
-    }
-    (document.getElementById('bill-account') as HTMLInputElement).value = 'Cheque account';
-  }
-  const errEl = document.getElementById('bill-errors');
-  if (errEl) errEl.textContent = '';
-}
-
-document.getElementById('split-form')?.addEventListener('submit', (e) => {
+  document.getElementById('split-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget as HTMLFormElement);
     const txId = String(fd.get('txId') ?? '');
@@ -768,69 +819,45 @@ document.getElementById('split-form')?.addEventListener('submit', (e) => {
     renderApp();
   });
 
-function openGoalDialog(editGoalId: string | null = null): void {
-  const dlg = openDialog('goal-dialog');
-  if (!dlg) return;
-  const goalForm = document.getElementById('goal-form') as HTMLFormElement | null;
-  const titleEl = document.getElementById('goal-dialog-title');
-  const submitBtn = goalForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
-  if (editGoalId) {
-    const ws = activeWorkspace();
-    const goal = ws.goals.find((g) => g.id === editGoalId);
-    if (!goal) return;
-    if (goalForm) goalForm.setAttribute('data-edit-goal-action', '');
-    const idInput = document.getElementById('goal-id') as HTMLInputElement | null;
-    if (idInput) idInput.value = goal.id;
-    if (titleEl) titleEl.textContent = 'Edit Savings / Capital Goal';
-    if (submitBtn) submitBtn.textContent = 'Save Changes';
-    (document.getElementById('goal-name') as HTMLInputElement).value = goal.name;
-    (document.getElementById('goal-target') as HTMLInputElement).value = formatZar(goal.targetCents);
-    (document.getElementById('goal-current') as HTMLInputElement).value = formatZar(goal.currentCents);
-    (document.getElementById('goal-date') as HTMLInputElement).value = goal.targetDate;
-    (document.getElementById('goal-category') as HTMLInputElement).value = goal.category ?? 'Liquidity';
-  } else {
-    if (goalForm) goalForm.removeAttribute('data-edit-goal-action');
-    const idInput = document.getElementById('goal-id') as HTMLInputElement | null;
-    if (idInput) idInput.value = '';
-    if (titleEl) titleEl.textContent = 'Add Savings / Capital Goal';
-    if (submitBtn) submitBtn.textContent = 'Create Goal';
-    (document.getElementById('goal-name') as HTMLInputElement).value = '';
-    (document.getElementById('goal-target') as HTMLInputElement).value = '';
-    (document.getElementById('goal-current') as HTMLInputElement).value = '0.00';
-    (document.getElementById('goal-date') as HTMLInputElement).value = '';
-    (document.getElementById('goal-category') as HTMLInputElement).value = 'Liquidity';
-  }
-  const errEl = document.getElementById('goal-errors');
-  if (errEl) errEl.textContent = '';
-}
-
-document.getElementById('goal-form')?.addEventListener('submit', (e) => {
+  document.getElementById('goal-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const form = e.currentTarget as HTMLFormElement;
+    const fd = new FormData(form);
     const targetCents = tryParseZarCents(String(fd.get('target') ?? ''));
     const currentCents = tryParseZarCents(String(fd.get('current') ?? '0')) ?? 0n;
     if (!targetCents || targetCents <= 0n) {
       document.getElementById('goal-errors')!.textContent = 'Target must be greater than R 0.00.';
       return;
     }
-    if (e.currentTarget.hasAttribute('data-edit-goal-action')) {
+    if (form.hasAttribute('data-edit-goal-action')) {
       const id = String(fd.get('id') ?? '');
-      const ws = activeWorkspace();
-      ws.goals = ws.goals.map((g) =>
-        g.id === id ? { ...g, name: String(fd.get('name')).trim(), targetCents, currentCents, targetDate: String(fd.get('targetDate')), category: String(fd.get('category')).trim() } : g,
-      );
+      updateActiveWorkspace((ws) => ({
+        ...ws,
+        goals: updateGoalById(ws.goals, id, {
+          name: String(fd.get('name')).trim(),
+          targetCents,
+          currentCents,
+          targetDate: String(fd.get('targetDate')),
+          category: String(fd.get('category')).trim(),
+        }),
+      }));
       saveMeta();
       showToast(`Updated goal ${String(fd.get('name')).trim()}`);
     } else {
-      const ws = activeWorkspace();
-      ws.goals.push({
-        id: `goal-${Date.now().toString(36)}`,
-        name: String(fd.get('name') ?? 'Capital Goal').trim(),
-        targetCents,
-        currentCents,
-        targetDate: String(fd.get('targetDate') ?? ''),
-        category: String(fd.get('category') ?? 'Liquidity').trim(),
-      });
+      updateActiveWorkspace((ws) => ({
+        ...ws,
+        goals: [
+          ...ws.goals,
+          {
+            id: `goal-${Date.now().toString(36)}`,
+            name: String(fd.get('name') ?? 'Capital Goal').trim(),
+            targetCents,
+            currentCents,
+            targetDate: String(fd.get('targetDate') ?? ''),
+            category: String(fd.get('category') ?? 'Liquidity').trim(),
+          },
+        ],
+      }));
       saveMeta();
       showToast('Capital goal created.');
     }
@@ -839,38 +866,47 @@ document.getElementById('goal-form')?.addEventListener('submit', (e) => {
 
   document.getElementById('bill-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const form = e.currentTarget as HTMLFormElement;
+    const fd = new FormData(form);
     const amountCents = tryParseZarCents(String(fd.get('amount') ?? ''));
     if (!amountCents || amountCents <= 0n) {
       document.getElementById('bill-errors')!.textContent = 'Amount must be greater than R 0.00.';
       return;
     }
-    const ws = activeWorkspace();
-    if (e.currentTarget.hasAttribute('data-edit-bill-action')) {
+    if (form.hasAttribute('data-edit-bill-action')) {
       const id = String(fd.get('id') ?? '');
-      ws.bills = updateBillById(ws.bills, id, {
-        name: String(fd.get('name') ?? 'Recurring Bill').trim(),
-        category: String(fd.get('category')) as Category,
-        amountCents,
-        dayOfMonth: Math.max(1, Math.min(28, Number(fd.get('dayOfMonth')) || 1)),
-        account: String(fd.get('account') ?? 'Cheque account').trim(),
-        frequency: String(fd.get('frequency') ?? 'monthly') as BillFrequency,
-        autopay: fd.get('autopay') !== null,
-        lastPaidMonth: ws.bills.find((b) => b.id === id)?.lastPaidMonth ?? null,
-      });
+      updateActiveWorkspace((ws) => ({
+        ...ws,
+        bills: updateBillById(ws.bills, id, {
+          name: String(fd.get('name') ?? 'Recurring Bill').trim(),
+          category: String(fd.get('category')) as Category,
+          amountCents,
+          dayOfMonth: Math.max(1, Math.min(28, Number(fd.get('dayOfMonth')) || 1)),
+          account: String(fd.get('account') ?? 'Cheque account').trim(),
+          frequency: String(fd.get('frequency') ?? 'monthly') as BillFrequency,
+          autopay: fd.get('autopay') !== null,
+          lastPaidMonth: ws.bills.find((b) => b.id === id)?.lastPaidMonth ?? null,
+        }),
+      }));
       showToast(`Updated bill ${String(fd.get('name')).trim()}`);
     } else {
-      ws.bills.push({
-        id: `bill-${Date.now().toString(36)}`,
-        name: String(fd.get('name') ?? 'Recurring Bill').trim(),
-        category: String(fd.get('category')) as Category,
-        amountCents,
-        dayOfMonth: Math.max(1, Math.min(28, Number(fd.get('dayOfMonth')) || 1)),
-        account: String(fd.get('account') ?? 'Cheque account').trim(),
-        frequency: String(fd.get('frequency') ?? 'monthly') as BillFrequency,
-        autopay: fd.get('autopay') !== null,
-        lastPaidMonth: null,
-      });
+      updateActiveWorkspace((ws) => ({
+        ...ws,
+        bills: [
+          ...ws.bills,
+          {
+            id: `bill-${Date.now().toString(36)}`,
+            name: String(fd.get('name') ?? 'Recurring Bill').trim(),
+            category: String(fd.get('category')) as Category,
+            amountCents,
+            dayOfMonth: Math.max(1, Math.min(28, Number(fd.get('dayOfMonth')) || 1)),
+            account: String(fd.get('account') ?? 'Cheque account').trim(),
+            frequency: String(fd.get('frequency') ?? 'monthly') as BillFrequency,
+            autopay: fd.get('autopay') !== null,
+            lastPaidMonth: null,
+          },
+        ],
+      }));
       showToast('Recurring obligation added.');
     }
     saveMeta();
@@ -1098,8 +1134,7 @@ root.addEventListener('click', (event) => {
   }
   if (target.dataset.deleteGoal) {
     const id = target.dataset.deleteGoal;
-    const ws = activeWorkspace();
-    ws.goals = deleteGoalById(ws.goals, id);
+    updateActiveWorkspace((ws) => ({ ...ws, goals: deleteGoalById(ws.goals, id) }));
     saveMeta();
     showToast('Goal deleted.');
     renderApp();
