@@ -1,5 +1,7 @@
 # Budget App
 
+[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
+
 > Professional, offline-first personal and business financial management platform engineered with Flutter and Dart.
 
 **License:** GNU Affero General Public License v3.0 (AGPL-3.0)
@@ -35,7 +37,9 @@ Budget App is an offline-first financial management system providing multi-curre
 
 ---
 
-## Architecture & System Design
+## Architecture
+
+Budget App follows **Clean Architecture** (Domain, Data, Presentation) with `flutter_bloc` / `hydrated_bloc` state management and decomposed DAOs over SQLite (schema v30, integer ZAR cents). Three surfaces share the same integer-cents domain: the primary Flutter Material 3 Expressive app (`budget_app/`), a sovereign offline web SPA (`web/`, Vite dev/preview on `127.0.0.1:5234`, static Afrihost deploy), and a Tauri v2 desktop shell (`src-tauri/`). Release editions (Personal, Business, Combined) are gated by hydrated feature flags. For full system diagrams, runtime flows, the directory map, and dependency tables, see [docs/architecture.md](docs/architecture.md).
 
 Budget App is structured under **Clean Architecture** principles, enforcing strict separation of concerns across Domain, Data, and Presentation layers.
 
@@ -234,7 +238,9 @@ cd budget_app && sphinx-build -W -b html docs/ docs/_build/
 
 ---
 
-## License & Attribution
+## License
+
+SPDX-License-Identifier: **AGPL-3.0-only**
 
 Copyright 2026, PyCentric.
 
