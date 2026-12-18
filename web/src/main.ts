@@ -667,7 +667,25 @@ function bindDynamicHandlers(): void {
         first.focus();
       }
     });
-  });
+});
+
+// Close dialogs on Escape key (not the lock overlay, which traps focus)
+root.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const openDialog = root.querySelector('dialog[open]');
+  if (openDialog && !openDialog.classList.contains('lock-overlay')) {
+    openDialog.close();
+    e.preventDefault();
+  }
+});
+
+// Close dialog on backdrop click
+root.addEventListener('click', (e) => {
+  const target = e.target as HTMLElement;
+  if (target.tagName === 'DIALOG' && target.open && !target.classList.contains('lock-overlay')) {
+    target.close();
+  }
+});
 
   // Ledger filter bindings
   const searchEl = document.getElementById('ledger-search') as HTMLInputElement | null;
