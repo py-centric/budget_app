@@ -95,6 +95,7 @@ export function renderSettingsView(params: {
           <div class="card-actions">
             <button type="button" class="btn sm" data-export-json>Download Vault JSON</button>
             <button type="button" class="btn sm" data-open-import>Import JSON / CSV / OFX</button>
+            <button type="button" class="btn sm" data-open-account>Account Profile</button>
             <button type="button" class="btn sm subtle" data-open-onboarding>Launch Guided Setup</button>
             <button type="button" class="btn sm danger" data-reset-demo>Reset Demo Ledger</button>
           </div>
