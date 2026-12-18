@@ -1350,16 +1350,47 @@ dialog::backdrop {
   }
 }
 
+/* Shared Calm Contract: primary content = active ledger/dashboard workspace inside #main-content. */
+html[data-calm="on"],
+html[data-calm="on"] *,
+html[data-calm="on"] *::before,
+html[data-calm="on"] *::after,
 html[data-calm="true"],
 html[data-calm="true"] *,
 html[data-calm="true"] *::before,
 html[data-calm="true"] *::after {
-  animation-duration: 0.01ms !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }
 
-html[data-calm="true"] {
-  filter: saturate(0.72) contrast(0.95);
+html[data-calm="on"] .sidebar,
+html[data-calm="on"] .footer-bar,
+html[data-calm="on"] .kpi-grid,
+html[data-calm="on"] .alert-banner,
+html[data-calm="on"] .month-nav,
+html[data-calm="on"] .theme-toggle,
+html[data-calm="on"] .page-title-block p,
+html[data-calm="on"] .badge {
+  display: none !important;
+}
+
+html[data-calm="on"] .app-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html[data-calm="on"] main.content {
+  max-width: 1080px;
+  margin-inline: auto;
+  width: 100%;
+  filter: saturate(0.68);
+}
+
+html[data-calm="on"] [data-toggle-calm] {
+  border-color: #7c3aed !important;
+  background: #5b21b6 !important;
+  color: #ffffff !important;
 }
