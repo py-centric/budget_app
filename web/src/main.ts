@@ -66,6 +66,12 @@ import { renderStokvelView } from './ui/stokvel-view.ts';
 import { renderUtilitiesView } from './ui/utilities-view.ts';
 import { renderSettingsView } from './ui/settings-view.ts';
 import { renderDialogsHtml } from './ui/dialogs.ts';
+import {
+  loadTreasuryAccount,
+  renderAccountDialog,
+  saveTreasuryAccount,
+  type TreasuryAccount,
+} from './ui/account-lifecycle.ts';
 import { isThemeId, THEME_IDS, THEME_LABELS, type ThemeId } from './ui/theme.ts';
 
 type RouteId =
@@ -84,6 +90,7 @@ const THEME_KEY = 'pycentric-treasury-theme-v2';
 
 const advisor = new LocalVaultAdvisor();
 const root = document.querySelector<HTMLDivElement>('#app')!;
+let userAccount: TreasuryAccount | null = loadTreasuryAccount();
 
 const ROUTES: ReadonlyArray<{ id: RouteId; label: string; subtitle: string; icon: string }> = [
   { id: 'dashboard', label: 'Dashboard', subtitle: 'Executive Cashflow & Net Worth', icon: 'DB' },
@@ -408,6 +415,7 @@ function renderApp(): void {
                 ? '<button type="button" class="btn sm" data-lock-now title="Lock vault (L)">Lock</button>'
                 : ''
             }
+            <button type="button" class="btn sm" data-open-account>${userAccount ? escapeHtml(userAccount.name.split(' ')[0]) : 'Account'}</button>
             <button type="button" class="btn sm primary" data-add-tx>+ New Entry</button>
           </div>
         </header>
@@ -432,6 +440,7 @@ function renderApp(): void {
     </div>
 
     ${renderDialogsHtml()}
+    ${renderAccountDialog(userAccount)}
 
     ${
       isLocked
@@ -672,7 +681,7 @@ function bindDynamicHandlers(): void {
 // Close dialogs on Escape key (not the lock overlay, which traps focus)
 root.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  const openDialog = root.querySelector('dialog[open]');
+  const openDialog = root.querySelector<HTMLDialogElement>('dialog[open]');
   if (openDialog && !openDialog.classList.contains('lock-overlay')) {
     openDialog.close();
     e.preventDefault();
@@ -682,7 +691,7 @@ root.addEventListener('keydown', (e) => {
 // Close dialog on backdrop click
 root.addEventListener('click', (e) => {
   const target = e.target as HTMLElement;
-  if (target.tagName === 'DIALOG' && target.open && !target.classList.contains('lock-overlay')) {
+  if (target instanceof HTMLDialogElement && target.open && !target.classList.contains('lock-overlay')) {
     target.close();
   }
 });
@@ -1071,6 +1080,43 @@ root.addEventListener('click', (e) => {
     renderApp();
   });
 
+  document.getElementById('account-profile-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const name = String(fd.get('name') ?? '').trim();
+    const email = String(fd.get('email') ?? '').trim().toLowerCase();
+    const entityType = String(fd.get('entityType') ?? 'Household');
+    if (!name || !email.includes('@')) {
+      const fb = document.getElementById('account-feedback');
+      if (fb) fb.textContent = 'Enter a valid name and email address.';
+      return;
+    }
+    const now = new Date().toISOString();
+    userAccount = userAccount
+      ? { ...userAccount, name, email, entityType, updatedAt: now }
+      : { id: `tr-${Date.now()}`, name, email, entityType, consentPopia: true, createdAt: now, updatedAt: now };
+    saveTreasuryAccount(userAccount);
+    (document.getElementById('account-dialog') as HTMLDialogElement | null)?.close();
+    showToast('Treasury account saved locally.');
+    renderApp();
+  });
+
+  document.getElementById('account-delete-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const confirm = String(fd.get('confirm') ?? '').trim();
+    if (confirm !== 'DELETE') {
+      const fb = document.getElementById('account-feedback');
+      if (fb) fb.textContent = 'Type DELETE in uppercase to confirm account erasure.';
+      return;
+    }
+    userAccount = null;
+    saveTreasuryAccount(null);
+    (document.getElementById('account-dialog') as HTMLDialogElement | null)?.close();
+    showToast('Account permanently deleted under POPIA Section 24.');
+    renderApp();
+  });
+
   document.getElementById('pin-unlock-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget as HTMLFormElement);
@@ -1342,6 +1388,10 @@ root.addEventListener('click', (event) => {
   }
   if (target.hasAttribute('data-open-shortcuts')) {
     openDialog('shortcuts-dialog');
+    return;
+  }
+  if (target.hasAttribute('data-open-account')) {
+    openDialog('account-dialog');
     return;
   }
   if (target.hasAttribute('data-open-onboarding')) {
