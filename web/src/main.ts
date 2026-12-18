@@ -148,16 +148,20 @@ let selectedMonth = monthKey();
 let theme: ThemeId = loadTheme();
 let calmMode = false;
 
+// Primary content in Calm Mode: active ledger/dashboard table & entry action inside #main-content.
 function loadCalmMode(): boolean {
   try {
-    return localStorage.getItem('pycentric_calm_mode') === 'true';
+    const stored = localStorage.getItem('pycentric_calm_mode');
+    if (stored === 'on' || stored === 'true') return true;
+    if (stored === 'off' || stored === 'false') return false;
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   } catch {
     return false;
   }
 }
 
 calmMode = loadCalmMode();
-document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
+document.documentElement.dataset.calm = calmMode ? 'on' : 'off';
 let sidebarCollapsed = false;
 let isLocked = meta.pinLock.enabled && Boolean(meta.pinLock.pinHash);
 let expenseDeltaBps = 0;
@@ -317,7 +321,7 @@ function renderActiveRouteContent(): string {
 
 function renderApp(): void {
   applyTheme(theme);
-  document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
+  document.documentElement.dataset.calm = calmMode ? 'on' : 'off';
   const ws = activeWorkspace();
   const routeMeta = ROUTES.find((r) => r.id === activeRoute) ?? ROUTES[0]!;
 
@@ -408,7 +412,7 @@ function renderApp(): void {
               ).join('')}
             </div>
 
-            <button type="button" class="btn sm" data-toggle-calm="1" aria-pressed="${calmMode}" title="Calm Mode (reduce motion & saturate)">${calmMode ? 'Calm: On' : 'Calm'}</button>
+            <button type="button" class="btn sm" data-toggle-calm="1" data-testid="calm-mode-toggle" aria-pressed="${calmMode}" title="Calm Mode (reduce motion & saturate)">${calmMode ? 'Exit Calm' : 'Calm'}</button>
 
             ${
               meta.pinLock.enabled
@@ -1355,8 +1359,9 @@ root.addEventListener('click', (event) => {
   }
   if (target.dataset.toggleCalm) {
     calmMode = !calmMode;
-    document.documentElement.dataset.calm = calmMode ? 'true' : 'false';
-    localStorage.setItem('pycentric_calm_mode', document.documentElement.dataset.calm);
+    const val = calmMode ? 'on' : 'off';
+    document.documentElement.dataset.calm = val;
+    localStorage.setItem('pycentric_calm_mode', val);
     renderApp();
     return;
   }
