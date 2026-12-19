@@ -64,6 +64,16 @@ import { renderCalendarView } from './ui/calendar-view.ts';
 import { renderForecastView } from './ui/forecast-view.ts';
 import { renderStokvelView } from './ui/stokvel-view.ts';
 import { renderUtilitiesView } from './ui/utilities-view.ts';
+import {
+  buildExportCsvFromAnalyzer,
+  convertStatementTxToLedgerTx,
+  createInitialStatementAnalyzerState,
+  loadSampleBankIntoState,
+  loadStatementFromText,
+  renderStatementAnalyzerView,
+  type StatementAnalyzerState,
+} from './ui/statement-analyzer-view.ts';
+import type { SouthAfricanBank } from './saStatementAnalyzer/index.ts';
 import { renderSettingsView } from './ui/settings-view.ts';
 import { renderDialogsHtml } from './ui/dialogs.ts';
 import {
@@ -77,6 +87,7 @@ import { isThemeId, THEME_IDS, THEME_LABELS, type ThemeId } from './ui/theme.ts'
 type RouteId =
   | 'dashboard'
   | 'ledger'
+  | 'statements'
   | 'calendar'
   | 'forecast'
   | 'stokvel'
@@ -95,6 +106,7 @@ let userAccount: TreasuryAccount | null = loadTreasuryAccount();
 const ROUTES: ReadonlyArray<{ id: RouteId; label: string; subtitle: string; icon: string }> = [
   { id: 'dashboard', label: 'Dashboard', subtitle: 'Executive Cashflow & Net Worth', icon: 'DB' },
   { id: 'ledger', label: 'Ledger', subtitle: 'Transactions, Splits & CSV/OFX', icon: 'TX' },
+  { id: 'statements', label: 'SA Statements', subtitle: 'Offline Bank Statement & Fee Analyzer', icon: 'SA' },
   { id: 'calendar', label: 'Bills & Calendar', subtitle: 'Recurring Commitments & Autopay', icon: 'BL' },
   { id: 'forecast', label: 'Analytics & Forecast', subtitle: '6-Month Liquidity Projection', icon: 'FC' },
   { id: 'stokvel', label: 'Stokvel Circle', subtitle: 'Rotating Pool & Turn Schedule', icon: 'ST' },
@@ -167,6 +179,7 @@ let isLocked = meta.pinLock.enabled && Boolean(meta.pinLock.pinHash);
 let expenseDeltaBps = 0;
 let bannerMessage: { tone: 'error' | 'success'; text: string } | null = null;
 let filter: LedgerFilterState = { query: '', type: 'all', category: 'all', account: 'all' };
+let statementState: StatementAnalyzerState = createInitialStatementAnalyzerState();
 let lastActivityAt = Date.now();
 
 function activeWorkspace(): WorkspaceExtension {
@@ -297,6 +310,9 @@ function renderActiveRouteContent(): string {
       allTransactions: vault.transactions,
       filter,
     });
+  }
+  if (activeRoute === 'statements') {
+    return renderStatementAnalyzerView(statementState);
   }
   if (activeRoute === 'calendar') {
     return renderCalendarView(ws.bills, selectedMonth);
@@ -1436,9 +1452,65 @@ root.addEventListener('click', (event) => {
     renderApp();
     return;
   }
+  if (target.hasAttribute('data-sa-load-sample')) {
+    const sel = document.getElementById('sa-stmt-bank') as HTMLSelectElement | null;
+    const bank = (sel?.value ?? statementState.sampleBank) as SouthAfricanBank;
+    statementState = loadSampleBankIntoState(statementState, bank);
+    renderApp();
+    showToast(`Loaded ${bank} sample CSV offline.`);
+    return;
+  }
+  if (target.hasAttribute('data-sa-analyze')) {
+    const input = document.getElementById('sa-stmt-input') as HTMLTextAreaElement | null;
+    const raw = input?.value ?? '';
+    if (!raw.trim()) {
+      statementState = { ...statementState, lastNotice: 'Paste or upload a CSV/OFX bank statement first.' };
+      renderApp();
+      return;
+    }
+    statementState = loadStatementFromText(statementState, raw, statementState.filename || 'pasted-statement.csv');
+    renderApp();
+    showToast('Analyzed statement 100% locally.');
+    return;
+  }
+  if (target.hasAttribute('data-sa-import-budget')) {
+    const incoming = convertStatementTxToLedgerTx(statementState.transactions, statementState.accounts);
+    const merged = mergeImportedTransactions(vault.transactions, incoming);
+    const addedCount = incoming.length - merged.duplicatesSkipped;
+    vault.transactions = merged.transactions;
+    saveVault();
+    statementState = {
+      ...statementState,
+      lastNotice: `Imported ${addedCount} new transaction(s) into local workspace budget (${merged.duplicatesSkipped} duplicate(s) skipped).`,
+    };
+    renderApp();
+    showToast(`Imported ${addedCount} transaction(s) to budget.`);
+    return;
+  }
+  if (target.hasAttribute('data-sa-export-csv')) {
+    const csv = buildExportCsvFromAnalyzer(statementState);
+    downloadFile('budget-app-sa-statement-ledger.csv', csv, 'text/csv;charset=utf-8');
+    showToast('Exported formula-safe SA statement CSV.');
+    return;
+  }
   if (target.hasAttribute('data-close-dialog')) {
     target.closest('dialog')?.close();
   }
+});
+
+root.addEventListener('change', (event) => {
+  const target = event.target as HTMLInputElement | null;
+  if (!target || target.id !== 'sa-stmt-file') return;
+  const file = target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = typeof reader.result === 'string' ? reader.result : '';
+    statementState = loadStatementFromText(statementState, text, file.name);
+    renderApp();
+    showToast(`Loaded ${file.name} offline.`);
+  };
+  reader.readAsText(file);
 });
 
 // Global Keyboard Shortcuts
