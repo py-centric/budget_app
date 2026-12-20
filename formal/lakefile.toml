@@ -1,0 +1,10 @@
+name = "budget_app_formal"
+version = "0.1.0"
+defaultTargets = ["BudgetApp", "budget_app_export"]
+
+[[lean_lib]]
+name = "BudgetApp"
+
+[[lean_exe]]
+name = "budget_app_export"
+root = "Main"

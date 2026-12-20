@@ -1,0 +1,32 @@
+{
+  "schema": "budget_app.formal.certificate.v1",
+  "repo": "budget_app",
+  "license": "AGPL-3.0-only",
+  "lean_version": "4.30.0",
+  "mathlib": false,
+  "sorry_count": 0,
+  "admit_count": 0,
+  "custom_axiom_count": 0,
+  "theorem_count": 19,
+  "theorems": [
+    "valid_split_conserves_cents",
+    "valid_split_min_two_lines",
+    "valid_split_all_positive",
+    "split_even_odd_cent_len",
+    "split_even_odd_cent_conserves",
+    "split_even_odd_cent_valid",
+    "net_worth_conservation",
+    "sa_ibt_strict_tier_rates",
+    "sa_ibt_marginal_rate_monotone",
+    "sa_ibt_marginal_rate_bounds",
+    "buy_block_cost_le_remaining",
+    "sa_prepaid_spend_le_amount",
+    "load_shedding_reserve_monotone",
+    "reserve_gap_covers_recommended",
+    "stokvel_pot_conservation",
+    "stokvel_no_overdraft_nonneg",
+    "stokvel_shortfall_exact_when_underpaid",
+    "stokvel_full_cycle_pot_conservation",
+    "stokvel_progress_bps_le_10000"
+  ]
+}

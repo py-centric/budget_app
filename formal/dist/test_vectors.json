@@ -1,0 +1,35 @@
+{
+  "schema": "budget_app.formal.vectors.v1",
+  "license": "AGPL-3.0-only",
+  "odd_cent_splits": [
+    {"total_cents": 10000, "line_count": 3, "splits_cents": [3334, 3333, 3333], "sum_cents": 10000},
+    {"total_cents": 10001, "line_count": 3, "splits_cents": [3335, 3333, 3333], "sum_cents": 10001},
+    {"total_cents": 99999, "line_count": 7, "splits_cents": [14289, 14285, 14285, 14285, 14285, 14285, 14285], "sum_cents": 99999},
+    {"total_cents": 50000, "line_count": 2, "splits_cents": [25000, 25000], "sum_cents": 50000},
+    {"total_cents": 12345, "line_count": 4, "splits_cents": [3087, 3086, 3086, 3086], "sum_cents": 12345}
+  ],
+  "ibt_prepaid_purchases": [
+    {"amount_cents": 50000, "prior_kwh_tenths": 0, "total_kwh_tenths": 1886, "allocated_cost_cents": 50000},
+    {"amount_cents": 100000, "prior_kwh_tenths": 0, "total_kwh_tenths": 3723, "allocated_cost_cents": 100000},
+    {"amount_cents": 100000, "prior_kwh_tenths": 3000, "total_kwh_tenths": 3139, "allocated_cost_cents": 100000},
+    {"amount_cents": 100000, "prior_kwh_tenths": 5500, "total_kwh_tenths": 2620, "allocated_cost_cents": 100000},
+    {"amount_cents": 50000, "prior_kwh_tenths": 7000, "total_kwh_tenths": 1265, "allocated_cost_cents": 50000},
+    {"amount_cents": 0, "prior_kwh_tenths": 2000, "total_kwh_tenths": 0, "allocated_cost_cents": 0}
+  ],
+  "ibt_marginal_rates": [
+    {"cumulative_kwh_tenths": 0, "rate_cents_per_kwh": 265},
+    {"cumulative_kwh_tenths": 1000, "rate_cents_per_kwh": 265},
+    {"cumulative_kwh_tenths": 3499, "rate_cents_per_kwh": 265},
+    {"cumulative_kwh_tenths": 3500, "rate_cents_per_kwh": 325},
+    {"cumulative_kwh_tenths": 5000, "rate_cents_per_kwh": 325},
+    {"cumulative_kwh_tenths": 5999, "rate_cents_per_kwh": 325},
+    {"cumulative_kwh_tenths": 6000, "rate_cents_per_kwh": 395},
+    {"cumulative_kwh_tenths": 12000, "rate_cents_per_kwh": 395}
+  ],
+  "stokvel_pots": [
+    {"contributions_cents": [100000, 100000, 100000, 100000], "payouts_cents": [400000], "monthly_target_cents": 100000, "member_count": 4, "pot_cents": 400000, "disbursed_cents": 400000, "available_balance_cents": 0, "expected_monthly_pot_cents": 400000},
+    {"contributions_cents": [100000, 50000, 100000], "payouts_cents": [100000], "monthly_target_cents": 100000, "member_count": 3, "pot_cents": 250000, "disbursed_cents": 100000, "available_balance_cents": 150000, "expected_monthly_pot_cents": 300000},
+    {"contributions_cents": [250000, 250000, 250000, 250000, 250000], "payouts_cents": [500000, 250000], "monthly_target_cents": 250000, "member_count": 5, "pot_cents": 1250000, "disbursed_cents": 750000, "available_balance_cents": 500000, "expected_monthly_pot_cents": 1250000},
+    {"contributions_cents": [], "payouts_cents": [], "monthly_target_cents": 50000, "member_count": 6, "pot_cents": 0, "disbursed_cents": 0, "available_balance_cents": 0, "expected_monthly_pot_cents": 300000}
+  ]
+}
