@@ -1,0 +1,77 @@
+name: Formal Verification
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'formal/**'
+      - 'proofs/**'
+      - 'web/src/domain/**'
+      - '.github/workflows/formal-verification.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'formal/**'
+      - 'proofs/**'
+      - 'web/src/domain/**'
+      - '.github/workflows/formal-verification.yml'
+
+jobs:
+  lean4-zero-mathlib:
+    name: Lean 4 Formal Proofs, Axiom Audit & Differential Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan (Lean 4.30.0)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.30.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build zero-Mathlib Lean 4 library and exporter
+        working-directory: formal
+        run: |
+          lake build
+          lake exe budget_app_export
+
+      - name: Audit sorry, admit, and custom axioms
+        working-directory: formal
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, sys
+          treasury = pathlib.Path("BudgetApp/Treasury.lean").read_text(encoding="utf-8")
+          for token in (r"\bsorry\b", r"\badmit\b", r"^\s*axiom\b"):
+              if re.search(token, treasury, re.M):
+                  print(f"Forbidden token matched: {token}", file=sys.stderr)
+                  sys.exit(1)
+          thms = re.findall(r"^theorem\s+([a-zA-Z0-9_]+)", treasury, re.M)
+          if not thms:
+              print("No theorems found", file=sys.stderr)
+              sys.exit(1)
+          src = "import BudgetApp.Treasury\n" + "\n".join(
+              f"#print axioms BudgetApp.Treasury.{t}" for t in thms
+          ) + "\n"
+          res = subprocess.run(
+              ["lake", "env", "lean", "--stdin"],
+              input=src, text=True, capture_output=True, check=True,
+          )
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for line in res.stdout.splitlines():
+              if "depends on axioms:" in line:
+                  rhs = line.split("depends on axioms:", 1)[1].strip()
+                  names = {x.strip(" []{},") for x in rhs.split(",") if x.strip(" []{},")}
+                  extra = names - allowed
+                  if extra:
+                      print(f"Non-standard axiom detected: {line}", file=sys.stderr)
+                      sys.exit(1)
+          print(f"Axiom audit passed for {len(thms)} theorems.")
+          PY
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Run Lean 4 differential alignment tests
+        working-directory: web
+        run: bun test src/domain/lean4-differential.test.ts
