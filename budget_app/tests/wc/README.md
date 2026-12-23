@@ -6,13 +6,13 @@ This directory contains UI test scripts written in the WebCrawler `.wc` DSL for 
 
 1. **Flutter web app running** - Start the app in web mode:
    ```bash
-   cd /home/v/Projects/budget_app/budget_app
+   cd <WORKSPACE>/budget_app/budget_app
    flutter run -d chrome --web-port=8080
    ```
 
 2. **WebCrawler installed** - The Python submodule must be set up:
    ```bash
-   cd /home/v/Projects/budget_app/submodules/WebCrawler
+   cd <WORKSPACE>/budget_app/submodules/WebCrawler
    uv sync
    ```
 
@@ -25,49 +25,49 @@ This directory contains UI test scripts written in the WebCrawler `.wc` DSL for 
 
 ### Run all tests
 ```bash
-cd /home/v/Projects/budget_app/submodules/WebCrawler
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/run_tests.wc --headed
+cd <WORKSPACE>/budget_app/submodules/WebCrawler
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/run_tests.wc --headed
 ```
 
 ### Run individual tests
 ```bash
-cd /home/v/Projects/budget_app/submodules/WebCrawler
+cd <WORKSPACE>/budget_app/submodules/WebCrawler
 
 # Home page test
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/home_page.wc --headed
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/home_page.wc --headed
 
 # Navigation test
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/navigation.wc --headed
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/navigation.wc --headed
 
 # Budget flow test
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/budget_flow.wc --headed
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/budget_flow.wc --headed
 
 # Income/expense test
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/income_expense.wc --headed
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/income_expense.wc --headed
 
 # Category management test
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/category_management.wc --headed
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/category_management.wc --headed
 
 # Settings test
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/settings.wc --headed
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/settings.wc --headed
 
 # Comprehensive test
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/comprehensive.wc --headed
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/comprehensive.wc --headed
 ```
 
 ### Run in headless mode (no browser window)
 ```bash
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/home_page.wc
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/home_page.wc
 ```
 
 ### Run with strict mode (abort on first error)
 ```bash
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/home_page.wc --strict
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/home_page.wc --strict
 ```
 
 ### Validate only (no browser execution)
 ```bash
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/home_page.wc --dry-run
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/home_page.wc --dry-run
 ```
 
 ## Test Files
@@ -140,8 +140,8 @@ flutter run -d chrome --web-port=8080 &
 sleep 10
 
 # Run tests
-cd /home/v/Projects/budget_app/submodules/WebCrawler
-uv run python __main__.py run /home/v/Projects/budget_app/budget_app/tests/wc/run_tests.wc --strict
+cd <WORKSPACE>/budget_app/submodules/WebCrawler
+uv run python __main__.py run <WORKSPACE>/budget_app/budget_app/tests/wc/run_tests.wc --strict
 
 # Check result
 if [ $? -eq 0 ]; then

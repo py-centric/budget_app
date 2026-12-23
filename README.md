@@ -254,3 +254,9 @@ Plain-language summary of what AGPL-3.0 means for users and contributors:
 - **Copyleft inheritance**: Works based on Budget App that you distribute must be released under AGPL-3.0 with their complete corresponding source code.
 - **Network use is distribution**: If you modify Budget App and offer it as a network service (for example, a hosted or multi-user deployment), you must make your modified source code available to the users interacting with it remotely.
 - **No warranty**: The software is provided "as is", without warranty of any kind.
+
+## Contributions Policy
+
+This repository is published as open source for transparency and public use. It is **not** guaranteed to be an open-contribution project. Unsolicited pull requests and feature requests **may not be accepted** or reviewed and may be closed at the maintainer's sole discretion.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for details. Security issues should be reported privately via GitHub Private Vulnerability Reporting as described in [SECURITY.md](SECURITY.md).

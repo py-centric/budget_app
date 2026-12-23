@@ -65,3 +65,11 @@ src-tauri/gen/
 tea.db
 tests/.tea-cache/
 tests/tea/.tea-cache/
+docs/_build/
+budget_app/docs/_build/
+web/node_modules/
+
+# OSS publish hygiene
+tea.db-shm
+tea.db-wal
+.env.local

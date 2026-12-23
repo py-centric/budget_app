@@ -4,7 +4,7 @@
 
 Execute comprehensive codebase remediation and constitutional alignment for the Budget App project across architecture, code quality, accessibility, test discipline, task runner infrastructure, and code-based documentation.
 
-Working directory: /home/v/Projects/budget_app
+Working directory: <WORKSPACE>/budget_app
 Integrity mode: development
 
 ## Requirements

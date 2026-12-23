@@ -9,8 +9,8 @@ Prerequisites:
 2. WebCrawler installed: cd submodules/WebCrawler && uv sync
 
 Run:
-    cd /home/v/Projects/budget_app/submodules/WebCrawler
-    uv run python /home/v/Projects/budget_app/budget_app/tests/wc/test_budget_app.py
+    cd <WORKSPACE>/budget_app/submodules/WebCrawler
+    uv run python <WORKSPACE>/budget_app/budget_app/tests/wc/test_budget_app.py
 """
 
 import asyncio

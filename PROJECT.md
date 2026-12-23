@@ -1,8 +1,8 @@
 # Project: Budget App Codebase Remediation & Constitutional Alignment
 
 ## Architecture
-- **Workspace Root**: `/home/v/Projects/budget_app`
-- **Application Directory**: `/home/v/Projects/budget_app/budget_app`
+- **Workspace Root**: `<WORKSPACE>/budget_app`
+- **Application Directory**: `<WORKSPACE>/budget_app/budget_app`
 - **Core Architecture**: Clean Architecture (Presentation [BLoC + Material Design 3] -> Domain [Entities + Use Cases] -> Data [Repositories + DAOs + SQLite / HydratedBloc])
 - **Database Architecture**: SQLite v30 orchestrated by `LocalDatabase` facade delegating to 24 domain-specific Data Access Objects (DAOs) under `lib/core/database/daos/` with centralized `DatabaseSchema` (DDL) and `DatabaseMigrations` (v1 -> v30, integer minor units `*_cents` for v30 tables).
 - **Task Runner**: `Taskfile.yml` using `go-task` with `mvdan/sh` supporting `task lint`, `task test`, `task test:coverage`, `task analyze`, `task dev`, `task docs`.

@@ -332,7 +332,7 @@ tasks:
       - cp budget_app/web/icons/Icon-512.png dist/AppDir/budget_app.png
       - cp packaging/appimage/AppRun dist/AppDir/AppRun
       - chmod +x dist/AppDir/AppRun dist/AppDir/usr/bin/budget_app
-      - APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 /home/v/Applications/bin/appimagetool-x86_64.AppImage --no-check-permissions dist/AppDir dist/budget_app-x86_64.AppImage
+      - APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 ${APPIMAGETOOL:-appimagetool-x86_64.AppImage} --no-check-permissions dist/AppDir dist/budget_app-x86_64.AppImage
 
   package:appimage:
     desc: "Build Linux AppImage bundle for budget_app"

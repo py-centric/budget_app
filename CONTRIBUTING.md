@@ -13,3 +13,7 @@ Thank you for your interest in contributing to budget_app!
 ## Reporting Bugs & Suggesting Features
 
 Open an issue with reproduction steps, expected behavior, and observed output.
+
+## Contributions Policy
+
+This repository is published as open source for transparency and public use. Unsolicited pull requests and feature requests **may not be accepted** or reviewed and may be closed at the maintainer's sole discretion.

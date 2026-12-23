@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-OUT_DIR = Path("/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence")
+OUT_DIR = Path("<WORKSPACE>/L3_ventures/budget_app/docs/ga-evidence")
 SHOT_DIR = OUT_DIR / "screenshots"
 VIDEO_TMP = OUT_DIR / "video_tmp"
 RAW_VIDEO = OUT_DIR / "walkthrough_raw.webm"

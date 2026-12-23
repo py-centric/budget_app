@@ -1737,7 +1737,7 @@
     "passed_all_gates": true,
     "min_adherence_target": 60.0,
     "auto_retry_performed": false,
-    "wav_output_path": "/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narration.wav",
+    "wav_output_path": "<WORKSPACE>/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narration.wav",
     "synthesis": {
       "status": "success",
       "sample_rate_hz": 24000,
@@ -1804,8 +1804,8 @@
     },
     "subtitles": {
       "cue_count": 8,
-      "srt_output_path": "/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.srt",
-      "vtt_output_path": "/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.vtt",
+      "srt_output_path": "<WORKSPACE>/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.srt",
+      "vtt_output_path": "<WORKSPACE>/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.vtt",
       "broadcast_validation": {
         "passed": true,
         "max_observed_cps": 17.83,
@@ -2201,7 +2201,7 @@
     },
     "video_mux": {
       "status": "success",
-      "video_output_path": "/home/v/Projects/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.mp4",
+      "video_output_path": "<WORKSPACE>/L3_ventures/budget_app/docs/ga-evidence/walkthrough_narrated.mp4",
       "video_size_bytes": 2345865,
       "had_existing_audio_mixed": false,
       "bg_volume": 0.15,
