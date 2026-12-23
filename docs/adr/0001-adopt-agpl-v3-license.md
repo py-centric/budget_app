@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-08-24
-- **Deciders**: vhutali (sole maintainer, 174479435+vhutalit@users.noreply.github.com)
+- **Deciders**: iampycentric (sole maintainer, 171392077+iampycentric@users.noreply.github.com)
 
 ## Context
 
@@ -11,7 +11,7 @@ budget_app is an offline-first personal finance application written in Dart/Flut
 Two facts force a licensing decision now:
 
 1. **No prior license existed.** The repository previously contained no LICENSE file. Under default copyright law, source code published without a license is "all rights reserved": technically nobody other than the author may copy, modify, or redistribute it. This ambiguity blocks any meaningful collaboration, contribution, or redistribution, and it leaves well-intentioned forks legally infringing by default. Before opening the project to wider collaboration, clear terms must exist.
-2. **Clean intellectual-property provenance.** Following a history cleanup, all 203 commits are attributed to a single author (vhutali, GitHub noreply email 174479435+vhutalit@users.noreply.github.com). There are no third-party contributors whose consent would be needed for this decision or for any future relicense. The window in which licensing can be chosen unilaterally is now; it closes the moment outside contributions land.
+2. **Clean intellectual-property provenance.** Following a history cleanup, all 203 commits are attributed to a single author (iampycentric, GitHub noreply email 171392077+iampycentric@users.noreply.github.com). There are no third-party contributors whose consent would be needed for this decision or for any future relicense. The window in which licensing can be chosen unilaterally is now; it closes the moment outside contributions land.
 
 The full canonical text of the GNU Affero General Public License v3.0 has been placed (currently uncommitted) at the repository root as `LICENSE`.
 

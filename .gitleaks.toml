@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Verified false positives: Dart copyWith parameter and CocoaPods lockfile checksum"
+paths = [
+  '''^budget_app/lib/features/budget/domain/entities/budget\.dart$''',
+  '''^budget_app/macos/Podfile\.lock$''',
+]
