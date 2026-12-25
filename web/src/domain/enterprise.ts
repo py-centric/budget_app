@@ -1,5 +1,10 @@
 import { shiftMonth, type Category, type Transaction } from './ledger.ts';
 import { centsToDecimalString, tryParseZarCents } from './money.ts';
+import {
+  defaultAutoTaxSettings,
+  normalizeAutoTaxSettings,
+  type AutoTaxSettings,
+} from './tax-engine.ts';
 
 export type WorkspaceKind = 'household' | 'business' | 'trust';
 export type BillFrequency = 'monthly' | 'quarterly' | 'annual';
@@ -31,6 +36,7 @@ export interface PinLockConfig {
 export interface WorkspaceExtension {
   readonly profile: WorkspaceProfile; readonly goals: SavingsGoal[];
   readonly bills: RecurringBill[]; readonly onboardingDone: boolean;
+  readonly taxSettings?: AutoTaxSettings;
 }
 
 export interface MultiWorkspaceStore {
@@ -56,7 +62,7 @@ export interface ForecastPoint {
   readonly netCents: bigint; readonly endingCashCents: bigint;
 }
 
-const CATEGORIES: readonly Category[] = ['Housing', 'Groceries', 'Transport', 'Utilities', 'Airtime and data', 'Dining', 'Health', 'Education', 'Savings', 'Stokvel', 'Income', 'Other'];
+const CATEGORIES: readonly Category[] = ['Housing', 'Groceries', 'Transport', 'Utilities', 'Airtime and data', 'Dining', 'Health', 'Education', 'Savings', 'Stokvel', 'Tax & SARS', 'Income', 'Other'];
 const CENT_KEYS = new Set(['openingBalanceCents', 'assetsCents', 'liabilitiesCents', 'targetCents', 'currentCents', 'amountCents']);
 
 function isCategory(value: string): value is Category { return CATEGORIES.includes(value as Category); }
@@ -114,6 +120,7 @@ export function createDefaultWorkspaceExtension(now: Date = new Date()): Workspa
       bill('bill-stokvel', 'Ubuntu Growth Circle Levy', 'Stokvel', 100_000n, 3, 'Savings pocket', month, false),
     ],
     onboardingDone: true,
+    taxSettings: defaultAutoTaxSettings('household'),
   };
 }
 
@@ -134,6 +141,7 @@ export function createDefaultBusinessWorkspace(now: Date = new Date()): Workspac
       bill('bill-accounting', 'CIPC & Audit Retainer', 'Other', 550_000n, 28, 'Business Cheque', null, false),
     ],
     onboardingDone: true,
+    taxSettings: defaultAutoTaxSettings('business'),
   };
 }
 
@@ -248,7 +256,7 @@ function unescapeXml(value: string): string {
 }
 
 export function exportTransactionsToOfx(transactions: readonly Transaction[],
-  accountName = 'PyCentric Treasury ZAR'): string {
+  accountName = 'Kintal ZAR'): string {
   const stamp = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
   const entries = transactions.map((tx) => {
     const signedCents = tx.type === 'income' ? tx.amountCents : -tx.amountCents;
@@ -360,9 +368,13 @@ export function parseMultiWorkspaceMeta(raw: string): MultiWorkspaceStore | null
     const activeWorkspaceId = typeof store.activeWorkspaceId === 'string' &&
       store.workspaces.some((item) => item.profile.id === store.activeWorkspaceId)
       ? store.activeWorkspaceId : store.workspaces[0]!.profile.id;
+    const normalizedWorkspaces = store.workspaces.map((ws) => ({
+      ...ws,
+      taxSettings: normalizeAutoTaxSettings(ws.taxSettings, ws.profile.kind),
+    }));
     return {
       activeWorkspaceId,
-      workspaces: store.workspaces,
+      workspaces: normalizedWorkspaces,
       pinLock: restorePinLock(store.pinLock),
     };
   } catch {

@@ -49,6 +49,29 @@ export function renderDialogsHtml(): string {
           <label for="tx-account">Account</label>
           <input id="tx-account" name="account" class="input" maxlength="60" value="Cheque account" />
         </div>
+        <div id="tx-tax-section" class="form-stack" style="padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2, transparent);">
+          <div id="tx-income-tax-controls">
+            <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;">
+              <input type="checkbox" id="tx-vat-applicable" name="vatApplicable" />
+              <span>VAT Applicable (auto-create linked SARS VAT expense)</span>
+            </label>
+          </div>
+          <div id="tx-expense-tax-controls">
+            <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;">
+              <input type="checkbox" id="tx-input-vat" name="claimInputVat" />
+              <span>Claim Input VAT credit (reduces Net VAT Payable)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;">
+              <input type="checkbox" id="tx-is-salary" name="isSalaryPayment" />
+              <span>Business Salary Payment (SARS PAYE / UIF / SDL Calculator)</span>
+            </label>
+            <div class="field" id="tx-pension-wrap" style="display:none;margin-top:6px;">
+              <label for="tx-pension">Pre-Tax Pension / RA Deduction (ZAR, optional)</label>
+              <input id="tx-pension" name="preTaxPension" class="input num" inputmode="decimal" placeholder="0.00" />
+            </div>
+          </div>
+          <div id="tx-tax-preview" aria-live="polite" style="font-size:0.82rem;color:var(--text-secondary);"></div>
+        </div>
         <div class="form-error" id="tx-errors" role="alert"></div>
         <div class="dialog-actions">
           <button type="button" class="btn" data-close-dialog>Cancel</button>
@@ -393,7 +416,7 @@ export function renderDialogsHtml(): string {
     <div class="dialog-inner">
       <div class="dialog-head">
         <div>
-          <h2 id="onboarding-title">Welcome to PyCentric Treasury</h2>
+          <h2 id="onboarding-title">Welcome to Kintal</h2>
           <p class="field-hint">Private Banking &amp; Offline ZAR Vault Setup</p>
         </div>
         <button type="button" class="btn icon-only sm" data-close-dialog aria-label="Close">X</button>

@@ -30,7 +30,11 @@ export interface SerializedVaultEnvelope {
   exportedAt: string;
   checksum: string;
   data: {
-    transactions: Array<Omit<Transaction, 'amountCents'> & { amountCents: string }>;
+    transactions: Array<Omit<Transaction, 'amountCents' | 'inputVatCents' | 'preTaxPensionCents'> & {
+      amountCents: string;
+      inputVatCents?: string;
+      preTaxPensionCents?: string;
+    }>;
     limits: Array<{ category: Category; limitCents: string }>;
     stokvel: {
       name: string;
@@ -64,9 +68,13 @@ export function computeVaultChecksum(payload: string): string {
 
 export function serializeVaultToJson(state: VaultState, exportedAt: string = new Date().toISOString()): string {
   const data: SerializedVaultEnvelope['data'] = {
-    transactions: state.transactions.map((tx) => ({
-      ...tx,
-      amountCents: tx.amountCents.toString(),
+    transactions: state.transactions.map(({ inputVatCents, preTaxPensionCents, ...rest }) => ({
+      ...rest,
+      amountCents: rest.amountCents.toString(),
+      ...(inputVatCents && inputVatCents > 0n ? { inputVatCents: inputVatCents.toString() } : {}),
+      ...(preTaxPensionCents && preTaxPensionCents > 0n
+        ? { preTaxPensionCents: preTaxPensionCents.toString() }
+        : {}),
     })),
     limits: state.limits.map((limit) => ({
       category: limit.category,
@@ -221,6 +229,19 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
     const txId = String(row.id ?? `restored-tx-${idx}`);
     if (seenTxIds.has(txId)) continue;
     seenTxIds.add(txId);
+    const inputVatCents = row.inputVatCents !== undefined ? parseStrictBigIntCents(row.inputVatCents) : null;
+    const preTaxPensionCents = row.preTaxPensionCents !== undefined ? parseStrictBigIntCents(row.preTaxPensionCents) : null;
+    const autoTaxKind =
+      row.autoTaxKind === 'output_vat' ||
+      row.autoTaxKind === 'provisional_tax' ||
+      row.autoTaxKind === 'paye' ||
+      row.autoTaxKind === 'uif_sdl'
+        ? row.autoTaxKind
+        : undefined;
+    const vatMode = row.vatMode === 'exclusive' || row.vatMode === 'inclusive' ? row.vatMode : undefined;
+    const vatRateBps = typeof row.vatRateBps === 'number' && Number.isFinite(row.vatRateBps)
+      ? Math.max(0, Math.min(5000, Math.round(row.vatRateBps)))
+      : undefined;
     transactions.push({
       id: txId,
       date,
@@ -229,6 +250,14 @@ export function parseVaultFromJson(raw: string, fallbackUtilities?: UtilityTrack
       type,
       amountCents,
       account: String(row.account ?? 'Cheque account').trim().slice(0, 60) || 'Cheque account',
+      ...(typeof row.parentTxId === 'string' && row.parentTxId ? { parentTxId: row.parentTxId } : {}),
+      ...(autoTaxKind ? { autoTaxKind } : {}),
+      ...(row.vatApplicable === true ? { vatApplicable: true } : {}),
+      ...(vatMode ? { vatMode } : {}),
+      ...(vatRateBps !== undefined ? { vatRateBps } : {}),
+      ...(inputVatCents && inputVatCents > 0n ? { inputVatCents } : {}),
+      ...(row.isSalaryPayment === true ? { isSalaryPayment: true } : {}),
+      ...(preTaxPensionCents && preTaxPensionCents > 0n ? { preTaxPensionCents } : {}),
     });
   }
 

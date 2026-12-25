@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../domain/entities/income_entry.dart';
 import '../../domain/entities/expense_entry.dart';
+import 'package:budget_app/features/tax_estimation/domain/usecases/auto_tax_engine.dart';
 import '../../domain/entities/budget_period.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/entities/category.dart';
@@ -138,13 +139,35 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
     }
   }
 
+  String _resolveTaxCategoryId(String fallbackCategoryId) {
+    for (final cat in _cachedCategories) {
+      if (cat.type == CategoryType.expense &&
+          cat.name.toLowerCase().contains('tax')) {
+        return cat.id;
+      }
+    }
+    for (final cat in _cachedCategories) {
+      if (cat.type == CategoryType.expense) return cat.id;
+    }
+    return fallbackCategoryId;
+  }
+
+  Future<void> _clearLinkedExpenses(String parentId) async {
+    for (final linkedId in AutoTaxEngine.linkedExpenseIdsFor(parentId)) {
+      try {
+        await deleteEntryUseCase(linkedId, usecase.EntryType.expense);
+      } catch (_) {}
+    }
+  }
+
   Future<void> _onAddIncome(
     AddIncomeEvent event,
     Emitter<BudgetState> emit,
   ) async {
     try {
+      final incomeId = event.id.isEmpty ? _uuid.v4() : event.id;
       final income = IncomeEntry(
-        id: event.id.isEmpty ? _uuid.v4() : event.id,
+        id: incomeId,
         budgetId: event.budgetId,
         amount: event.amount,
         categoryId: event.categoryId,
@@ -154,6 +177,19 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
         isPotential: event.isPotential,
       );
       await addIncomeUseCase(income);
+      final taxSettings = event.autoTaxSettings;
+      if (taxSettings != null) {
+        await _clearLinkedExpenses(incomeId);
+        final linked = AutoTaxEngine.buildLinkedIncomeTaxExpenses(
+          income: income,
+          settings: taxSettings,
+          isVatApplicable: event.isVatApplicable,
+          taxCategoryId: _resolveTaxCategoryId(event.categoryId),
+        );
+        for (final exp in linked) {
+          await addExpenseUseCase(exp);
+        }
+      }
       emit(const OperationSuccess(message: 'Income added'));
       add(
         LoadSummaryEvent(
@@ -171,17 +207,36 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
     Emitter<BudgetState> emit,
   ) async {
     try {
+      final expenseId = event.id.isEmpty ? _uuid.v4() : event.id;
+      final baseDesc = (event.description ?? '').trim();
+      final finalDesc = event.isInputVatClaimable &&
+              !baseDesc.contains(AutoTaxEngine.inputVatMarker)
+          ? '${baseDesc.isEmpty ? 'Expense' : baseDesc} ${AutoTaxEngine.inputVatMarker}'
+          : (event.description);
       final expense = ExpenseEntry(
-        id: event.id.isEmpty ? _uuid.v4() : event.id,
+        id: expenseId,
         budgetId: event.budgetId,
         amount: event.amount,
         categoryId: event.category,
-        description: event.description,
+        description: finalDesc,
         date: event.date,
         accountId: event.accountId,
         isPotential: event.isPotential,
       );
       await addExpenseUseCase(expense);
+      final taxSettings = event.autoTaxSettings;
+      if (taxSettings != null && event.isSalaryPayment) {
+        await _clearLinkedExpenses(expenseId);
+        final calc = AutoTaxEngine.buildLinkedSalaryPayeExpenses(
+          salaryExpense: expense,
+          settings: taxSettings,
+          preTaxPensionCents: (event.preTaxPension * 100).round(),
+          taxCategoryId: _resolveTaxCategoryId(event.category),
+        );
+        for (final exp in calc.linkedExpenses) {
+          await addExpenseUseCase(exp);
+        }
+      }
       emit(const OperationSuccess(message: 'Expense added'));
       add(
         LoadSummaryEvent(
@@ -235,6 +290,7 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
             ? usecase.EntryType.income
             : usecase.EntryType.expense,
       );
+      await _clearLinkedExpenses(event.id);
       emit(const OperationSuccess(message: 'Entry deleted'));
     } catch (e) {
       emit(BudgetError(e.toString()));
@@ -247,6 +303,20 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   ) async {
     try {
       await updateEntryUseCase(income: event.income);
+      if (event.autoTaxSettings != null) {
+        await _clearLinkedExpenses(event.income.id);
+        final linked = AutoTaxEngine.buildLinkedIncomeTaxExpenses(
+          income: event.income,
+          settings: event.autoTaxSettings!,
+          isVatApplicable: event.isVatApplicable,
+          taxCategoryId: _resolveTaxCategoryId(
+            event.income.categoryId ?? 'other',
+          ),
+        );
+        for (final exp in linked) {
+          await addExpenseUseCase(exp);
+        }
+      }
       emit(const OperationSuccess(message: 'Income updated'));
       add(
         LoadSummaryEvent(
@@ -265,6 +335,20 @@ class BudgetBloc extends Bloc<BudgetEvent, BudgetState> {
   ) async {
     try {
       await updateEntryUseCase(expense: event.expense);
+      if (event.autoTaxSettings != null) {
+        await _clearLinkedExpenses(event.expense.id);
+        if (event.isSalaryPayment) {
+          final calc = AutoTaxEngine.buildLinkedSalaryPayeExpenses(
+            salaryExpense: event.expense,
+            settings: event.autoTaxSettings!,
+            preTaxPensionCents: (event.preTaxPension * 100).round(),
+            taxCategoryId: _resolveTaxCategoryId(event.expense.categoryId),
+          );
+          for (final exp in calc.linkedExpenses) {
+            await addExpenseUseCase(exp);
+          }
+        }
+      }
       emit(const OperationSuccess(message: 'Expense updated'));
       add(
         LoadSummaryEvent(

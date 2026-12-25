@@ -1,15 +1,25 @@
+type GoogleGenAI = {
+  models: { generateContent: (..._args: unknown[]) => Promise<{ text: string; candidates: unknown[] }> };
+  interactions: { create: (..._args: unknown[]) => Promise<{ output_text: string }> };
+};
+const Type = { OBJECT: 'OBJECT', STRING: 'STRING', NUMBER: 'NUMBER', INTEGER: 'INTEGER', BOOLEAN: 'BOOLEAN', ARRAY: 'ARRAY' } as const;
+const ThinkingLevel = { MINIMAL: 'minimal', LOW: 'low', MEDIUM: 'medium', HIGH: 'high' } as const;
+const Modality = { TEXT: 'TEXT', AUDIO: 'AUDIO', IMAGE: 'IMAGE' } as const;
+function createSovereignStub(): GoogleGenAI {
+  const gateway = process.env.SOVEREIGN_AI_GATEWAY_URL || 'http://127.0.0.1:8173/v1/chat/completions';
+  const offlineMsg = `Sovereign AI Gateway (${gateway}) is offline or unconfigured.`;
+  return {
+    models: { generateContent: async () => { throw new Error(offlineMsg); } },
+    interactions: { create: async () => { throw new Error(offlineMsg); } },
+  };
+}
 import "dotenv/config";
 import express from "express";
 import fs from "fs";
 import http from "http";
 import path from "path";
 import { fileURLToPath } from "url";
-import {
-  GoogleGenAI,
-  ThinkingLevel,
-  Type,
-  type GenerateContentParameters,
-} from "@google/genai";
+// Sovereign AI Gateway replaces Google GenAI SDK in staging archive.
 import { createServer as createViteServer } from "vite";
 
 function stripHttpOptions(val: any): any {
@@ -95,9 +105,9 @@ function parseJsonSafely<T>(rawText: string | undefined, fallback: T): T {
 
 const PLACEHOLDER_API_KEYS = new Set([
   "",
-  "MY_GEMINI_API_KEY",
+  "MY_SOVEREIGN_AI_API_KEY",
   "PLACEHOLDER_API_KEY",
-  "YOUR_GEMINI_API_KEY",
+  "YOUR_SOVEREIGN_AI_API_KEY",
   "YOUR_API_KEY",
   "TODO",
   "undefined",
@@ -132,14 +142,14 @@ function readDevEnvJson(): Record<string, unknown> {
 }
 
 function resolveApiKey(): string | undefined {
-  for (const candidate of [process.env.GEMINI_API_KEY, process.env.API_KEY]) {
+  for (const candidate of [process.env.SOVEREIGN_AI_API_KEY, process.env.API_KEY]) {
     if (isValidApiKey(candidate)) {
       return candidate.trim();
     }
   }
 
   const devEnv = readDevEnvJson();
-  for (const candidate of [devEnv.GEMINI_API_KEY, devEnv.API_KEY]) {
+  for (const candidate of [devEnv.SOVEREIGN_AI_API_KEY, devEnv.API_KEY]) {
     if (isValidApiKey(candidate)) {
       return candidate.trim();
     }
@@ -155,20 +165,13 @@ function getGenAIClient(): GoogleGenAI {
   const apiKey = resolveApiKey();
   if (!apiKey) {
     throw new Error(
-      "GEMINI_API_KEY environment variable is missing or set to a placeholder value."
+      "SOVEREIGN_AI_API_KEY environment variable is missing or set to a placeholder value."
     );
   }
   if (cachedClient && cachedClientKey === apiKey) {
     return cachedClient;
   }
-  cachedClient = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        "User-Agent": "aistudio-build",
-      },
-    },
-  });
+  cachedClient = createSovereignStub();
   cachedClientKey = apiKey;
   return cachedClient;
 }

@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:budget_app/features/settings/domain/entities/user_settings.dart'
+    as app_settings;
 import '../../domain/entities/budget_period.dart';
 import '../../domain/entities/income_entry.dart';
 import '../../domain/entities/expense_entry.dart';
@@ -44,6 +46,8 @@ class AddIncomeEvent extends BudgetEvent {
   final DateTime date;
   final String? accountId;
   final bool isPotential;
+  final bool isVatApplicable;
+  final app_settings.AutoTaxSettings? autoTaxSettings;
 
   const AddIncomeEvent({
     required this.id,
@@ -54,6 +58,8 @@ class AddIncomeEvent extends BudgetEvent {
     required this.date,
     this.accountId,
     this.isPotential = false,
+    this.isVatApplicable = false,
+    this.autoTaxSettings,
   });
 
   @override
@@ -66,6 +72,8 @@ class AddIncomeEvent extends BudgetEvent {
     date,
     accountId,
     isPotential,
+    isVatApplicable,
+    autoTaxSettings,
   ];
 }
 
@@ -78,6 +86,10 @@ class AddExpenseEvent extends BudgetEvent {
   final DateTime date;
   final String? accountId;
   final bool isPotential;
+  final bool isSalaryPayment;
+  final double preTaxPension;
+  final bool isInputVatClaimable;
+  final app_settings.AutoTaxSettings? autoTaxSettings;
 
   const AddExpenseEvent({
     required this.id,
@@ -88,6 +100,10 @@ class AddExpenseEvent extends BudgetEvent {
     required this.date,
     this.accountId,
     this.isPotential = false,
+    this.isSalaryPayment = false,
+    this.preTaxPension = 0,
+    this.isInputVatClaimable = false,
+    this.autoTaxSettings,
   });
 
   @override
@@ -100,6 +116,10 @@ class AddExpenseEvent extends BudgetEvent {
     date,
     accountId,
     isPotential,
+    isSalaryPayment,
+    preTaxPension,
+    isInputVatClaimable,
+    autoTaxSettings,
   ];
 }
 
@@ -131,20 +151,39 @@ enum EntryType { income, expense }
 
 class UpdateIncomeEvent extends BudgetEvent {
   final IncomeEntry income;
+  final bool isVatApplicable;
+  final app_settings.AutoTaxSettings? autoTaxSettings;
 
-  const UpdateIncomeEvent(this.income);
+  const UpdateIncomeEvent(
+    this.income, {
+    this.isVatApplicable = false,
+    this.autoTaxSettings,
+  });
 
   @override
-  List<Object?> get props => [income];
+  List<Object?> get props => [income, isVatApplicable, autoTaxSettings];
 }
 
 class UpdateExpenseEvent extends BudgetEvent {
   final ExpenseEntry expense;
+  final bool isSalaryPayment;
+  final double preTaxPension;
+  final app_settings.AutoTaxSettings? autoTaxSettings;
 
-  const UpdateExpenseEvent(this.expense);
+  const UpdateExpenseEvent(
+    this.expense, {
+    this.isSalaryPayment = false,
+    this.preTaxPension = 0,
+    this.autoTaxSettings,
+  });
 
   @override
-  List<Object?> get props => [expense];
+  List<Object?> get props => [
+    expense,
+    isSalaryPayment,
+    preTaxPension,
+    autoTaxSettings,
+  ];
 }
 
 class SaveRecurringTransactionEvent extends BudgetEvent {

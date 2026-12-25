@@ -3,19 +3,28 @@ import { initSplashDismissal } from './splash.ts';
 import {
   CATEGORIES,
   createTransaction,
-  deleteTransactionById,
   filterTransactions,
   monthKey,
   monthLabel,
   shiftMonth,
   summarizeMonth,
-  updateTransactionById,
   validateTransaction,
   type BudgetLimit,
   type Category,
   type Transaction,
   type TransactionType,
 } from './domain/ledger.ts';
+import {
+  calculateProvisionalTaxReserve,
+  calculateSarsPaye,
+  calculateVatBreakdown,
+  clampBps,
+  defaultAutoTaxSettings,
+  deleteTransactionWithLinkedTax,
+  formatBpsPct,
+  syncLinkedAutoTaxTransactions,
+  type VatMode,
+} from './domain/tax-engine.ts';
 import {
   addStokvelMember,
   moveMemberRotation,
@@ -347,9 +356,9 @@ function renderApp(): void {
       <aside class="sidebar" aria-label="Primary navigation">
         <div class="sidebar-top">
           <a class="brand" href="#main-content">
-            <span class="brand-mark" aria-hidden="true">PT</span>
+            <span class="brand-mark" aria-hidden="true">KN</span>
             <span class="brand-copy">
-              <span class="brand-name">PyCentric Treasury</span>
+              <span class="brand-name">Kintal</span>
               <span class="brand-sub">Private Banking Ledger</span>
             </span>
           </a>
@@ -453,7 +462,7 @@ function renderApp(): void {
         </main>
 
         <footer class="footer-bar">
-          <span>PyCentric Treasury v1.0.0 | AGPL-3.0-only | Integer ZAR Cents [INV-ZAR-CENTS]</span>
+          <span>Kintal v1.0.0 | AGPL-3.0-only | Integer ZAR Cents [INV-ZAR-CENTS]</span>
           <span>Strict Offline CSP (connect-src none) | Local Vault Storage</span>
         </footer>
       </div>
@@ -466,7 +475,7 @@ function renderApp(): void {
       isLocked
         ? `<div class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
             <form id="pin-unlock-form" class="lock-card">
-              <div class="brand-mark" style="margin:0 auto;">PT</div>
+              <div class="brand-mark" style="margin:0 auto;">KN</div>
               <h2 id="lock-title">Treasury Vault Locked</h2>
               <p class="field-hint">Enter your local PIN to resume session for ${escapeHtml(ws.profile.name)}.</p>
               <input id="unlock-pin" name="pin" type="password" inputmode="numeric" maxlength="6" class="input mono" style="text-align:center;font-size:1.25rem;letter-spacing:0.3em;" placeholder="****" required autofocus />
@@ -496,6 +505,67 @@ function openDialog(id: string): HTMLDialogElement | null {
   return dlg;
 }
 
+function updateTxTaxPreview(): void {
+  const tax = activeWorkspace().taxSettings ?? defaultAutoTaxSettings(activeWorkspace().profile.kind);
+  const typeEl = document.getElementById('tx-type') as HTMLSelectElement | null;
+  const amountEl = document.getElementById('tx-amount') as HTMLInputElement | null;
+  const vatEl = document.getElementById('tx-vat-applicable') as HTMLInputElement | null;
+  const inputVatEl = document.getElementById('tx-input-vat') as HTMLInputElement | null;
+  const salaryEl = document.getElementById('tx-is-salary') as HTMLInputElement | null;
+  const pensionEl = document.getElementById('tx-pension') as HTMLInputElement | null;
+  const incControls = document.getElementById('tx-income-tax-controls');
+  const expControls = document.getElementById('tx-expense-tax-controls');
+  const pensionWrap = document.getElementById('tx-pension-wrap');
+  const preview = document.getElementById('tx-tax-preview');
+  if (!typeEl || !amountEl || !preview) return;
+
+  const isIncome = typeEl.value === 'income';
+  if (incControls) incControls.style.display = isIncome ? 'block' : 'none';
+  if (expControls) expControls.style.display = isIncome ? 'none' : 'block';
+  if (pensionWrap) pensionWrap.style.display = !isIncome && salaryEl?.checked ? 'block' : 'none';
+
+  const amountCents = tryParseZarCents(amountEl.value) ?? 0n;
+  if (amountCents <= 0n) {
+    preview.textContent = `Workspace VAT rule: ${tax.vatEnabled ? `${formatBpsPct(tax.vatRateBps)} ${tax.vatMode}` : 'Off (enable in Settings)'}.`;
+    return;
+  }
+
+  if (isIncome) {
+    const parts: string[] = [];
+    let netCents = amountCents;
+    if (vatEl?.checked && tax.vatEnabled) {
+      const vat = calculateVatBreakdown(amountCents, tax.vatRateBps, tax.vatMode);
+      netCents = vat.netCents;
+      parts.push(`Output VAT (${formatBpsPct(tax.vatRateBps)} ${tax.vatMode}): ${formatZarCents(vat.vatCents)} | Net ex-VAT: ${formatZarCents(vat.netCents)}`);
+      if (tax.autoCreateVatExpense) {
+        parts.push('Linked SARS VAT expense will be created automatically.');
+      }
+    } else if (vatEl?.checked && !tax.vatEnabled) {
+      parts.push('Enable Auto-VAT in Settings to auto-generate linked VAT expenses.');
+    }
+    if (tax.incomeTaxReserveBps > 0) {
+      const reserve = calculateProvisionalTaxReserve(netCents, tax.incomeTaxReserveBps);
+      parts.push(`Provisional tax reserve (${formatBpsPct(tax.incomeTaxReserveBps)}): ${formatZarCents(reserve)}`);
+    }
+    preview.textContent = parts.join(' | ') || 'No auto-tax linked to this income entry.';
+    return;
+  }
+
+  const lines: string[] = [];
+  if (inputVatEl?.checked && tax.vatEnabled) {
+    const vat = calculateVatBreakdown(amountCents, tax.vatRateBps, tax.vatMode);
+    lines.push(`Claimable Input VAT (${formatBpsPct(tax.vatRateBps)}): ${formatZarCents(vat.vatCents)}`);
+  }
+  if (salaryEl?.checked) {
+    const pensionCents = tryParseZarCents(pensionEl?.value ?? '0') ?? 0n;
+    const paye = calculateSarsPaye(amountCents, pensionCents, tax.includeEmployerSdl);
+    lines.push(
+      `SARS PAYE: ${formatZarCents(paye.monthlyPayeCents)} | Emp UIF: ${formatZarCents(paye.employeeUifCents)} | Employer UIF${tax.includeEmployerSdl ? '+SDL' : ''}: ${formatZarCents(paye.totalEmployerLeviesCents)} | Net Pay: ${formatZarCents(paye.netTakeHomeCents)} | Total Cost: ${formatZarCents(paye.totalEmployerCostCents)}`,
+    );
+  }
+  preview.textContent = lines.join(' | ') || 'Toggle Input VAT or Salary PAYE for live SARS calculations.';
+}
+
 function openTransactionDialog(editTxId: string | null = null): void {
   const dlg = openDialog('tx-dialog');
   if (!dlg) return;
@@ -506,6 +576,11 @@ function openTransactionDialog(editTxId: string | null = null): void {
   const txForm = document.getElementById('tx-form') as HTMLFormElement | null;
   const titleEl = document.getElementById('tx-dialog-title');
   const submitBtn = txForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const vatEl = document.getElementById('tx-vat-applicable') as HTMLInputElement | null;
+  const inputVatEl = document.getElementById('tx-input-vat') as HTMLInputElement | null;
+  const salaryEl = document.getElementById('tx-is-salary') as HTMLInputElement | null;
+  const pensionEl = document.getElementById('tx-pension') as HTMLInputElement | null;
+  const tax = activeWorkspace().taxSettings ?? defaultAutoTaxSettings(activeWorkspace().profile.kind);
 
   if (editTxId) {
     const tx = vault.transactions.find((t) => t.id === editTxId);
@@ -521,6 +596,10 @@ function openTransactionDialog(editTxId: string | null = null): void {
     (document.getElementById('tx-date') as HTMLInputElement).value = tx.date;
     (document.getElementById('tx-category') as HTMLSelectElement).value = tx.category;
     (document.getElementById('tx-account') as HTMLInputElement).value = tx.account;
+    if (vatEl) vatEl.checked = Boolean(tx.vatApplicable);
+    if (inputVatEl) inputVatEl.checked = Boolean(tx.inputVatCents && tx.inputVatCents > 0n);
+    if (salaryEl) salaryEl.checked = Boolean(tx.isSalaryPayment);
+    if (pensionEl) pensionEl.value = tx.preTaxPensionCents && tx.preTaxPensionCents > 0n ? centsToDecimalString(tx.preTaxPensionCents) : '';
   } else {
     // Default to expense for new entries
     if (txForm) txForm.removeAttribute('data-edit-tx-action');
@@ -529,7 +608,12 @@ function openTransactionDialog(editTxId: string | null = null): void {
     if (titleEl) titleEl.textContent = 'Record Ledger Transaction';
     if (submitBtn) submitBtn.textContent = 'Save Transaction';
     (document.getElementById('tx-type') as HTMLSelectElement).value = 'expense';
+    if (vatEl) vatEl.checked = tax.vatEnabled;
+    if (inputVatEl) inputVatEl.checked = false;
+    if (salaryEl) salaryEl.checked = false;
+    if (pensionEl) pensionEl.value = '';
   }
+  updateTxTaxPreview();
 }
 
 function openSplitDialog(txId: string): void {
@@ -786,6 +870,12 @@ root.addEventListener('click', (e) => {
   });
 
   // Forms
+  ['tx-type', 'tx-amount', 'tx-vat-applicable', 'tx-input-vat', 'tx-is-salary', 'tx-pension'].forEach((elId) => {
+    const el = document.getElementById(elId);
+    el?.addEventListener('input', updateTxTaxPreview);
+    el?.addEventListener('change', updateTxTaxPreview);
+  });
+
   document.getElementById('tx-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const form = e.currentTarget as HTMLFormElement;
@@ -798,30 +888,49 @@ root.addEventListener('click', (e) => {
       document.getElementById('tx-errors')!.textContent = errors.join(' ');
       return;
     }
+    const txType = String(fd.get('type')) as TransactionType;
+    const taxSettings = activeWorkspace().taxSettings ?? defaultAutoTaxSettings(activeWorkspace().profile.kind);
+    const vatApplicable = txType === 'income' && fd.get('vatApplicable') === 'on';
+    const claimInputVat = txType === 'expense' && fd.get('claimInputVat') === 'on' && taxSettings.vatEnabled && taxSettings.trackInputVat;
+    const inputVatCents = claimInputVat
+      ? calculateVatBreakdown(amountCents!, taxSettings.vatRateBps, taxSettings.vatMode).vatCents
+      : undefined;
+    const isSalaryPayment = txType === 'expense' && fd.get('isSalaryPayment') === 'on';
+    const preTaxPensionCents = isSalaryPayment
+      ? (tryParseZarCents(String(fd.get('preTaxPension') ?? '0')) ?? 0n)
+      : undefined;
+
+    const draft = {
+      date,
+      description,
+      category: String(fd.get('category')) as Category,
+      type: txType,
+      amountCents: amountCents!,
+      account: String(fd.get('account') ?? 'Cheque account'),
+      vatApplicable,
+      vatMode: vatApplicable ? taxSettings.vatMode : undefined,
+      vatRateBps: vatApplicable ? taxSettings.vatRateBps : undefined,
+      inputVatCents,
+      isSalaryPayment,
+      preTaxPensionCents,
+    };
+
     if (form.hasAttribute('data-edit-tx-action')) {
       const id = String(fd.get('id') ?? '');
-      vault.transactions = updateTransactionById(vault.transactions, id, {
-        date: String(fd.get('date') ?? ''),
-        description,
-        category: String(fd.get('category')) as Category,
-        type: String(fd.get('type')) as TransactionType,
-        amountCents: amountCents!,
-        account: String(fd.get('account') ?? 'Cheque account'),
-      });
+      const updated = createTransaction(draft, id);
+      vault.transactions = syncLinkedAutoTaxTransactions(vault.transactions, updated, taxSettings);
       saveVault();
-      showToast(`Updated transaction ${description} (${formatZarCents(amountCents!)})`);
+      showToast(`Updated ${updated.description} (${formatZarCents(updated.amountCents)}) & synced linked tax rows.`);
     } else {
-      const created = createTransaction({
-        date,
-        description,
-        category: String(fd.get('category')) as Category,
-        type: String(fd.get('type')) as TransactionType,
-        amountCents: amountCents!,
-        account: String(fd.get('account') ?? 'Cheque account'),
-      });
-      vault.transactions = [created, ...vault.transactions];
+      const created = createTransaction(draft);
+      vault.transactions = syncLinkedAutoTaxTransactions(vault.transactions, created, taxSettings);
       saveVault();
-      showToast(`Saved ${created.description} (${formatZarCents(created.amountCents)})`);
+      const linkedCount = vault.transactions.filter((t) => t.parentTxId === created.id).length;
+      showToast(
+        linkedCount > 0
+          ? `Saved ${created.description} (${formatZarCents(created.amountCents)}) + ${linkedCount} linked SARS tax row(s).`
+          : `Saved ${created.description} (${formatZarCents(created.amountCents)})`,
+      );
     }
     renderApp();
   });
@@ -977,6 +1086,7 @@ root.addEventListener('click', (e) => {
       goals: [],
       bills: [],
       onboardingDone: true,
+      taxSettings: defaultAutoTaxSettings(String(fd.get('kind') ?? 'household') as WorkspaceKind),
     };
     meta = {
       ...meta,
@@ -1074,6 +1184,31 @@ root.addEventListener('click', (e) => {
     };
     saveVault();
     showToast('Prepaid electricity top-up recorded.');
+    renderApp();
+  });
+
+  document.getElementById('tax-settings-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const vatRatePct = Number(fd.get('vatRatePct') ?? 15);
+    const incomeTaxReservePct = Number(fd.get('incomeTaxReservePct') ?? 0);
+    const vatMode: VatMode = String(fd.get('vatMode')) === 'exclusive' ? 'exclusive' : 'inclusive';
+    const nextTaxSettings = {
+      vatEnabled: fd.get('vatEnabled') === 'on',
+      vatRateBps: clampBps(vatRatePct * 100, 5000),
+      vatMode,
+      autoCreateVatExpense: fd.get('autoCreateVatExpense') === 'on',
+      trackInputVat: fd.get('trackInputVat') === 'on',
+      incomeTaxReserveBps: clampBps(incomeTaxReservePct * 100, 5000),
+      payeCalculatorEnabled: fd.get('payeCalculatorEnabled') === 'on',
+      includeEmployerSdl: fd.get('includeEmployerSdl') === 'on',
+    };
+    updateActiveWorkspace((ws) => ({ ...ws, taxSettings: nextTaxSettings }));
+    saveMeta();
+    bannerMessage = {
+      tone: 'success',
+      text: `Auto-Tax rules saved (${nextTaxSettings.vatEnabled ? `VAT ${formatBpsPct(nextTaxSettings.vatRateBps)} ${vatMode}` : 'VAT off'}, reserve ${formatBpsPct(nextTaxSettings.incomeTaxReserveBps)}).`,
+    };
     renderApp();
   });
 
@@ -1205,9 +1340,14 @@ root.addEventListener('click', (event) => {
   }
   if (target.dataset.deleteTx) {
     const id = target.dataset.deleteTx;
-    vault.transactions = deleteTransactionById(vault.transactions, id);
+    const res = deleteTransactionWithLinkedTax(vault.transactions, id);
+    vault.transactions = res.transactions;
     saveVault();
-    showToast('Transaction removed.');
+    showToast(
+      res.removedLinkedCount > 0
+        ? `Transaction and ${res.removedLinkedCount} linked tax row(s) removed.`
+        : 'Transaction removed.',
+    );
     renderApp();
     return;
   }

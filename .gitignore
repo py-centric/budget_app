@@ -65,3 +65,6 @@ src-tauri/gen/
 tea.db
 tests/.tea-cache/
 tests/tea/.tea-cache/
+
+tea.db-shm
+tea.db-wal

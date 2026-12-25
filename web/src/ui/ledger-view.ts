@@ -95,7 +95,13 @@ export function renderLedgerView(params: {
                         <td class="num" style="white-space:nowrap;">${escapeHtml(tx.date)}</td>
                         <td>
                           <div style="font-weight:600;">${escapeHtml(tx.description)}</div>
-                          <div class="field-hint">${tx.type === 'income' ? 'Credit' : 'Debit'}</div>
+                          <div class="field-hint" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                            <span>${tx.type === 'income' ? 'Credit' : 'Debit'}</span>
+                            ${tx.autoTaxKind ? `<span class="badge warning">AUTO-TAX: ${escapeHtml(tx.autoTaxKind.replace('_', ' ').toUpperCase())}</span>` : ''}
+                            ${tx.vatApplicable ? '<span class="badge brand">VAT</span>' : ''}
+                            ${tx.inputVatCents && tx.inputVatCents > 0n ? `<span class="badge positive">INPUT VAT ${escapeHtml(formatZar(tx.inputVatCents))}</span>` : ''}
+                            ${tx.isSalaryPayment ? '<span class="badge brand">PAYE</span>' : ''}
+                          </div>
                         </td>
                         <td>
                           <select class="inline-select" data-inline-category="${escapeHtml(tx.id)}" aria-label="Category for ${escapeHtml(tx.description)}">

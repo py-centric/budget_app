@@ -1,3 +1,5 @@
+import type { AutoTaxKind, VatMode } from './tax-engine.ts';
+
 export const CATEGORIES = [
   'Housing',
   'Groceries',
@@ -9,6 +11,7 @@ export const CATEGORIES = [
   'Education',
   'Savings',
   'Stokvel',
+  'Tax & SARS',
   'Income',
   'Other',
 ] as const;
@@ -24,6 +27,14 @@ export interface Transaction {
   readonly type: TransactionType;
   readonly amountCents: bigint;
   readonly account: string;
+  readonly parentTxId?: string;
+  readonly autoTaxKind?: AutoTaxKind;
+  readonly vatApplicable?: boolean;
+  readonly vatMode?: VatMode;
+  readonly vatRateBps?: number;
+  readonly inputVatCents?: bigint;
+  readonly isSalaryPayment?: boolean;
+  readonly preTaxPensionCents?: bigint;
 }
 
 export interface BudgetLimit {
@@ -127,6 +138,14 @@ export function createTransaction(
     type: TransactionType;
     amountCents: bigint;
     account: string;
+    parentTxId?: string;
+    autoTaxKind?: AutoTaxKind;
+    vatApplicable?: boolean;
+    vatMode?: VatMode;
+    vatRateBps?: number;
+    inputVatCents?: bigint;
+    isSalaryPayment?: boolean;
+    preTaxPensionCents?: bigint;
   },
   id: string = `tx-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
 ): Transaction {
@@ -138,6 +157,16 @@ export function createTransaction(
     type: draft.type,
     amountCents: draft.amountCents < 0n ? -draft.amountCents : draft.amountCents,
     account: draft.account.trim().slice(0, 60) || 'Cheque account',
+    ...(draft.parentTxId ? { parentTxId: draft.parentTxId } : {}),
+    ...(draft.autoTaxKind ? { autoTaxKind: draft.autoTaxKind } : {}),
+    ...(draft.vatApplicable ? { vatApplicable: true } : {}),
+    ...(draft.vatMode ? { vatMode: draft.vatMode } : {}),
+    ...(typeof draft.vatRateBps === 'number' ? { vatRateBps: draft.vatRateBps } : {}),
+    ...(draft.inputVatCents && draft.inputVatCents > 0n ? { inputVatCents: draft.inputVatCents } : {}),
+    ...(draft.isSalaryPayment ? { isSalaryPayment: true } : {}),
+    ...(draft.preTaxPensionCents && draft.preTaxPensionCents > 0n
+      ? { preTaxPensionCents: draft.preTaxPensionCents }
+      : {}),
   };
 }
 

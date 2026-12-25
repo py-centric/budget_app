@@ -1,4 +1,5 @@
 import type { MultiWorkspaceMeta, WorkspaceExtension } from '../domain/enterprise.ts';
+import { defaultAutoTaxSettings, formatBpsPct } from '../domain/tax-engine.ts';
 import { escapeHtml, formatZar } from './format.ts';
 import { THEME_IDS, THEME_SETTINGS_LABELS, type ThemeId } from './theme.ts';
 
@@ -8,6 +9,9 @@ export function renderSettingsView(params: {
   theme: ThemeId;
 }): string {
   const { meta, activeWorkspace, theme } = params;
+  const tax = activeWorkspace.taxSettings ?? defaultAutoTaxSettings(activeWorkspace.profile.kind);
+  const vatRatePct = (tax.vatRateBps / 100).toFixed(tax.vatRateBps % 100 === 0 ? 0 : 2);
+  const taxReservePct = (tax.incomeTaxReserveBps / 100).toFixed(tax.incomeTaxReserveBps % 100 === 0 ? 0 : 2);
 
   return `
     <div class="grid-2">
@@ -100,6 +104,59 @@ export function renderSettingsView(params: {
             <button type="button" class="btn sm danger" data-reset-demo>Reset Demo Ledger</button>
           </div>
         </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Auto-Tax, VAT &amp; Business PAYE Rules</h2>
+            <p>Active workspace: ${escapeHtml(activeWorkspace.profile.name)} (${escapeHtml(activeWorkspace.profile.kind.toUpperCase())})</p>
+          </div>
+          <span class="badge ${tax.vatEnabled ? 'positive' : 'neutral'}">${tax.vatEnabled ? `VAT ${escapeHtml(formatBpsPct(tax.vatRateBps))} ${tax.vatMode.toUpperCase()}` : 'VAT OFF'}</span>
+        </div>
+        <form id="tax-settings-form" class="form-stack">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="tax-vat-rate">VAT Rate (%)</label>
+              <input id="tax-vat-rate" name="vatRatePct" type="number" min="0" max="50" step="0.25" value="${vatRatePct}" class="input num" />
+            </div>
+            <div class="field">
+              <label for="tax-vat-mode">Default VAT Basis</label>
+              <select id="tax-vat-mode" name="vatMode" class="select">
+                <option value="inclusive" ${tax.vatMode === 'inclusive' ? 'selected' : ''}>VAT Inclusive (extract from gross)</option>
+                <option value="exclusive" ${tax.vatMode === 'exclusive' ? 'selected' : ''}>VAT Exclusive (add on top of net)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tax-income-reserve">Optional Income / Provisional Tax Reserve (%)</label>
+            <input id="tax-income-reserve" name="incomeTaxReservePct" type="number" min="0" max="50" step="0.5" value="${taxReservePct}" class="input num" />
+            <span class="field-hint">Set above 0% (e.g. 27%) to auto-reserve tax on net ex-VAT income.</span>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;">
+            <input type="checkbox" name="vatEnabled" ${tax.vatEnabled ? 'checked' : ''} />
+            <span>VAT Registered / Enable Auto-VAT calculations</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;">
+            <input type="checkbox" name="autoCreateVatExpense" ${tax.autoCreateVatExpense ? 'checked' : ''} />
+            <span>Auto-create linked VAT expense on VAT-applicable income</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;">
+            <input type="checkbox" name="trackInputVat" ${tax.trackInputVat ? 'checked' : ''} />
+            <span>Track Input VAT credits on VAT-claimable expenses</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;">
+            <input type="checkbox" name="payeCalculatorEnabled" ${tax.payeCalculatorEnabled ? 'checked' : ''} />
+            <span>Enable Business Salary PAYE &amp; UIF/SDL Calculator</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;">
+            <input type="checkbox" name="includeEmployerSdl" ${tax.includeEmployerSdl ? 'checked' : ''} />
+            <span>Include 1% Employer Skills Development Levy (SDL)</span>
+          </label>
+          <div class="card-actions">
+            <button type="submit" class="btn primary sm">Save Auto-Tax Rules</button>
+          </div>
+        </form>
       </section>
 
       <section class="card">

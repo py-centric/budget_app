@@ -1,5 +1,84 @@
 import 'package:equatable/equatable.dart';
 
+/// Workspace-level Auto-Tax, VAT, and Business PAYE configuration.
+/// Pure domain entity persisted inside [UserSettings].
+class AutoTaxSettings extends Equatable {
+  final bool autoVatEnabled;
+  final int vatRateBps;
+  final bool vatInclusive;
+  final bool trackInputVat;
+  final int incomeTaxReserveBps;
+  final bool businessPayeEnabled;
+  final bool includeEmployerSdl;
+
+  const AutoTaxSettings({
+    this.autoVatEnabled = false,
+    this.vatRateBps = 1500,
+    this.vatInclusive = true,
+    this.trackInputVat = true,
+    this.incomeTaxReserveBps = 0,
+    this.businessPayeEnabled = false,
+    this.includeEmployerSdl = true,
+  });
+
+  factory AutoTaxSettings.fromMap(Map<String, dynamic>? map) {
+    if (map == null) return const AutoTaxSettings();
+    return AutoTaxSettings(
+      autoVatEnabled: map['autoVatEnabled'] as bool? ?? false,
+      vatRateBps: (map['vatRateBps'] as int? ?? 1500).clamp(0, 5000),
+      vatInclusive: map['vatInclusive'] as bool? ?? true,
+      trackInputVat: map['trackInputVat'] as bool? ?? true,
+      incomeTaxReserveBps:
+          (map['incomeTaxReserveBps'] as int? ?? 0).clamp(0, 5000),
+      businessPayeEnabled: map['businessPayeEnabled'] as bool? ?? false,
+      includeEmployerSdl: map['includeEmployerSdl'] as bool? ?? true,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'autoVatEnabled': autoVatEnabled,
+      'vatRateBps': vatRateBps,
+      'vatInclusive': vatInclusive,
+      'trackInputVat': trackInputVat,
+      'incomeTaxReserveBps': incomeTaxReserveBps,
+      'businessPayeEnabled': businessPayeEnabled,
+      'includeEmployerSdl': includeEmployerSdl,
+    };
+  }
+
+  AutoTaxSettings copyWith({
+    bool? autoVatEnabled,
+    int? vatRateBps,
+    bool? vatInclusive,
+    bool? trackInputVat,
+    int? incomeTaxReserveBps,
+    bool? businessPayeEnabled,
+    bool? includeEmployerSdl,
+  }) {
+    return AutoTaxSettings(
+      autoVatEnabled: autoVatEnabled ?? this.autoVatEnabled,
+      vatRateBps: vatRateBps ?? this.vatRateBps,
+      vatInclusive: vatInclusive ?? this.vatInclusive,
+      trackInputVat: trackInputVat ?? this.trackInputVat,
+      incomeTaxReserveBps: incomeTaxReserveBps ?? this.incomeTaxReserveBps,
+      businessPayeEnabled: businessPayeEnabled ?? this.businessPayeEnabled,
+      includeEmployerSdl: includeEmployerSdl ?? this.includeEmployerSdl,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    autoVatEnabled,
+    vatRateBps,
+    vatInclusive,
+    trackInputVat,
+    incomeTaxReserveBps,
+    businessPayeEnabled,
+    includeEmployerSdl,
+  ];
+}
+
 /// Domain entity for application-wide user settings.
 /// Pure domain layer (no data-layer dependencies).
 class UserSettings extends Equatable {
@@ -14,6 +93,7 @@ class UserSettings extends Equatable {
   final String languageCode;
   final bool reduceMotion;
   final String densityMode;
+  final AutoTaxSettings autoTax;
 
   const UserSettings({
     this.weekStartDay = 1,
@@ -27,6 +107,7 @@ class UserSettings extends Equatable {
     this.languageCode = 'en',
     this.reduceMotion = false,
     this.densityMode = 'balanced',
+    this.autoTax = const AutoTaxSettings(),
   });
 
   factory UserSettings.fromMap(Map<String, dynamic> map) {
@@ -43,6 +124,11 @@ class UserSettings extends Equatable {
       languageCode: map['languageCode'] as String? ?? 'en',
       reduceMotion: map['reduceMotion'] as bool? ?? false,
       densityMode: map['densityMode'] as String? ?? 'balanced',
+      autoTax: AutoTaxSettings.fromMap(
+        map['autoTax'] is Map<String, dynamic>
+            ? map['autoTax'] as Map<String, dynamic>
+            : null,
+      ),
     );
   }
 
@@ -59,6 +145,7 @@ class UserSettings extends Equatable {
       'languageCode': languageCode,
       'reduceMotion': reduceMotion,
       'densityMode': densityMode,
+      'autoTax': autoTax.toMap(),
     };
   }
 
@@ -74,6 +161,7 @@ class UserSettings extends Equatable {
     String? languageCode,
     bool? reduceMotion,
     String? densityMode,
+    AutoTaxSettings? autoTax,
   }) {
     return UserSettings(
       weekStartDay: weekStartDay ?? this.weekStartDay,
@@ -88,6 +176,7 @@ class UserSettings extends Equatable {
       languageCode: languageCode ?? this.languageCode,
       reduceMotion: reduceMotion ?? this.reduceMotion,
       densityMode: densityMode ?? this.densityMode,
+      autoTax: autoTax ?? this.autoTax,
     );
   }
 
@@ -104,5 +193,6 @@ class UserSettings extends Equatable {
     languageCode,
     reduceMotion,
     densityMode,
+    autoTax,
   ];
 }

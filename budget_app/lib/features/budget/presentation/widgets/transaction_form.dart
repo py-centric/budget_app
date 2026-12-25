@@ -4,6 +4,9 @@ import 'package:budget_app/core/widgets/adaptive_date_picker.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/math_expression_parser.dart';
+import 'package:budget_app/features/settings/domain/entities/user_settings.dart'
+    as app_settings;
+import 'package:budget_app/features/tax_estimation/domain/usecases/auto_tax_engine.dart';
 import '../../../../features/settings/presentation/bloc/settings_bloc.dart';
 import '../../../../features/accounts/domain/entities/account.dart';
 import '../../../../features/accounts/presentation/bloc/account_bloc.dart';
@@ -37,6 +40,10 @@ class TransactionForm extends StatefulWidget {
     List<SplitItem>? splits,
     String? targetBudgetId,
     String? accountId,
+    bool isVatApplicable,
+    bool isSalaryPayment,
+    double preTaxPension,
+    bool isInputVatClaimable,
   })
   onSubmit;
   final dynamic existingEntry;
@@ -63,11 +70,15 @@ class _TransactionFormState extends State<TransactionForm> {
   final _amountController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _intervalController = TextEditingController(text: '1');
+  final _pensionController = TextEditingController();
   String? _selectedCategoryId;
   String? _selectedAccountId;
   late DateTime _selectedDate;
   bool _isRecurring = false;
   bool _isPotential = false;
+  bool _isVatApplicable = false;
+  bool _isSalaryPayment = false;
+  bool _isInputVatClaimable = false;
   RecurrenceUnit _selectedUnit = RecurrenceUnit.months;
   DateTime? _endDate;
   List<SplitItem>? _splits;
@@ -105,6 +116,7 @@ class _TransactionFormState extends State<TransactionForm> {
     _amountController.dispose();
     _descriptionController.dispose();
     _intervalController.dispose();
+    _pensionController.dispose();
     super.dispose();
   }
 
@@ -179,16 +191,24 @@ class _TransactionFormState extends State<TransactionForm> {
         splits: hasSplits ? _splits : null,
         targetBudgetId: targetBudgetId,
         accountId: _selectedAccountId,
+        isVatApplicable: _isVatApplicable,
+        isSalaryPayment: _isSalaryPayment,
+        preTaxPension: MathExpressionParser.evaluate(_pensionController.text) ?? 0,
+        isInputVatClaimable: _isInputVatClaimable,
       );
     }
     if (!mounted) return;
     _amountController.clear();
     _descriptionController.clear();
+    _pensionController.clear();
     setState(() {
       _selectedDate = DateTime(widget.periodYear, widget.periodMonth, 1);
       _selectedAccountId = null;
       _isRecurring = false;
       _isPotential = false;
+      _isVatApplicable = false;
+      _isSalaryPayment = false;
+      _isInputVatClaimable = false;
       _endDate = null;
       _intervalController.text = '1';
       _isSplit = false;
@@ -197,6 +217,116 @@ class _TransactionFormState extends State<TransactionForm> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(_successMessage)));
+  }
+
+  Widget _buildAutoTaxSection(BuildContext context) {
+    app_settings.AutoTaxSettings tax = const app_settings.AutoTaxSettings();
+    var currencyCode = 'ZAR';
+    try {
+      final s = context.watch<SettingsBloc>().state.settings;
+      tax = s.autoTax;
+      currencyCode = s.currencyCode;
+    } catch (_) {}
+
+    final amount = MathExpressionParser.evaluate(_amountController.text) ?? 0;
+    final amountCents = (amount * 100).round();
+
+    if (widget.isIncome) {
+      String? preview;
+      if (_isVatApplicable && tax.autoVatEnabled && amountCents > 0) {
+        final vat = AutoTaxEngine.calculateVatCents(
+          amountCents,
+          tax.vatRateBps,
+          inclusive: tax.vatInclusive,
+        );
+        preview =
+            'Output VAT (${AutoTaxEngine.formatBpsPct(tax.vatRateBps)}): ${CurrencyFormatter.format(vat.vatCents / 100.0, currencyCode: currencyCode)} | Net: ${CurrencyFormatter.format(vat.netCents / 100.0, currencyCode: currencyCode)}';
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('VAT Applicable (Auto-create SARS VAT expense)'),
+            subtitle: Text(
+              tax.autoVatEnabled
+                  ? '${AutoTaxEngine.formatBpsPct(tax.vatRateBps)} ${tax.vatInclusive ? "Inclusive" : "Exclusive"}'
+                  : 'Enable Auto-VAT in Settings to link expenses automatically',
+            ),
+            value: _isVatApplicable,
+            onChanged: (v) => setState(() => _isVatApplicable = v),
+          ),
+          if (preview != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                preview,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
+    final pension = MathExpressionParser.evaluate(_pensionController.text) ?? 0;
+    String? payePreview;
+    if (_isSalaryPayment && amountCents > 0) {
+      final dummy = ExpenseEntry(
+        id: 'preview',
+        budgetId: 'preview',
+        amount: amount,
+        categoryId: 'preview',
+        date: _selectedDate,
+      );
+      final calc = AutoTaxEngine.buildLinkedSalaryPayeExpenses(
+        salaryExpense: dummy,
+        settings: tax,
+        preTaxPensionCents: (pension * 100).round(),
+        taxCategoryId: 'preview',
+      );
+      payePreview =
+          'PAYE: ${CurrencyFormatter.format(calc.paye.monthlyIncomeTaxCents / 100.0, currencyCode: currencyCode)} | Emp UIF: ${CurrencyFormatter.format(calc.paye.monthlyEmployeeSocialCents / 100.0, currencyCode: currencyCode)} | Employer Levies: ${CurrencyFormatter.format(calc.paye.monthlyEmployerLeviesCents / 100.0, currencyCode: currencyCode)}';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Claim Input VAT credit'),
+          value: _isInputVatClaimable,
+          onChanged: (v) => setState(() => _isInputVatClaimable = v),
+        ),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Business Salary Payment (SARS PAYE)'),
+          value: _isSalaryPayment,
+          onChanged: (v) => setState(() => _isSalaryPayment = v),
+        ),
+        if (_isSalaryPayment) ...[
+          TextFormField(
+            controller: _pensionController,
+            decoration: const InputDecoration(
+              labelText: 'Pre-Tax Pension / RA Deduction (optional)',
+            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() {}),
+          ),
+          if (payePreview != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 8),
+              child: Text(
+                payePreview,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
   }
 
   Future<_DateChoice> _showDateOutsidePeriodDialog() async {
@@ -386,6 +516,7 @@ class _TransactionFormState extends State<TransactionForm> {
                 },
               ),
               const Divider(),
+              _buildAutoTaxSection(context),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 title: Text(_potentialLabel),

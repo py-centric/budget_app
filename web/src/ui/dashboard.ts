@@ -4,6 +4,7 @@ import {
   computeNetWorth,
   type WorkspaceExtension,
 } from '../domain/enterprise.ts';
+import { defaultAutoTaxSettings, summarizeSarsMonth } from '../domain/tax-engine.ts';
 import type { VaultInsight } from '../ports/ai-port.ts';
 import {
   clampPct,
@@ -42,6 +43,14 @@ export function renderDashboardView(params: {
     summary.totalLimitCents > 0n
       ? Number((summary.totalSpentCents * 10_000n) / summary.totalLimitCents)
       : 0;
+  const taxSettings = workspace.taxSettings ?? defaultAutoTaxSettings(workspace.profile.kind);
+  const sars = summarizeSarsMonth(transactions, selectedMonth, taxSettings);
+  const showSarsCard =
+    taxSettings.vatEnabled ||
+    taxSettings.payeCalculatorEnabled ||
+    taxSettings.incomeTaxReserveBps > 0 ||
+    sars.linkedTaxCount > 0 ||
+    sars.inputVatCents > 0n;
 
   return `
     <div class="kpi-grid">
@@ -213,5 +222,49 @@ export function renderDashboardView(params: {
         </div>
       </section>
     </div>
+
+    ${
+      showSarsCard
+        ? `<section class="card" style="margin-top:16px;">
+            <div class="card-head">
+              <div>
+                <h2>SARS Net VAT Payable &amp; Payroll Tax (${escapeHtml(monthLabel(selectedMonth))})</h2>
+                <p>Linked output VAT, claimable input VAT credits, provisional tax reserve, and PAYE/UIF/SDL</p>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn sm" data-nav-target="settings">Configure Tax Rules</button>
+              </div>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label"><span>Output VAT</span><span class="badge warning">LIABILITY</span></div>
+                <div class="kpi-value num">${escapeHtml(formatZar(sars.outputVatCents))}</div>
+                <div class="kpi-meta"><span>From VAT-applicable income</span></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label"><span>Input VAT Credits</span><span class="badge positive">CREDIT</span></div>
+                <div class="kpi-value num">${escapeHtml(formatZar(sars.inputVatCents))}</div>
+                <div class="kpi-meta"><span>From claimable expenses</span></div>
+              </div>
+              <div class="kpi-card accent">
+                <div class="kpi-label">
+                  <span>${sars.netVatPayableCents >= 0n ? 'Net VAT Payable' : 'Net VAT Refund'}</span>
+                  <span class="badge ${sars.netVatPayableCents >= 0n ? 'warning' : 'positive'}">${sars.netVatPayableCents >= 0n ? 'DUE TO SARS' : 'REFUNDABLE'}</span>
+                </div>
+                <div class="kpi-value num">${escapeHtml(formatZar(sars.netVatPayableCents < 0n ? -sars.netVatPayableCents : sars.netVatPayableCents))}</div>
+                <div class="kpi-meta"><span>Output minus Input VAT</span></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label"><span>PAYE, UIF/SDL &amp; Reserve</span><span class="badge brand">${sars.linkedTaxCount} LINKED</span></div>
+                <div class="kpi-value num">${escapeHtml(formatZar(sars.payeWithheldCents + sars.uifSdlTotalCents + sars.provisionalTaxReserveCents))}</div>
+                <div class="kpi-meta">
+                  <span>PAYE ${escapeHtml(formatZar(sars.payeWithheldCents))}</span>
+                  <span class="num">Prov ${escapeHtml(formatZar(sars.provisionalTaxReserveCents))}</span>
+                </div>
+              </div>
+            </div>
+          </section>`
+        : ''
+    }
   `;
 }

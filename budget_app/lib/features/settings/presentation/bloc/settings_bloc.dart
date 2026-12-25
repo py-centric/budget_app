@@ -59,6 +59,15 @@ class UpdateExpenseColorEvent extends SettingsEvent {
   List<Object?> get props => [color];
 }
 
+class UpdateAutoTaxSettingsEvent extends SettingsEvent {
+  final AutoTaxSettings autoTax;
+
+  const UpdateAutoTaxSettingsEvent(this.autoTax);
+
+  @override
+  List<Object?> get props => [autoTax];
+}
+
 class InitializeSettingsEvent extends SettingsEvent {
   const InitializeSettingsEvent();
 }
@@ -130,6 +139,14 @@ class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
       emit(
         state.copyWith(
           settings: state.settings.copyWith(expenseColor: event.color),
+        ),
+      );
+    });
+
+    on<UpdateAutoTaxSettingsEvent>((event, emit) {
+      emit(
+        state.copyWith(
+          settings: state.settings.copyWith(autoTax: event.autoTax),
         ),
       );
     });

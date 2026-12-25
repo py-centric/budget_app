@@ -6,6 +6,7 @@ import {
 } from '../domain/utilities.ts';
 import { monthLabel } from '../domain/ledger.ts';
 import { clampPct, escapeHtml, formatZar } from './format.ts';
+import { renderBondEstimatorCard } from './bond-estimator-card.ts';
 
 export function renderUtilitiesView(utilities: UtilityTrackerConfig, selectedMonth: string): string {
   const summary = summarizeUtilitiesMonth(utilities, selectedMonth);
@@ -128,5 +129,6 @@ export function renderUtilitiesView(utilities: UtilityTrackerConfig, selectedMon
         </div>
       </section>
     </div>
+    ${renderBondEstimatorCard()}
   `;
 }

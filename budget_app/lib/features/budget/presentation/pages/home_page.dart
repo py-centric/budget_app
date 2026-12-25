@@ -4,6 +4,11 @@ import 'package:budget_app/core/theme/app_spacing.dart';
 import 'package:budget_app/core/theme/domain_colors.dart';
 import 'package:budget_app/core/theme/expressive_shapes.dart';
 import 'package:budget_app/shared/widgets/adaptive_workspace_shell.dart';
+import 'package:budget_app/features/settings/domain/entities/user_settings.dart'
+    as app_settings;
+import 'package:budget_app/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:budget_app/features/tax_estimation/domain/usecases/auto_tax_engine.dart';
+import 'package:budget_app/features/tax_estimation/presentation/widgets/sars_tax_summary_card.dart';
 import 'package:budget_app/shared/widgets/branding_footer.dart';
 
 import '../bloc/budget_bloc.dart';
@@ -247,6 +252,41 @@ class _HomePageState extends State<HomePage> {
                                   SummaryCard(summary: s),
                                   const SizedBox(height: AppSpacing.md),
                                   OutstandingBalancesCard(summary: s),
+                                  Builder(
+                                    builder: (ctx) {
+                                      var tax = const app_settings.AutoTaxSettings();
+                                      var currencyCode = 'ZAR';
+                                      try {
+                                        final settings = ctx
+                                            .watch<SettingsBloc>()
+                                            .state
+                                            .settings;
+                                        tax = settings.autoTax;
+                                        currencyCode = settings.currencyCode;
+                                      } catch (_) {}
+                                      final sars =
+                                          AutoTaxEngine.computeMonthlySarsSummary(
+                                        expenses: s.expenseEntries,
+                                        vatRateBps: tax.vatRateBps,
+                                        vatInclusive: tax.vatInclusive,
+                                      );
+                                      final show = tax.autoVatEnabled ||
+                                          tax.businessPayeEnabled ||
+                                          tax.incomeTaxReserveBps > 0 ||
+                                          sars.linkedCount > 0 ||
+                                          sars.inputVatCents > 0;
+                                      if (!show) return const SizedBox.shrink();
+                                      return Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: AppSpacing.md,
+                                        ),
+                                        child: SarsTaxSummaryCard(
+                                          summary: sars,
+                                          currencyCode: currencyCode,
+                                        ),
+                                      );
+                                    },
+                                  ),
                                   const SizedBox(height: AppSpacing.lg),
                                   HomeCategoryLimitsSection(summary: s),
                                   const SizedBox(height: AppSpacing.lg),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:budget_app/features/settings/domain/entities/user_settings.dart'
+    as app_settings;
 import 'package:uuid/uuid.dart';
 import 'package:budget_app/core/theme/app_spacing.dart';
 import 'package:budget_app/core/widgets/adaptive_modal_sheet.dart';
@@ -147,10 +149,22 @@ void showHomeTransactionDialog({
                           List<SplitItem>? splits,
                           String? targetBudgetId,
                           String? accountId,
+                          bool isVatApplicable = false,
+                          bool isSalaryPayment = false,
+                          double preTaxPension = 0,
+                          bool isInputVatClaimable = false,
                         }) {
                           final effectiveBudgetId =
                               targetBudgetId ?? selectedBudget?.id ?? budgetId;
                           final bloc = outerContext.read<BudgetBloc>();
+                          app_settings.AutoTaxSettings? autoTaxSettings;
+                          try {
+                            autoTaxSettings = outerContext
+                                .read<SettingsBloc>()
+                                .state
+                                .settings
+                                .autoTax;
+                          } catch (_) {}
                           if (isRecurring && interval != null && unit != null) {
                             bloc.add(
                               SaveRecurringTransactionEvent(
@@ -183,6 +197,8 @@ void showHomeTransactionDialog({
                                 date: date,
                                 accountId: accountId,
                                 isPotential: isPotential,
+                                isVatApplicable: isVatApplicable,
+                                autoTaxSettings: autoTaxSettings,
                               ),
                             );
                           } else {
@@ -196,6 +212,10 @@ void showHomeTransactionDialog({
                                 date: date,
                                 accountId: accountId,
                                 isPotential: isPotential,
+                                isSalaryPayment: isSalaryPayment,
+                                preTaxPension: preTaxPension,
+                                isInputVatClaimable: isInputVatClaimable,
+                                autoTaxSettings: autoTaxSettings,
                               ),
                             );
                           }

@@ -10,6 +10,7 @@ import '../../../backup/domain/services/backup_service.dart';
 import '../../../backup/presentation/bloc/backup_bloc.dart';
 import '../../../budget/presentation/bloc/budget_bloc.dart';
 import '../bloc/settings_bloc.dart';
+import '../widgets/auto_tax_settings_section.dart';
 import '../widgets/settings_sections.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -221,6 +222,8 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              const AutoTaxSettingsSection(),
               const SizedBox(height: AppSpacing.md),
               const Card(
                 child: Padding(
