@@ -17,7 +17,7 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -63,7 +63,7 @@ jobs:
           echo "name=budget_app-${BRANCH_NAME}-${VERSION}" >> $GITHUB_OUTPUT
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.artifact.outputs.name }}-apk
           path: ${{ steps.artifact.outputs.apk_path }}
@@ -71,7 +71,7 @@ jobs:
 
       - name: Upload App Bundle artifact
         if: steps.build-type.outputs.type == 'release'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.artifact.outputs.name }}-aab
           path: ${{ steps.artifact.outputs.bundle_path }}
@@ -79,7 +79,7 @@ jobs:
 
       - name: Upload failure logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-logs
           path: |
