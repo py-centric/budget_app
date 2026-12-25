@@ -9,7 +9,7 @@
 | Project License | `AGPL-3.0-only` |
 | GA Status | GA Ready - POPIA Gated |
 | Upstream Repository | https://github.com/py-centric/kintal |
-| Generated At | `2026-12-24T22:32:00Z` |
+| Generated At | `2026-12-25T17:53:18Z` |
 | Scanners | `trivy 0.77.0 + syft 1.57.2` (trivy+syft) |
 | CVE Scan Status | `offline-scanned` |
 | Machine-Readable Exports | `sbom.cdx.json` (CycloneDX 1.5 merged), `sbom.spdx.json` (SPDX 2.3) |
@@ -21,10 +21,10 @@
 | Total Components | 1281 |
 | Direct Dependencies | 5 |
 | Transitive Dependencies | 1276 |
-| Permissive Licenses | 925 |
+| Permissive Licenses | 905 |
 | Weak Copyleft Licenses | 10 |
 | Strong Copyleft Licenses | 0 |
-| Unknown / Unasserted Licenses | 346 |
+| Unknown / Unasserted Licenses | 366 |
 
 ## Ecosystem Breakdown
 
